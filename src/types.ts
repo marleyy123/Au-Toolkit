@@ -1,5 +1,9 @@
 export type PlatformTab =
   | 'twitter'
+  | 'twitter-profile'
+  | 'instagram-home'
+  | 'instagram-search'
+  | 'instagram-reels'
   | 'instagram-feed'
   | 'instagram-feed-comments'
   | 'instagram-story'
@@ -13,27 +17,37 @@ export type PlatformTab =
   | 'instagram-dm-inbox'
   | 'instagram-dm'
   | 'whatsapp-chat'
+  | 'whatsapp-chat-list'
   | 'whatsapp-status'
   | 'whatsapp-viewers'
   | 'whatsapp-call'
+  | 'whatsapp-video-call'
   | 'tiktok-profile'
   | 'tiktok-feed-live'
   | 'tiktok-live'
   | 'tiktok-fyp'
+  | 'tiktok-comments'
   | 'ios-lockscreen'
   | 'ios-notification'
   | 'push-notification'
   | 'notifications'
   | 'notes'
   | 'line-chat'
-  | 'spotify-card';
+  | 'spotify-card'
+  | 'spotify-playlist'
+  | 'imessage'
+  | 'youtube-channel'
+  | 'youtube-watch'
+  | 'youtube-shorts'
+  | 'bereal';
 
-export type PlatformGroup = 'x' | 'instagram' | 'whatsapp' | 'tiktok' | 'ios' | 'line' | 'notes' | 'notifications' | 'spotify';
+export type PlatformGroup = 'x' | 'instagram' | 'whatsapp' | 'tiktok' | 'ios' | 'line' | 'notes' | 'notifications' | 'spotify' | 'imessage' | 'youtube' | 'bereal';
 
 export type VerifiedType = 'none' | 'blue' | 'gold' | 'gray' | 'ig-blue';
 
 export type TwitterTheme = 'light' | 'dim' | 'dark';
-export type InstagramTheme = 'light' | 'dark';
+export type InstagramTheme = 'light' | 'dark' | 'sunset-glow' | 'matcha-latte' | 'berry-rush';
+export type PreviewTextSize = 'sm' | 'md' | 'lg' | 'xl';
 
 export interface ReplyItem {
   isLocked?: boolean;
@@ -105,6 +119,35 @@ export interface TwitterPostData {
   replies: ReplyItem[];
   aspectRatio?: '1:1' | '4:5' | '9:16' | 'auto';
   showReplyThreadLine?: boolean;
+  previewTextSize?: PreviewTextSize;
+}
+
+export interface TwitterProfileData {
+  name: string;
+  handle: string;
+  avatar: string;
+  banner: string;
+  verified: VerifiedType;
+  isLocked?: boolean;
+  bio: string;
+  location: string;
+  website: string;
+  joinedDate: string;
+  followingCount: string;
+  followersCount: string;
+  postsCount: string;
+  isFollowing: boolean;
+  activeTab: 'posts' | 'replies' | 'highlights' | 'media' | 'likes';
+  theme: TwitterTheme;
+  pinnedPost?: {
+    content: string;
+    time: string;
+    likes: string;
+    retweets: string;
+    replies: string;
+    views: string;
+    image?: string;
+  };
 }
 
 export interface InstagramFeedData {
@@ -136,6 +179,7 @@ export interface InstagramFeedData {
   showRepostCount?: boolean;
   showRepostBubbleNotes?: boolean;
   reposters?: InstagramReposter[];
+  previewTextSize?: PreviewTextSize;
 }
 
 export interface InstagramFeedCommentReply {
@@ -213,6 +257,8 @@ export interface InstagramStoryData {
   isCloseFriends?: boolean;
   musicTitle?: string;
   musicArtist?: string;
+  musicStyle?: 'pill' | 'card' | 'lyrics' | 'minimal';
+  musicCover?: string;
   showCommentOverlay?: boolean;
   commentOverlayText?: string;
   commentOverlayAvatars?: string[];
@@ -301,6 +347,8 @@ export interface InstagramOwnProfileData {
   showMusic?: boolean;
   musicTitle?: string;
   musicArtist?: string;
+  musicStyle?: 'pill' | 'card' | 'lyrics' | 'minimal';
+  musicCover?: string;
   // Professional Dashboard
   showDashboard?: boolean;
   dashboardTitle?: string;
@@ -342,6 +390,8 @@ export interface InstagramProfileData {
   showMusicBadge: boolean;
   musicTitle?: string;
   musicArtist?: string;
+  musicStyle?: 'pill' | 'card' | 'lyrics' | 'minimal';
+  musicCover?: string;
   showMutualFriends: boolean;
   mutualFriendsText?: string;
   mutualFriendsAvatars?: string[];
@@ -352,6 +402,8 @@ export interface InstagramProfileData {
   showHighlights?: boolean;
   gridPosts: InstagramGridPost[];
   showReelsTab: boolean;
+  showVideoTab?: boolean;
+  isPrivate?: boolean;
   theme: InstagramTheme;
 }
 
@@ -361,6 +413,8 @@ export interface AUFolder {
   data: any;
   order?: number;
   updatedAt?: string;
+  parentId?: string;
+  isSubFolder?: boolean;
   handle?: string;
   avatar?: string;
   verified?: VerifiedType;
@@ -372,6 +426,8 @@ export interface CharacterPreset {
   name: string;
   order?: number;
   updatedAt?: string;
+  parentId?: string;
+  isSubFolder?: boolean;
   handle?: string;
   avatar?: string;
   verified?: VerifiedType;
@@ -456,6 +512,7 @@ export interface WhatsAppChatMessage {
   isVoicePlaying?: boolean;
   voiceSpeed?: '1x' | '1.5x' | '2x';
   text?: string;
+  reaction?: string;
   caption?: string;
   imageUrl?: string;
   imageUrls?: string[];
@@ -791,6 +848,7 @@ export interface InstagramDMMessage {
   photoCount?: number;
   time?: string;
   isLiked?: boolean;
+  reaction?: string;
   reactionEmoji?: string;
   showSeen?: boolean;
   seenText?: string;
@@ -1004,7 +1062,7 @@ export interface NotesData {
   imageSpacing?: number;
 }
 
-export type NotificationAppPlatform = 'whatsapp' | 'instagram' | 'tiktok' | 'x' | 'line' | 'messages' | 'telegram';
+export type NotificationAppPlatform = 'whatsapp' | 'instagram' | 'tiktok' | 'x' | 'line' | 'messages' | 'telegram' | 'music';
 
 export type NotificationThemePreset = 'glass-light' | 'glass-dark' | 'solid-white' | 'solid-dark' | 'custom';
 

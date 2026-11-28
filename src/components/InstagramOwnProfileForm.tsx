@@ -333,6 +333,17 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
           <label className="flex items-center space-x-2 cursor-pointer">
             <input
               type="checkbox"
+              checked={(data as any).showVideoTab !== false}
+              onChange={(e) => updateField('showVideoTab' as any, e.target.checked)}
+              className="rounded text-purple-600 focus:ring-0 accent-purple-600"
+            />
+            <span className="text-xs font-medium text-slate-700">
+              {isId ? 'Tampilkan Ikon Video / Reels' : 'Show Video / Reels Icon'}
+            </span>
+          </label>
+          <label className="flex items-center space-x-2 cursor-pointer">
+            <input
+              type="checkbox"
               checked={data.showDropdownArrow !== false}
               onChange={(e) => updateField('showDropdownArrow', e.target.checked)}
               className="rounded text-purple-600 focus:ring-0 accent-purple-600"

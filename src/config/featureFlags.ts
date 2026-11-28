@@ -103,6 +103,43 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, FeatureFlagDefinition> = {
     status: 'LIVE',
     type: 'category',
   },
+  'category_imessage': {
+    key: 'category_imessage',
+    name: 'iMessage',
+    description: 'iMessage & SMS chat mockup module',
+    category: 'imessage',
+    status: 'LIVE',
+    type: 'category',
+  },
+  'category_youtube': {
+    key: 'category_youtube',
+    name: 'YouTube',
+    description: 'YouTube Channel, Video Watch, and Shorts module',
+    category: 'youtube',
+    status: 'LIVE',
+    type: 'category',
+  },
+  'category_bereal': {
+    key: 'category_bereal',
+    name: 'BeReal',
+    description: 'BeReal dual-camera post mockup module',
+    category: 'bereal',
+    status: 'LIVE',
+    type: 'category',
+  },
+  'tab_twitter-profile': { key: 'tab_twitter-profile', name: 'X Profile', description: 'X / Twitter Profile editor', category: 'x', status: 'LIVE', type: 'tab' },
+  'tab_instagram-home': { key: 'tab_instagram-home', name: 'Instagram Home', description: 'Instagram Home feed & stories', category: 'instagram', status: 'LIVE', type: 'tab' },
+  'tab_instagram-search': { key: 'tab_instagram-search', name: 'Instagram Search', description: 'Instagram Search results', category: 'instagram', status: 'LIVE', type: 'tab' },
+  'tab_instagram-reels': { key: 'tab_instagram-reels', name: 'Instagram Reels', description: 'Instagram Reels viewer', category: 'instagram', status: 'LIVE', type: 'tab' },
+  'tab_whatsapp-chat-list': { key: 'tab_whatsapp-chat-list', name: 'WhatsApp Chat List', description: 'WhatsApp conversation list', category: 'whatsapp', status: 'LIVE', type: 'tab' },
+  'tab_whatsapp-video-call': { key: 'tab_whatsapp-video-call', name: 'WhatsApp Video Call', description: 'WhatsApp video call screen', category: 'whatsapp', status: 'LIVE', type: 'tab' },
+  'tab_tiktok-comments': { key: 'tab_tiktok-comments', name: 'TikTok Comments', description: 'TikTok video comments', category: 'tiktok', status: 'LIVE', type: 'tab' },
+  'tab_spotify-playlist': { key: 'tab_spotify-playlist', name: 'Spotify Playlist', description: 'Spotify playlist view', category: 'spotify', status: 'LIVE', type: 'tab' },
+  'tab_imessage': { key: 'tab_imessage', name: 'iMessage', description: 'iMessage / SMS chat', category: 'imessage', status: 'LIVE', type: 'tab' },
+  'tab_youtube-channel': { key: 'tab_youtube-channel', name: 'YouTube Channel', description: 'YouTube Channel page', category: 'youtube', status: 'LIVE', type: 'tab' },
+  'tab_youtube-watch': { key: 'tab_youtube-watch', name: 'YouTube Watch', description: 'YouTube Video Watch page', category: 'youtube', status: 'LIVE', type: 'tab' },
+  'tab_youtube-shorts': { key: 'tab_youtube-shorts', name: 'YouTube Shorts', description: 'YouTube Shorts player', category: 'youtube', status: 'LIVE', type: 'tab' },
+  'tab_bereal': { key: 'tab_bereal', name: 'BeReal', description: 'BeReal dual-camera post', category: 'bereal', status: 'LIVE', type: 'tab' },
 
   // --- Spotify Tab ---
   'tab_spotify-card': {
@@ -390,8 +427,11 @@ export function getLiveCategories(): PlatformGroup[] {
  * Map of tabs per category
  */
 export const CATEGORY_TABS_MAP: Record<PlatformGroup, PlatformTab[]> = {
-  x: ['twitter'],
+  x: ['twitter', 'twitter-profile'],
   instagram: [
+    'instagram-home',
+    'instagram-search',
+    'instagram-reels',
     'instagram-feed',
     'instagram-feed-comments',
     'instagram-story',
@@ -405,13 +445,16 @@ export const CATEGORY_TABS_MAP: Record<PlatformGroup, PlatformTab[]> = {
     'instagram-dm',
     'instagram-dm-inbox',
   ],
-  whatsapp: ['whatsapp-chat', 'whatsapp-status', 'whatsapp-viewers', 'whatsapp-call'],
-  tiktok: ['tiktok-profile', 'tiktok-feed-live', 'tiktok-live', 'tiktok-fyp'],
+  whatsapp: ['whatsapp-chat', 'whatsapp-chat-list', 'whatsapp-status', 'whatsapp-viewers', 'whatsapp-call', 'whatsapp-video-call'],
+  tiktok: ['tiktok-profile', 'tiktok-feed-live', 'tiktok-live', 'tiktok-fyp', 'tiktok-comments'],
   ios: ['ios-lockscreen'],
   line: ['line-chat'],
   notes: ['notes'],
   notifications: ['push-notification'],
-  spotify: ['spotify-card'],
+  spotify: ['spotify-card', 'spotify-playlist'],
+  imessage: ['imessage'],
+  youtube: ['youtube-watch', 'youtube-channel', 'youtube-shorts'],
+  bereal: ['bereal'],
 };
 
 /**

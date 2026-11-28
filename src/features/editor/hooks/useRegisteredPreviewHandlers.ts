@@ -19,6 +19,7 @@ interface UseRegisteredPreviewHandlersArgs {
   handleNotesDataChange: (next: any) => void;
   handlePushNotificationDataChange: (next: any) => void;
   handleSpotifyDataChange: (next: any) => void;
+  handleExtraTabDataChange?: (tab: PlatformTab, next: any) => void;
 }
 
 export function useRegisteredPreviewHandlers({
@@ -40,6 +41,7 @@ export function useRegisteredPreviewHandlers({
   handleNotesDataChange,
   handlePushNotificationDataChange,
   handleSpotifyDataChange,
+  handleExtraTabDataChange,
 }: UseRegisteredPreviewHandlersArgs) {
   const handleRegisteredPreviewChange = (next: any) => {
     switch (activeTab) {
@@ -57,7 +59,7 @@ export function useRegisteredPreviewHandlers({
       case 'notes': return handleNotesDataChange(next);
       case 'push-notification': return handlePushNotificationDataChange(next);
       case 'spotify-card': return handleSpotifyDataChange(next);
-      default: return undefined;
+      default: return handleExtraTabDataChange?.(activeTab, next);
     }
   };
 

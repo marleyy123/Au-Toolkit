@@ -1,8 +1,9 @@
 import { Select } from '../../../../components/ui/Select';
-import React from 'react';
-import { TwitterPostData, ReplyItem, CharacterPreset } from '../../../../types';
+import React, { useState } from 'react';
+import { TwitterPostData, ReplyItem, CharacterPreset, PreviewTextSize } from '../../../../types';
 import { CharacterSelector, ImageUploader, MultiImageUploader, VerifiedSelector, SaveProfileButton } from '../../../../components/FormControls';
-import { Plus, Trash2, Heart, MessageSquare, Repeat, Bookmark, Eye, Smartphone, Moon, Sun, Lock, Minus, Square, RectangleVertical, Scan } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { Plus, Trash2, Heart, MessageSquare, Repeat, Bookmark, Eye, Smartphone, Moon, Sun, Lock, Minus, Square, RectangleVertical, Scan, FileText, Sliders, Palette, Type } from 'lucide-react';
 import { useTheme } from '../../../../context/ThemeContext';
 import { useLanguage } from '../../../../context/LanguageContext';
 
@@ -31,6 +32,7 @@ export const TwitterForm: React.FC<Props> = ({
 }) => {
   const { isDark: isEditorDark } = useTheme();
   const { t, isId } = useLanguage();
+  const [activeSection, setActiveSection] = useState<'post' | 'replace' | 'meta'>('post');
   const updateField = <K extends keyof TwitterPostData>(key: K, value: TwitterPostData[K]) => {
     onChange({ ...data, [key]: value });
   };
@@ -79,6 +81,17 @@ export const TwitterForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeSection}
+        onChange={(id) => setActiveSection(id as 'post' | 'replace' | 'meta')}
+        tabs={[
+          { id: 'post', label: 'Post', icon: <FileText className="w-3.5 h-3.5" /> },
+          { id: 'replace', label: 'Replace', icon: <MessageSquare className="w-3.5 h-3.5" />, badge: (data.replies || []).length || undefined },
+          { id: 'meta', label: 'Meta & Theme', icon: <Palette className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
+      {activeSection === 'meta' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">{isId ? 'Rasio Aspek Kontainer' : 'Container Aspect Ratio'}</h3>
@@ -103,7 +116,10 @@ export const TwitterForm: React.FC<Props> = ({
         </div>
         <p className="text-[10px] text-slate-500">{isId ? 'Rasio tetap memotong konten di luar kanvas. Pilih Auto untuk menampilkan seluruh utas.' : 'Fixed ratios crop content outside the canvas. Choose Auto to fit the full thread.'}</p>
       </div>
+      )}
 
+      {activeSection === 'post' && (
+      <>
       {/* 1. Profile Info */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">{isId ? 'Identitas Pengguna & Profil' : 'User Identity & Profile'}</h3>
@@ -297,8 +313,41 @@ export const TwitterForm: React.FC<Props> = ({
             </label>
           </div>
         )}
-      </div>
 
+        {/* Preview Text Size in Post and Quote (Point #12) */}
+        <div className="pt-3 border-t border-slate-100 space-y-1.5">
+          <label className="text-xs text-slate-700 font-semibold flex items-center gap-1.5">
+            <Type className="w-3.5 h-3.5 text-purple-600" />
+            <span>Preview Text Size</span>
+          </label>
+          <div className="grid grid-cols-4 gap-1.5">
+            {([
+              { value: 'sm', label: 'Small' },
+              { value: 'md', label: 'Normal' },
+              { value: 'lg', label: 'Large' },
+              { value: 'xl', label: 'XL' },
+            ] as { value: PreviewTextSize; label: string }[]).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => updateField('previewTextSize', opt.value)}
+                className={`py-1.5 px-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                  (data.previewTextSize || 'md') === opt.value
+                    ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      </>
+      )}
+
+      {activeSection === 'meta' && (
+      <>
       {/* 3. Date, Time & Metadata */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">{isId ? 'Waktu & Perangkat Klien' : 'Timestamp & Client Device'}</h3>
@@ -446,8 +495,11 @@ export const TwitterForm: React.FC<Props> = ({
           </button>
         </div>
       </div>
+      </>
+      )}
 
-      {/* 6. Fake Reply Threading Editor for AU Stories */}
+      {activeSection === 'replace' && (
+      /* 6. Fake Reply Threading Editor for AU Stories */
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
           <div>
@@ -671,6 +723,7 @@ export const TwitterForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      )}
 
       <SaveProfileButton onSave={onSaveProfile} />
     </div>

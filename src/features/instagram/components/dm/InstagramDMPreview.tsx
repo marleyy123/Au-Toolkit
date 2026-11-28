@@ -8,6 +8,9 @@ import { INSTAGRAM_DM_PRESETS } from '../../../../data/instagramPresets';
 import { InstagramVerifiedBadge } from '../shared/InstagramIcons';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { ChatBubbleShiftControls } from '../../../../components/ChatBubbleShiftControls';
+import { ChatAddBottomSheet } from '../../../../components/ChatAddBottomSheet';
+import { ChatBubbleContextMenu } from '../../../../components/ChatBubbleContextMenu';
+import { LiveChatSendChooser, ChatSenderSide } from '../../../../components/LiveChatSendChooser';
 import { formatChatTime, cascadeMessageTime } from '../../../../utils/chatTimeUtils';
 
 interface Props {
@@ -389,6 +392,7 @@ const MessageBubble: React.FC<{
 }) => {
   const { language } = useLanguage();
   const [isSeenFocused, setIsSeenFocused] = React.useState(false);
+  const [bubbleMenuMode, setBubbleMenuMode] = React.useState<'click' | 'dblclick' | null>(null);
   const isOutgoing = msg.sender === 'outgoing';
   const isSeenVisible = isOutgoing && (msg.showSeen !== undefined
     ? msg.showSeen
@@ -488,16 +492,16 @@ const MessageBubble: React.FC<{
       style={{ marginTop: `${marginTopVal}px` }}
       className={`flex flex-col ${isOutgoing ? 'items-end' : 'items-start'} w-full`}
     >
-      {/* Uppercase Centered Timestamps (e.g. YESTERDAY 12:07 PM) */}
-      {msg.time && data.showTimestamps !== false && (
-        <div className="text-center my-2 select-none w-full">
+      {/* Uppercase Centered Timestamps at Top-Center (Point #13) */}
+      {(msg.time || renderInteractiveTimestamp) && data.showTimestamps !== false && (
+        <div className="text-center my-2 select-none w-full flex justify-center">
           <span
             className={`text-[10.5px] font-semibold tracking-wider uppercase ${
               !data.useCustomTheme ? (isDark ? 'text-neutral-500' : 'text-slate-400') : ''
             }`}
             style={{ color: data.useCustomTheme && data.customSecondaryTextColor ? normalizeColor(data.customSecondaryTextColor) : undefined }}
           >
-            <IOSEmojiText text={msg.time} />
+            {renderInteractiveTimestamp ? renderInteractiveTimestamp(msg, index) : <IOSEmojiText text={msg.time || ''} />}
           </span>
         </div>
       )}
@@ -584,7 +588,63 @@ const MessageBubble: React.FC<{
             </div>
           )}
 
-          <div className={`relative group w-fit max-w-full flex flex-col ${isOutgoing ? 'items-end' : 'items-start'}`}>
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              setBubbleMenuMode((prev) => (prev ? null : 'click'));
+            }}
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              setBubbleMenuMode('dblclick');
+            }}
+            className={`relative group w-fit max-w-full flex flex-col ${isOutgoing ? 'items-end' : 'items-start'}`}
+          >
+            <ChatBubbleContextMenu
+              open={bubbleMenuMode !== null}
+              showEmojiBar={bubbleMenuMode === 'dblclick'}
+              isOutgoing={isOutgoing}
+              text={msg.text || ''}
+              time={msg.time || ''}
+              isRead={msg.showSeen}
+              canMoveUp={index > 0}
+              canMoveDown={index < (data.messages?.length || 0) - 1}
+              onClose={() => setBubbleMenuMode(null)}
+              onMoveUp={() => onMoveMessageUp?.(index)}
+              onMoveDown={() => onMoveMessageDown?.(index)}
+              onSetSide={(nextOutgoing) => {
+                if (nextOutgoing !== isOutgoing) onToggleMessageSide?.(index);
+              }}
+              onUpdateText={(newText) => {
+                if (!onChange) return;
+                const next = [...(data.messages || [])];
+                next[index] = { ...next[index], text: newText };
+                onChange({ ...data, messages: next });
+              }}
+              onUpdateTime={(newTime) => {
+                if (!onChange) return;
+                const next = [...(data.messages || [])];
+                next[index] = { ...next[index], time: newTime };
+                onChange({ ...data, messages: next });
+              }}
+              onToggleRead={() => {
+                if (!onChange) return;
+                const next = [...(data.messages || [])];
+                next[index] = { ...next[index], showSeen: !next[index].showSeen };
+                onChange({ ...data, messages: next });
+              }}
+              onSelectEmoji={(emoji) => {
+                if (!onChange) return;
+                const next = [...(data.messages || [])];
+                next[index] = { ...next[index], reaction: emoji };
+                onChange({ ...data, messages: next });
+                setBubbleMenuMode(null);
+              }}
+              onDelete={() => {
+                if (!onChange) return;
+                onChange({ ...data, messages: (data.messages || []).filter((_, i) => i !== index) });
+                setBubbleMenuMode(null);
+              }}
+            />
             <ChatBubbleShiftControls
               isOutgoing={isOutgoing}
               canMoveUp={index > 0}
@@ -764,11 +824,7 @@ const MessageBubble: React.FC<{
         </div>
       )}
 
-      {renderInteractiveTimestamp ? (
-        <div className="flex items-center gap-1.5 mt-1.5">
-          <span className="text-[10.5px] opacity-80">{renderInteractiveTimestamp(msg, index)}</span>
-        </div>
-      ) : null}
+      {/* Timestamp moved to top-center (Point #13) */}
     </div>
   );
 };
@@ -790,11 +846,30 @@ const ensureSolidColor = (colorStr?: string): string | undefined => {
 const InputBar: React.FC<{ data: InstagramDMData; isDark: boolean; onChange?: (data: InstagramDMData) => void }> = ({ data, isDark, onChange }) => {
   const { language } = useLanguage();
   const [isInputFocused, setIsInputFocused] = React.useState(false);
+  const [showAddSheet, setShowAddSheet] = React.useState(false);
+  const [showSendChooser, setShowSendChooser] = React.useState(false);
+  const [savedSender, setSavedSender] = React.useState<ChatSenderSide>('me');
+  const [savedTime, setSavedTime] = React.useState<string>('12.00');
   const rawBottomText = data.bottomInputText ?? '';
   const isDefaultPlaceholder = rawBottomText === 'Message...' || rawBottomText === 'Kirim pesan...';
   const draftValue = isDefaultPlaceholder ? '' : rawBottomText;
   const hasDraftText = draftValue.trim().length > 0;
   const placeholderText = 'Message...';
+
+  const handleSendDraft = () => {
+    if (!onChange || !hasDraftText) return;
+    const newMsg: InstagramDMMessage = {
+      id: 'msg-' + Date.now(),
+      sender: savedSender === 'me' ? 'outgoing' : 'incoming',
+      text: draftValue.trim(),
+      time: savedTime || '12.00',
+    };
+    onChange({
+      ...data,
+      messages: [...(data.messages || []), newMsg],
+      bottomInputText: '',
+    });
+  };
 
   const isCustomActive = Boolean(data.useCustomTheme);
 
@@ -908,7 +983,18 @@ const InputBar: React.FC<{ data: InstagramDMData; isDark: boolean; onChange?: (d
         </div>
 
         {hasDraftText ? (
-          <button type="button" style={{ backgroundColor: cameraBgColor }} className="h-7.5 px-3 min-w-[42px] rounded-full flex items-center justify-center text-white shrink-0 cursor-pointer shadow-xs transition-all hover:opacity-90" title="Send">
+          <button
+            type="button"
+            onClick={handleSendDraft}
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowSendChooser(true);
+            }}
+            style={{ backgroundColor: cameraBgColor }}
+            className="h-7.5 px-3 min-w-[42px] rounded-full flex items-center justify-center text-white shrink-0 cursor-pointer shadow-xs transition-all hover:opacity-90"
+            title="Click to Send • Double-click to choose You/Me & Time"
+          >
             <SendPlaneSolidIcon color={cameraIconColor} bgColor={cameraBgColor} />
           </button>
         ) : (
@@ -936,6 +1022,7 @@ const InputBar: React.FC<{ data: InstagramDMData; isDark: boolean; onChange?: (d
           </button>
           <button
             type="button"
+            onClick={() => setShowAddSheet((prev) => !prev)}
             className="p-0.5 transition-opacity opacity-100 cursor-pointer shrink-0 hover:opacity-80"
             title="More"
           >
@@ -943,6 +1030,32 @@ const InputBar: React.FC<{ data: InstagramDMData; isDark: boolean; onChange?: (d
           </button>
         </div>
         )}
+      </div>
+      <div className="relative">
+        <LiveChatSendChooser
+          open={showSendChooser}
+          sender={savedSender}
+          time={savedTime}
+          onChangeSender={setSavedSender}
+          onChangeTime={setSavedTime}
+          onClose={() => setShowSendChooser(false)}
+          onSendNow={handleSendDraft}
+        />
+        <ChatAddBottomSheet
+          open={showAddSheet}
+          onClose={() => setShowAddSheet(false)}
+          theme={isDark ? 'dark' : 'light'}
+          onSelectAction={(actionId) => {
+            if (!onChange) return;
+            const newMsg: InstagramDMMessage = {
+              id: 'msg-' + Date.now(),
+              sender: savedSender === 'me' ? 'outgoing' : 'incoming',
+              text: `[${actionId.toUpperCase()}]`,
+              time: savedTime || '12.00',
+            };
+            onChange({ ...data, messages: [...(data.messages || []), newMsg] });
+          }}
+        />
       </div>
     </div>
   );

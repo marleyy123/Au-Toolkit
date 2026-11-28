@@ -3,7 +3,7 @@ import { PushNotificationData, NotificationAppPlatform } from '../../../../types
 import { renderIosEmojis } from '../../../../utils/emojiUtils';
 import { getFontFamilyCss, getFontWeightNumber } from '../../../../components/FontSelectorDropdown';
 import { useLanguage } from '../../../../context/LanguageContext';
-import { User } from 'lucide-react';
+import { User, Music, Play, SkipBack, SkipForward } from 'lucide-react';
 
 interface Props {
   data: PushNotificationData;
@@ -44,6 +44,12 @@ export const PushNotificationPreview: React.FC<Props> = ({ data, previewRef }) =
     icon: React.ReactNode;
   } => {
     switch (plat) {
+      case 'music':
+        return {
+          defaultName: 'MUSIC',
+          badgeBg: 'bg-gradient-to-br from-rose-500 to-pink-600',
+          icon: <Music className="w-[18px] h-[18px] text-white" />,
+        };
       case 'whatsapp':
         return {
           defaultName: 'WHATSAPP',
@@ -318,6 +324,41 @@ export const PushNotificationPreview: React.FC<Props> = ({ data, previewRef }) =
           marginTop: `${verticalOffset}%`,
         }}
       >
+        {((data as any)?.showMusicPlayer || platform === 'music') && (
+          <div
+            className={`w-full rounded-[22px] p-3.5 shadow-xl backdrop-blur-2xl border ${
+              theme === 'glass-dark' || theme === 'solid-dark'
+                ? 'bg-neutral-900/80 border-white/15 text-white'
+                : 'bg-white/80 border-black/10 text-neutral-900'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl overflow-hidden bg-gradient-to-br from-rose-500 to-purple-600 shrink-0 flex items-center justify-center">
+                {(data as any)?.musicCover ? (
+                  <img src={(data as any).musicCover} alt="Album cover" className="w-full h-full object-cover" />
+                ) : (
+                  <Music className="w-6 h-6 text-white" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-[14px] font-bold truncate">{(data as any)?.musicTitle || 'After Hours'}</div>
+                <div className="text-[12px] opacity-70 truncate">{(data as any)?.musicArtist || 'The Weeknd'}</div>
+              </div>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <SkipBack className="w-4 h-4 opacity-80" />
+                <Play className="w-5 h-5 fill-current" />
+                <SkipForward className="w-4 h-4 opacity-80" />
+              </div>
+            </div>
+            <div className="mt-2.5 flex items-center gap-2 text-[10px] opacity-65">
+              <span>1:24</span>
+              <div className="flex-1 h-1 rounded-full bg-current/20 overflow-hidden">
+                <div className="w-2/5 h-full bg-current rounded-full" />
+              </div>
+              <span>3:45</span>
+            </div>
+          </div>
+        )}
         {renderBanner(senderName, messageText, timestamp, avatarUrl, platform, appName, 0, data.avatarMode, data.iconPlatform)}
 
         {/* Additional stacked notifications if requested */}

@@ -509,21 +509,23 @@ export const InstagramOwnProfilePreview: React.FC<Props> = ({ data, previewRef }
           </button>
 
           {/* Tab 2: Reels / Video (Clapperboard icon next to grid) */}
-          <button
-            type="button"
-            onClick={() => setCurrentTab('reels')}
-            className={`flex-1 py-3 flex justify-center items-center border-b-2 transition-all ${
-              currentTab === 'reels' ? activeTabStyle : inactiveTabStyle
-            }`}
-          >
-            <svg className="w-6 h-6 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24">
-              <rect x="3" y="3" width="18" height="18" rx="4" />
-              <path d="M3 9h18" />
-              <line x1="8" y1="3" x2="6" y2="9" />
-              <line x1="14" y1="3" x2="12" y2="9" />
-              <polygon points="10 12 15 15 10 18" fill="currentColor" stroke="none" />
-            </svg>
-          </button>
+          {(data as any)?.showVideoTab !== false && (
+            <button
+              type="button"
+              onClick={() => setCurrentTab('reels')}
+              className={`flex-1 py-3 flex justify-center items-center border-b-2 transition-all ${
+                currentTab === 'reels' ? activeTabStyle : inactiveTabStyle
+              }`}
+            >
+              <svg className="w-6 h-6 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+                <path d="M3 9h18" />
+                <line x1="8" y1="3" x2="6" y2="9" />
+                <line x1="14" y1="3" x2="12" y2="9" />
+                <polygon points="10 12 15 15 10 18" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
+          )}
 
           {/* Tab 3: Tagged (User contact silhouette) */}
           <button

@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { VerifiedType, CharacterPreset } from '../types';
-import { User, Upload, Plus, Trash2, Image as ImageIcon, X, Crop, Loader2, Folder, Edit2, Check } from 'lucide-react';
+import { User, Upload, Plus, Trash2, Image as ImageIcon, X, Crop, Loader2, Folder, FolderPlus, CornerDownRight, Copy, FilePlus2, ChevronDown, Edit2, Check } from 'lucide-react';
 import { DEFAULT_AVATAR } from '../data/defaultTemplates';
 import { ImageCropperModal } from './ImageCropperModal';
 import { UniversalFolderItem } from '../features/workspace/components/folders/UniversalFolderItem';
@@ -25,17 +25,19 @@ import {
 import { registerOriginalImage } from '../utils/imageRegistry';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useWorkspaceFolderContext, SubFolderCreateMode } from '../context/WorkspaceFolderContext';
 import { auth, getStoredAuthUser } from '../firebase';
 
 // Quick AU Characters / Folder Preset Selector Component
 export interface CharacterSelectorProps {
-  characters?: Array<{ id: string; name?: string;[key: string]: any }>;
+  characters?: Array<{ id: string; name?: string; parentId?: string; isSubFolder?: boolean; [key: string]: any }>;
   activeCharacterId?: string;
   onSelect?: (folder: any) => void;
   onSelectCharacter?: (folder: any) => void;
   onSaveCurrent?: () => void;
   onSaveCharacter?: () => void;
   onAddFolder?: () => void;
+  onAddSubFolder?: (parentId: string, mode: SubFolderCreateMode) => void;
   onDeleteCharacter?: (id: string) => void;
   onRenameCharacter?: (id: string, newName: string) => void;
   addLabel?: string;
@@ -49,12 +51,28 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
   onSaveCurrent,
   onSaveCharacter,
   onAddFolder,
+  onAddSubFolder: propOnAddSubFolder,
   onDeleteCharacter,
   onRenameCharacter,
   addLabel,
 }) => {
   const { language } = useLanguage();
   const { isDark } = useTheme();
+  const { onAddSubFolder: ctxOnAddSubFolder } = useWorkspaceFolderContext();
+  const onAddSubFolder = propOnAddSubFolder || ctxOnAddSubFolder;
+  const [subMenuOpen, setSubMenuOpen] = useState(false);
+  const subMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!subMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (subMenuRef.current && !subMenuRef.current.contains(e.target as Node)) {
+        setSubMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [subMenuOpen]);
 
   const labelText = addLabel ? addLabel.replace(/^\+\s*/, '') : 'Add Folder';
 
@@ -63,7 +81,14 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
     ? characters
     : [{ id: 'folder-1', name: 'Folder 1' }];
 
+  const topLevelFolders = folders.filter((f) => !f.parentId && !f.isSubFolder);
+  const rootFolders = topLevelFolders.length > 0 ? topLevelFolders : [folders[0]];
+
   const activeId = activeCharacterId || folders[0]?.id || 'folder-1';
+  const activeFolderObj = folders.find((f) => f.id === activeId) || rootFolders[0];
+  const activeParentId = activeFolderObj?.parentId || activeFolderObj?.id || rootFolders[0]?.id || 'folder-1';
+  const activeParentFolder = rootFolders.find((f) => f.id === activeParentId) || rootFolders[0];
+  const activeSubFolders = folders.filter((f) => f.parentId === activeParentId);
 
   const handleAddFolder = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -81,47 +106,154 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
     }
   };
 
+  const handleCreateSubFolder = (mode: SubFolderCreateMode) => {
+    setSubMenuOpen(false);
+    if (onAddSubFolder && activeParentId) {
+      onAddSubFolder(activeParentId, mode);
+    }
+  };
+
   return (
-    <div className={`${isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'} border rounded-xl p-3.5 shadow-xs mb-4 relative z-0 transition-colors`}>
+    <div className={`${isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'} border rounded-xl p-3.5 shadow-xs mb-4 relative z-10 transition-colors`}>
       {/* Top Header: Title on Left, Standalone "+ Add Folder" Action Button on Right */}
-      <div className="flex items-center justify-between mb-3 gap-2">
+      <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
         <span className={`text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-700'} uppercase tracking-wider flex items-center space-x-1.5`}>
           <Folder className={`w-3.5 h-3.5 ${isDark ? 'text-purple-400' : 'text-purple-600'}`} />
           <span>{language === 'id' ? 'Preset Karakter AU' : 'Quick AU Characters'}</span>
         </span>
 
-        {/* Clean "+ Add Folder" Button */}
-        <button
-          type="button"
-          id="add-folder-button"
-          title="+ Add Folder"
-          onClick={handleAddFolder}
-          aria-label="+ Add Folder"
-          className="cursor-pointer text-xs bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-bold flex items-center space-x-1.5 transition-all border border-purple-500 px-3 py-1.5 rounded-lg active:scale-95 shadow-sm shrink-0 select-none"
-        >
-          <Plus className="w-3.5 h-3.5 shrink-0 text-white stroke-[2.5]" />
-          <span>{labelText}</span>
-        </button>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {onAddSubFolder && (
+            <div className="relative" ref={subMenuRef}>
+              <button
+                type="button"
+                id="add-subfolder-button"
+                title="Add Sub Folder In"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSubMenuOpen((prev) => !prev);
+                }}
+                className={`cursor-pointer text-xs font-semibold flex items-center space-x-1.5 transition-all border px-2.5 py-1.5 rounded-lg active:scale-95 shadow-xs shrink-0 select-none ${
+                  isDark
+                    ? 'bg-slate-800 hover:bg-slate-700 text-purple-300 border-slate-700'
+                    : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200'
+                }`}
+              >
+                <FolderPlus className="w-3.5 h-3.5 shrink-0" />
+                <span>Add Sub Folder In</span>
+                <ChevronDown className="w-3 h-3 opacity-75" />
+              </button>
+
+              {subMenuOpen && (
+                <div
+                  className={`absolute right-0 mt-1.5 w-56 rounded-xl border shadow-xl p-1.5 z-50 ${
+                    isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'
+                  }`}
+                >
+                  <div className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {language === 'id'
+                      ? `Di dalam ${activeParentFolder?.name || 'Folder 1'}`
+                      : `Inside ${activeParentFolder?.name || 'Folder 1'}`}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCreateSubFolder('copy')}
+                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${
+                      isDark ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-purple-50 text-slate-700'
+                    }`}
+                  >
+                    <Copy className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                    <div className="flex flex-col">
+                      <span>Copy Paste</span>
+                      <span className={`text-[10px] font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                        {language === 'id' ? 'Salin isi folder induk' : 'Duplicate parent folder data'}
+                      </span>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCreateSubFolder('blank')}
+                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${
+                      isDark ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-purple-50 text-slate-700'
+                    }`}
+                  >
+                    <FilePlus2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <div className="flex flex-col">
+                      <span>From Streaks (Blank)</span>
+                      <span className={`text-[10px] font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                        {language === 'id' ? 'Mulai dari template kosong' : 'Start with a blank template'}
+                      </span>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Clean "+ Add Folder" Button */}
+          <button
+            type="button"
+            id="add-folder-button"
+            title="+ Add Folder"
+            onClick={handleAddFolder}
+            aria-label="+ Add Folder"
+            className="cursor-pointer text-xs bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-bold flex items-center space-x-1.5 transition-all border border-purple-500 px-3 py-1.5 rounded-lg active:scale-95 shadow-sm shrink-0 select-none"
+          >
+            <Plus className="w-3.5 h-3.5 shrink-0 text-white stroke-[2.5]" />
+            <span>{labelText}</span>
+          </button>
+        </div>
       </div>
 
       {/* Navigation Folder Tabs */}
       <div className="flex flex-wrap items-center gap-2 pb-0.5" role="tablist" data-no-swipe="true">
-        {folders.map((char, charIdx) => (
-          <UniversalFolderItem
-            key={char.id || `folder-${charIdx}`}
-            id={char.id || `folder-${charIdx}`}
-            name={char.name}
-            index={charIdx}
-            isActive={char.id === activeId}
-            isDark={isDark}
-            language={language}
-            totalFolders={folders.length}
-            onSelect={() => handleItemSelect(char)}
-            onRename={onRenameCharacter}
-            onDelete={onDeleteCharacter}
-          />
-        ))}
+        {rootFolders.map((char, charIdx) => {
+          const subCount = folders.filter((f) => f.parentId === char.id).length;
+          const isParentSelectedOrHasActiveChild = char.id === activeId || char.id === activeParentId;
+          return (
+            <div key={char.id || `folder-${charIdx}`} className="inline-flex items-center gap-1">
+              <UniversalFolderItem
+                id={char.id || `folder-${charIdx}`}
+                name={subCount > 0 ? `${char.name || `Folder ${charIdx + 1}`} (${subCount})` : char.name}
+                index={charIdx}
+                isActive={isParentSelectedOrHasActiveChild}
+                isDark={isDark}
+                language={language}
+                totalFolders={rootFolders.length}
+                onSelect={() => handleItemSelect(char)}
+                onRename={onRenameCharacter}
+                onDelete={onDeleteCharacter}
+              />
+            </div>
+          );
+        })}
       </div>
+
+      {/* Sub Folders Row for Active Parent Folder */}
+      {activeSubFolders.length > 0 && (
+        <div className={`mt-2.5 pt-2.5 border-t flex flex-wrap items-center gap-1.5 ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+          <span className={`inline-flex items-center gap-1 text-[11px] font-semibold mr-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            <CornerDownRight className="w-3.5 h-3.5 text-purple-500" />
+            <span>{activeParentFolder?.name || 'Folder'}:</span>
+          </span>
+          {activeSubFolders.map((sub, subIdx) => (
+            <UniversalFolderItem
+              key={sub.id}
+              id={sub.id}
+              name={sub.name || `Sub Folder ${subIdx + 1}`}
+              index={subIdx + 1}
+              isActive={sub.id === activeId}
+              isDark={isDark}
+              language={language}
+              totalFolders={activeSubFolders.length + 1}
+              onSelect={() => handleItemSelect(sub)}
+              onRename={onRenameCharacter}
+              onDelete={onDeleteCharacter}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

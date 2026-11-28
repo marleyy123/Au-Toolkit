@@ -36,6 +36,9 @@ const CATEGORY_ITEMS: CategoryItem[] = [
   { category: 'notes', label: 'Notes', fallbackTab: 'notes' },
   { category: 'notifications', label: 'Notification', fallbackTab: 'push-notification' },
   { category: 'spotify', label: 'Spotify', fallbackTab: 'spotify-card' },
+  { category: 'imessage', label: 'iMessage', fallbackTab: 'imessage' },
+  { category: 'youtube', label: 'YouTube', fallbackTab: 'youtube-watch' },
+  { category: 'bereal', label: 'BeReal', fallbackTab: 'bereal' },
 ];
 
 export const PlatformCategoryNav: React.FC<PlatformCategoryNavProps> = ({

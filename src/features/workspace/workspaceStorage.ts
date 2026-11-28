@@ -206,6 +206,19 @@ export const getInitialTabData = (tab: PlatformTab): any => {
     case 'notes': base = INITIAL_NOTES_DATA; break;
     case 'push-notification': base = INITIAL_PUSH_NOTIFICATION_DATA; break;
     case 'spotify-card': base = INITIAL_SPOTIFY_DATA; break;
+    case 'twitter-profile': base = { name: 'Alex', handle: 'alex_au', avatar: '', banner: '', verified: 'blue', bio: 'Storyteller & AU creator', location: 'Jakarta', website: '', joinedDate: 'March 2021', followingCount: '342', followersCount: '18.4K', postsCount: '1,248', isFollowing: false, activeTab: 'posts', theme: 'light' }; break;
+    case 'instagram-home': base = { username: 'alex_au', avatar: '', location: 'Jakarta', postImage: '', caption: 'Late night coffee.', likesCount: '1,240', commentsCount: '48', timestamp: '2 hours ago', stories: [], theme: 'light', previewTextSize: 'md', showBottomNav: true }; break;
+    case 'instagram-search': base = { query: '', activeFilter: 'top', recentSearches: [], exploreImages: [], theme: 'light' }; break;
+    case 'instagram-reels': base = { username: 'alex_au', avatar: '', videoImage: '', caption: 'New reel!', audioTitle: 'Original audio', likesCount: '24.5K', commentsCount: '412', sharesCount: '1.8K' }; break;
+    case 'whatsapp-chat-list': base = { headerTitle: 'Chats', chats: [], theme: 'dark' }; break;
+    case 'whatsapp-video-call': base = { callerName: 'Alex', durationOrStatus: '04:21', remoteVideoImage: '', selfVideoImage: '' }; break;
+    case 'tiktok-comments': base = { totalComments: '1,248 comments', comments: [], theme: 'light' }; break;
+    case 'imessage': base = { contactName: 'Alex', contactAvatar: '', mode: 'imessage', theme: 'light', messages: [] }; break;
+    case 'youtube-channel': base = { channelName: 'Alex Studio', handle: '@alexstudio', subscribers: '245K subscribers', videosCount: '64 videos', description: 'Welcome to our channel!', avatar: '', banner: '', theme: 'dark', videos: [] }; break;
+    case 'youtube-watch': base = { videoTitle: 'Midnight Drive Through Seoul | 4K Vlog', videoThumbnail: '', currentTime: '03:12', totalTime: '12:45', viewsCount: '128K views', timeAgo: '2 hours ago', channelName: 'Alex Studio', channelAvatar: '', subscribers: '245K', likesCount: '14K', commentsCount: '642', topCommentUser: '@mina_kim', topCommentText: 'This edit is unreal!!', theme: 'dark' }; break;
+    case 'youtube-shorts': base = { channelHandle: '@alex_au', avatar: '', videoImage: '', title: 'Wait for the ending!!', soundTitle: 'Original Sound', likesCount: '82K', commentsCount: '920' }; break;
+    case 'spotify-playlist': base = { title: 'Late Night Drive', description: 'Songs for 2am thoughts...', creatorName: 'alex_au', coverImage: '', statsText: '14 saves • 1h 12m', tracks: [] }; break;
+    case 'bereal': base = { username: 'alex_au', avatar: '', location: 'Jakarta', timeAgo: '2m late', backCameraImage: '', frontCameraImage: '', caption: '' }; break;
     default: base = INITIAL_TWITTER_DATA;
   }
   return JSON.parse(JSON.stringify(base));
@@ -213,6 +226,10 @@ export const getInitialTabData = (tab: PlatformTab): any => {
 
 export const ALL_PLATFORM_TABS: PlatformTab[] = [
   'twitter',
+  'twitter-profile',
+  'instagram-home',
+  'instagram-search',
+  'instagram-reels',
   'instagram-feed',
   'instagram-feed-comments',
   'instagram-story',
@@ -226,18 +243,27 @@ export const ALL_PLATFORM_TABS: PlatformTab[] = [
   'instagram-dm-inbox',
   'instagram-dm',
   'whatsapp-chat',
+  'whatsapp-chat-list',
   'whatsapp-status',
   'whatsapp-viewers',
   'whatsapp-call',
+  'whatsapp-video-call',
   'tiktok-profile',
   'tiktok-feed-live',
   'tiktok-live',
   'tiktok-fyp',
+  'tiktok-comments',
   'ios-lockscreen',
   'line-chat',
   'notes',
   'push-notification',
   'spotify-card',
+  'spotify-playlist',
+  'imessage',
+  'youtube-channel',
+  'youtube-watch',
+  'youtube-shorts',
+  'bereal',
 ];
 
 export const loadStoredFormState = <T,>(userKey: string, tab: PlatformTab, defaultVal: T): T => {

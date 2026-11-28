@@ -4,6 +4,9 @@ import { DEFAULT_AVATAR } from '../../../../data/defaultTemplates';
 import { renderIosEmojis } from '../../../../utils/emojiUtils';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { ChatBubbleShiftControls } from '../../../../components/ChatBubbleShiftControls';
+import { ChatAddBottomSheet } from '../../../../components/ChatAddBottomSheet';
+import { ChatBubbleContextMenu } from '../../../../components/ChatBubbleContextMenu';
+import { LiveChatSendChooser, ChatSenderSide } from '../../../../components/LiveChatSendChooser';
 import { formatChatTime, cascadeMessageTime } from '../../../../utils/chatTimeUtils';
 
 export const formatLineTimestamp = (rawTime?: string): string => {
@@ -67,6 +70,29 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
   // Inline Editing State
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [editingText, setEditingText] = React.useState<string>('');
+  const [showAddSheet, setShowAddSheet] = React.useState(false);
+  const [showSendChooser, setShowSendChooser] = React.useState(false);
+  const [savedSender, setSavedSender] = React.useState<ChatSenderSide>('me');
+  const [savedTime, setSavedTime] = React.useState<string>(() => getLineCurrentTime());
+  const [activeBubbleMenu, setActiveBubbleMenu] = React.useState<{ id: string; mode: 'click' | 'dblclick' } | null>(null);
+
+  const handleSendLineDraft = () => {
+    if (!onChange || !(inputText || '').trim()) return;
+    const newMsg: LineChatMessage = {
+      id: 'line-msg-' + Date.now(),
+      sender: savedSender === 'me' ? 'outgoing' : 'incoming',
+      type: 'text',
+      text: (inputText || '').trim(),
+      time: savedTime || getLineCurrentTime(),
+      isRead: true,
+      readText: readTextLabel || 'read',
+    };
+    onChange({
+      ...data,
+      messages: [...messages, newMsg],
+      inputText: '',
+    });
+  };
 
   // 1. Geser bubble ke atas (Tukar posisi dengan indeks sebelumnya)
   const handleMoveMessageUp = (index: number) => {
@@ -171,7 +197,7 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
           handleStartTimeEditing(msg.id || String(index), msg.time);
         }}
         style={{ color: colorStyle }}
-        className={`cursor-pointer hover:underline hover:opacity-100 transition-opacity tracking-tight leading-none pointer-events-auto inline-block select-none font-normal ${extraClasses}`}
+        className={`cursor-pointer hover:underline hover:opacity-100 transition-opacity tracking-tight leading-tight pointer-events-auto inline-block select-none font-normal text-[10px] ${extraClasses}`}
         title="Klik untuk ubah jam"
       >
         {formatted}
@@ -699,8 +725,64 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
             <div
               key={msg.id || index}
               style={{ marginTop: index === 0 ? undefined : `${marginTopVal}px` }}
-              className={`flex w-full ${isOutgoing ? 'justify-end' : 'justify-start'}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                const bid = msg.id || String(index);
+                setActiveBubbleMenu((prev) => (prev?.id === bid ? null : { id: bid, mode: 'click' }));
+              }}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                const bid = msg.id || String(index);
+                setActiveBubbleMenu({ id: bid, mode: 'dblclick' });
+              }}
+              className={`relative flex w-full ${isOutgoing ? 'justify-end' : 'justify-start'}`}
             >
+              <ChatBubbleContextMenu
+                open={activeBubbleMenu?.id === (msg.id || String(index))}
+                showEmojiBar={activeBubbleMenu?.mode === 'dblclick'}
+                isOutgoing={isOutgoing}
+                text={msg.text || ''}
+                time={msg.time || ''}
+                isRead={msg.isRead !== false}
+                canMoveUp={index > 0}
+                canMoveDown={index < messages.length - 1}
+                onClose={() => setActiveBubbleMenu(null)}
+                onMoveUp={() => handleMoveMessageUp(index)}
+                onMoveDown={() => handleMoveMessageDown(index)}
+                onSetSide={(nextOutgoing) => {
+                  if (nextOutgoing !== isOutgoing) handleToggleMessageSide(index);
+                }}
+                onUpdateText={(newText) => {
+                  if (!onChange) return;
+                  const next = [...messages];
+                  next[index] = { ...next[index], text: newText };
+                  onChange({ ...data, messages: next });
+                }}
+                onUpdateTime={(newTime) => {
+                  if (!onChange) return;
+                  const next = [...messages];
+                  next[index] = { ...next[index], time: newTime };
+                  onChange({ ...data, messages: next });
+                }}
+                onToggleRead={() => {
+                  if (!onChange) return;
+                  const next = [...messages];
+                  next[index] = { ...next[index], isRead: next[index].isRead === false };
+                  onChange({ ...data, messages: next });
+                }}
+                onSelectEmoji={(emoji) => {
+                  if (!onChange) return;
+                  const next = [...messages];
+                  next[index] = { ...next[index], text: `${next[index].text || ''} ${emoji}`.trim() };
+                  onChange({ ...data, messages: next });
+                  setActiveBubbleMenu(null);
+                }}
+                onDelete={() => {
+                  if (!onChange) return;
+                  onChange({ ...data, messages: messages.filter((_, i) => i !== index) });
+                  setActiveBubbleMenu(null);
+                }}
+              />
               {/* INCOMING MESSAGE CONTAINER WITH AVATAR */}
               {!isOutgoing && (
                 <div className="flex items-start gap-3 max-w-[85%]">
@@ -1195,6 +1277,7 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
             {/* Plus (+) Button */}
             <button
               type="button"
+              onClick={() => setShowAddSheet((prev) => !prev)}
               className="hover:opacity-80 transition-opacity shrink-0 cursor-pointer p-0.5 flex items-center justify-center"
               style={{ color: unifiedBottomIconColor }}
               title="Add attachment"
@@ -1256,22 +1339,7 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && (inputText || '').trim()) {
                     e.preventDefault();
-                    if (onChange) {
-                      const newMsg: LineChatMessage = {
-                        id: 'line-msg-' + Date.now(),
-                        sender: 'outgoing',
-                        type: 'text',
-                        text: inputText.trim(),
-                        time: getLineCurrentTime(),
-                        isRead: true,
-                        readText: readTextLabel || 'read',
-                      };
-                      onChange({
-                        ...data,
-                        messages: [...messages, newMsg],
-                        inputText: '',
-                      });
-                    }
+                    handleSendLineDraft();
                   }
                 }}
                 placeholder={inputPlaceholder || 'Message'}
@@ -1309,27 +1377,15 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
             {(inputText || '').trim() ? (
               <button
                 type="button"
-                onClick={() => {
-                  if (onChange && (inputText || '').trim()) {
-                    const newMsg: LineChatMessage = {
-                      id: 'line-msg-' + Date.now(),
-                      sender: 'outgoing',
-                      type: 'text',
-                      text: inputText.trim(),
-                      time: getLineCurrentTime(),
-                      isRead: true,
-                      readText: readTextLabel || 'read',
-                    };
-                    onChange({
-                      ...data,
-                      messages: [...messages, newMsg],
-                      inputText: '',
-                    });
-                  }
+                onClick={handleSendLineDraft}
+                onDoubleClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowSendChooser(true);
                 }}
                 style={{ backgroundColor: unifiedBottomIconColor }}
                 className="w-7 h-7 rounded-full text-white flex items-center justify-center transition-transform shrink-0 cursor-pointer shadow-xs hover:scale-105 active:scale-95"
-                title="Send"
+                title="Click to Send • Double-click to choose You/Me & Time"
               >
                 <svg className="w-3.5 h-3.5 fill-current ml-0.5" viewBox="0 0 24 24">
                   <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
@@ -1349,6 +1405,35 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
                 </svg>
               </button>
             )}
+          </div>
+          <div className="relative">
+            <LiveChatSendChooser
+              open={showSendChooser}
+              sender={savedSender}
+              time={savedTime}
+              onChangeSender={setSavedSender}
+              onChangeTime={setSavedTime}
+              onClose={() => setShowSendChooser(false)}
+              onSendNow={handleSendLineDraft}
+            />
+            <ChatAddBottomSheet
+              open={showAddSheet}
+              onClose={() => setShowAddSheet(false)}
+              theme={isDarkCanvas ? 'dark' : 'light'}
+              onSelectAction={(actionId) => {
+                if (!onChange) return;
+                const newMsg: LineChatMessage = {
+                  id: 'line-msg-' + Date.now(),
+                  sender: savedSender === 'me' ? 'outgoing' : 'incoming',
+                  type: 'text',
+                  text: `[${actionId.toUpperCase()}]`,
+                  time: savedTime || getLineCurrentTime(),
+                  isRead: true,
+                  readText: readTextLabel || 'read',
+                };
+                onChange({ ...data, messages: [...messages, newMsg] });
+              }}
+            />
           </div>
         </div>
       )}

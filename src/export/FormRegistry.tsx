@@ -2,6 +2,10 @@ import React from 'react';
 import type { PlatformTab } from '../types';
 
 import { TwitterForm } from '../features/twitter/components/tweet/TwitterForm';
+import { TwitterProfileForm } from '../features/twitter/components/profile/TwitterProfileForm';
+import { InstagramHomeForm } from '../features/instagram/components/home/InstagramHomeForm';
+import { InstagramSearchForm } from '../features/instagram/components/search/InstagramSearchForm';
+import { InstagramReelsForm } from '../features/instagram/components/reels/InstagramReelsForm';
 import { InstagramFeedForm } from '../features/instagram/components/feed/InstagramFeedForm';
 import { InstagramStoryForm } from '../features/instagram/components/story/InstagramStoryForm';
 import { InstagramStoryReplyForm } from '../features/instagram/components/storyReply/InstagramStoryReplyForm';
@@ -27,6 +31,15 @@ import { LineChatForm } from '../features/line/components/chat/LineChatForm';
 import { NotesForm } from '../features/notes/components/notes/NotesForm';
 import { PushNotificationForm } from '../features/notifications/components/pushNotification/PushNotificationForm';
 import { SpotifyPlayerForm } from '../features/spotify/components/player/SpotifyPlayerForm';
+import { SpotifyPlaylistForm } from '../features/spotify/components/playlist/SpotifyPlaylistForm';
+import { WhatsAppChatListForm } from '../features/whatsapp/components/whatsappChatList/WhatsAppChatListForm';
+import { WhatsAppVideoCallForm } from '../features/whatsapp/components/whatsappVideoCall/WhatsAppVideoCallForm';
+import { TikTokCommentsForm } from '../features/tiktok/components/comments/TikTokCommentsForm';
+import { IMessageForm } from '../features/imessage/IMessageForm';
+import { YouTubeChannelForm } from '../features/youtube/YouTubeChannelForm';
+import { YouTubeWatchForm } from '../features/youtube/YouTubeWatchForm';
+import { YouTubeShortsForm } from '../features/youtube/YouTubeShortsForm';
+import { BeRealForm } from '../features/bereal/BeRealForm';
 
 interface Props {
   activeTab: PlatformTab;
@@ -46,6 +59,10 @@ export const FormRegistry: React.FC<Props> = ({ activeTab, ...rest }) => {
   
   switch (activeTab) {
     case 'twitter': return <TwitterForm key={compKey} {...rest} />;
+    case 'twitter-profile': return <TwitterProfileForm key={compKey} {...rest} />;
+    case 'instagram-home': return <InstagramHomeForm key={compKey} {...rest} />;
+    case 'instagram-search': return <InstagramSearchForm key={compKey} {...rest} />;
+    case 'instagram-reels': return <InstagramReelsForm key={compKey} {...rest} />;
     case 'instagram-feed': return <InstagramFeedForm key={compKey} {...rest} />;
     case 'instagram-story': return <InstagramStoryForm key={compKey} {...rest} />;
     case 'instagram-story-reply': return <InstagramStoryReplyForm key={compKey} {...rest} />;
@@ -71,6 +88,15 @@ export const FormRegistry: React.FC<Props> = ({ activeTab, ...rest }) => {
     case 'notes': return <NotesForm key={compKey} {...rest} />;
     case 'push-notification': return <PushNotificationForm key={compKey} {...rest} />;
     case 'spotify-card': return <SpotifyPlayerForm key={compKey} {...rest} />;
+    case 'spotify-playlist': return <SpotifyPlaylistForm key={compKey} {...rest} />;
+    case 'whatsapp-chat-list': return <WhatsAppChatListForm key={compKey} {...rest} />;
+    case 'whatsapp-video-call': return <WhatsAppVideoCallForm key={compKey} {...rest} />;
+    case 'tiktok-comments': return <TikTokCommentsForm key={compKey} {...rest} />;
+    case 'imessage': return <IMessageForm key={compKey} {...rest} />;
+    case 'youtube-channel': return <YouTubeChannelForm key={compKey} {...rest} />;
+    case 'youtube-watch': return <YouTubeWatchForm key={compKey} {...rest} />;
+    case 'youtube-shorts': return <YouTubeShortsForm key={compKey} {...rest} />;
+    case 'bereal': return <BeRealForm key={compKey} {...rest} />;
     default: return null;
   }
 };

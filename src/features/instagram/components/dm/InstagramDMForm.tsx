@@ -196,7 +196,7 @@ export const InstagramDMForm: React.FC<Props> = ({
       secondaryTextColor: data.customSecondaryTextColor || '#a3a3a3',
       cameraBg: data.customCameraBg || '#0095f6',
       cameraIconColor: data.customCameraIconColor || '#ffffff',
-      themeMode: data.theme || 'dark',
+      themeMode: data.theme === 'light' ? 'light' : 'dark',
     };
 
     const updated = [newPreset, ...savedCustomThemes];

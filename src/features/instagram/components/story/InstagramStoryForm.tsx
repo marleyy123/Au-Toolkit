@@ -1,7 +1,7 @@
 import React from 'react';
 import { InstagramStoryData, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, VerifiedSelector, SaveProfileButton } from '../../../../components/FormControls';
-import { Moon, Sun, Trash2 } from 'lucide-react';
+import { Moon, Sun, Trash2, X, Music } from 'lucide-react';
 import { useLanguage } from '../../../../context/LanguageContext';
 
 interface Props {
@@ -109,6 +109,34 @@ export const InstagramStoryForm: React.FC<Props> = ({
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
             />
           </div>
+          {/* 4 Music Types (Point #5) */}
+          <div className="mt-2.5">
+            <label className="text-[11px] font-semibold text-slate-600 flex items-center gap-1 mb-1">
+              <Music className="w-3 h-3 text-purple-600" />
+              <span>{isId ? 'Tipe Tampilan Musik (4 Tipe)' : 'Music Display Style (4 Types)'}</span>
+            </label>
+            <div className="grid grid-cols-4 gap-1.5">
+              {([
+                { id: 'pill', label: 'Pill' },
+                { id: 'card', label: 'Album Card' },
+                { id: 'lyrics', label: 'Lyrics' },
+                { id: 'minimal', label: 'Minimal' },
+              ] as const).map((styleOpt) => (
+                <button
+                  key={styleOpt.id}
+                  type="button"
+                  onClick={() => updateField('musicStyle', styleOpt.id)}
+                  className={`py-1.5 px-2 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                    (data.musicStyle || 'pill') === styleOpt.id
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {styleOpt.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -132,40 +160,83 @@ export const InstagramStoryForm: React.FC<Props> = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Number of Story Lines */}
           <div>
-            <label className="text-xs font-bold text-slate-800 block mb-1">
-              {isId ? 'Jumlah Garis Cerita' : 'Number of Story Lines'}
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-bold text-slate-800">
+                {isId ? 'Jumlah Garis Cerita' : 'Number of Story Lines'}
+              </label>
+              {(data.storyCount ?? 0) > 0 && (
+                <button
+                  type="button"
+                  title={isId ? 'Hapus garis cerita' : 'Remove story lines'}
+                  onClick={() => onChange({ ...data, storyCount: 0, activeStoryIndex: 0 })}
+                  className="text-[10px] font-bold text-rose-500 hover:text-rose-600 flex items-center gap-0.5 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                  <span>{isId ? 'Hapus' : 'Clear'}</span>
+                </button>
+              )}
+            </div>
             <input
               type="number"
-              min={1}
+              min={0}
               max={20}
-              value={storyCount}
+              value={data.storyCount === 0 ? '' : (data.storyCount ?? '')}
               onChange={(e) => {
-                const val = Math.max(1, Math.min(20, parseInt(e.target.value) || 1));
-                updateField('storyCount', val);
-                if (activeStoryIndex > val) updateField('activeStoryIndex', val);
+                const raw = e.target.value;
+                if (raw === '') {
+                  onChange({ ...data, storyCount: 0, activeStoryIndex: 0 });
+                  return;
+                }
+                const parsed = parseInt(raw, 10);
+                if (Number.isNaN(parsed)) return;
+                const val = Math.max(0, Math.min(20, parsed));
+                if (activeStoryIndex > val) {
+                  onChange({ ...data, storyCount: val, activeStoryIndex: val });
+                } else {
+                  updateField('storyCount', val);
+                }
               }}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
-              placeholder="4"
+              placeholder="0 (none)"
             />
           </div>
 
           {/* Active Story Line Index */}
           <div>
-            <label className="text-xs font-bold text-slate-800 block mb-1">
-              {isId ? 'Indeks Garis Aktif' : 'Active Line Index'}
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-bold text-slate-800">
+                {isId ? 'Indeks Garis Aktif' : 'Active Line Index'}
+              </label>
+              {(data.activeStoryIndex ?? 0) > 0 && (
+                <button
+                  type="button"
+                  title={isId ? 'Hapus indeks aktif' : 'Clear active index'}
+                  onClick={() => updateField('activeStoryIndex', 0)}
+                  className="text-[10px] font-bold text-rose-500 hover:text-rose-600 flex items-center gap-0.5 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                  <span>{isId ? 'Hapus' : 'Clear'}</span>
+                </button>
+              )}
+            </div>
             <input
               type="number"
-              min={1}
-              max={storyCount}
-              value={Math.min(activeStoryIndex, storyCount)}
+              min={0}
+              max={Math.max(1, storyCount)}
+              value={data.activeStoryIndex === undefined || data.activeStoryIndex === 0 ? '' : Math.min(data.activeStoryIndex, Math.max(1, storyCount))}
               onChange={(e) => {
-                const val = Math.max(1, Math.min(storyCount, parseInt(e.target.value) || 1));
+                const raw = e.target.value;
+                if (raw === '') {
+                  updateField('activeStoryIndex', 0);
+                  return;
+                }
+                const parsed = parseInt(raw, 10);
+                if (Number.isNaN(parsed)) return;
+                const val = Math.max(0, Math.min(Math.max(1, storyCount), parsed));
                 updateField('activeStoryIndex', val);
               }}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
-              placeholder="1"
+              placeholder="0 (none)"
             />
           </div>
 
@@ -178,9 +249,16 @@ export const InstagramStoryForm: React.FC<Props> = ({
               type="number"
               min={0}
               max={100}
-              value={data.activeStoryProgress ?? 50}
+              value={data.activeStoryProgress ?? ''}
               onChange={(e) => {
-                const val = Math.max(0, Math.min(100, parseInt(e.target.value) || 0));
+                const raw = e.target.value;
+                if (raw === '') {
+                  updateField('activeStoryProgress', undefined);
+                  return;
+                }
+                const parsed = parseInt(raw, 10);
+                if (Number.isNaN(parsed)) return;
+                const val = Math.max(0, Math.min(100, parsed));
                 updateField('activeStoryProgress', val);
               }}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"

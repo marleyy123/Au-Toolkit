@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { WhatsAppChatData } from '../../../../../types';
+import { ChatAddBottomSheet } from '../../../../../components/ChatAddBottomSheet';
+import { LiveChatSendChooser, ChatSenderSide } from '../../../../../components/LiveChatSendChooser';
 
 interface Props {
   data: WhatsAppChatData;
@@ -26,14 +28,21 @@ export const WhatsAppChatInputBar: React.FC<Props> = ({
   language,
   onChange,
 }) => {
+  const [showAddSheet, setShowAddSheet] = useState(false);
+  const [showSendChooser, setShowSendChooser] = useState(false);
+  const [savedSender, setSavedSender] = useState<ChatSenderSide>('me');
+  const [savedTime, setSavedTime] = useState<string>(() =>
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
+  );
+
   const handleSendMessage = () => {
     if (!onChange || !(data.inputText || '').trim()) return;
     const newMsg = {
       id: 'wa-msg-' + Date.now(),
-      sender: 'outgoing' as const,
+      sender: savedSender === 'me' ? ('outgoing' as const) : ('incoming' as const),
       type: 'text' as const,
       text: data.inputText!.trim(),
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+      time: savedTime || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
       isRead: true,
     };
     onChange({
@@ -100,6 +109,7 @@ export const WhatsAppChatInputBar: React.FC<Props> = ({
 
               <button
                 type="button"
+                onClick={() => setShowAddSheet((prev) => !prev)}
                 style={{ color: isDark ? '#8696a0' : '#54656f' }}
                 className="hover:opacity-80 p-1 ml-1.5 shrink-0 cursor-pointer flex items-center justify-center rotate-[45deg]"
                 title="Attach"
@@ -128,12 +138,19 @@ export const WhatsAppChatInputBar: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleSendMessage}
+              onDoubleClick={(e) => {
+                if ((data.inputText || '').trim()) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowSendChooser(true);
+                }
+              }}
               style={{
                 backgroundColor: activeIconColor || '#00a884',
                 color: '#ffffff',
               }}
               className="w-10.5 h-10.5 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer shadow-md hover:brightness-105 active:scale-95"
-              title={(data.inputText || '').trim() ? (language === 'id' ? 'Kirim Pesan' : 'Send') : 'Voice message'}
+              title={(data.inputText || '').trim() ? 'Click to Send • Double-click to choose You/Me & Time' : 'Voice message'}
             >
               {(data.inputText || '').trim() ? (
                 <svg className="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24">
@@ -153,8 +170,10 @@ export const WhatsAppChatInputBar: React.FC<Props> = ({
           <>
             <button
               type="button"
+              onClick={() => setShowAddSheet((prev) => !prev)}
               style={{ color: inputBarIconColor }}
               className="hover:opacity-80 p-0.5 transition-opacity shrink-0 cursor-pointer flex items-center justify-center"
+              title="Add attachment"
             >
               <svg className="w-6.5 h-6.5 fill-none stroke-current" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
                 <line x1="12" y1="4" x2="12" y2="20" />
@@ -225,9 +244,14 @@ export const WhatsAppChatInputBar: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleSendMessage}
+                onDoubleClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowSendChooser(true);
+                }}
                 style={{ backgroundColor: activeIconColor || '#007AFF' }}
                 className="w-7.5 h-7.5 rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer shadow-xs ml-0.5 hover:opacity-90"
-                title={language === 'id' ? 'Kirim Pesan' : 'Send Message'}
+                title="Click to Send • Double-click to choose You/Me & Time"
               >
                 <svg
                   className="w-3.5 h-3.5 ml-0.5"
@@ -267,6 +291,34 @@ export const WhatsAppChatInputBar: React.FC<Props> = ({
             )}
           </>
         )}
+      </div>
+      <div className="relative">
+        <LiveChatSendChooser
+          open={showSendChooser}
+          sender={savedSender}
+          time={savedTime}
+          onChangeSender={setSavedSender}
+          onChangeTime={setSavedTime}
+          onClose={() => setShowSendChooser(false)}
+          onSendNow={handleSendMessage}
+        />
+        <ChatAddBottomSheet
+          open={showAddSheet}
+          onClose={() => setShowAddSheet(false)}
+          theme={isDark ? 'dark' : 'light'}
+          onSelectAction={(actionId) => {
+            if (!onChange) return;
+            const newMsg = {
+              id: 'wa-msg-' + Date.now(),
+              sender: savedSender === 'me' ? ('outgoing' as const) : ('incoming' as const),
+              type: 'text' as const,
+              text: `[${actionId.toUpperCase()}]`,
+              time: savedTime || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+              isRead: true,
+            };
+            onChange({ ...data, messages: [...(data.messages || []), newMsg] });
+          }}
+        />
       </div>
     </div>
   );

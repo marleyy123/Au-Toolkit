@@ -57,6 +57,8 @@ type UseTabFormDataRegistryArgs = {
   setNotesData: Setter;
   setPushNotificationData: Setter;
   setSpotifyData: Setter;
+  extraTabDataMap?: Record<string, any>;
+  setExtraTabDataMap?: Setter<Record<string, any>>;
 };
 
 const clone = (data: any) => JSON.parse(JSON.stringify(data));
@@ -246,7 +248,7 @@ export function useTabFormDataRegistry(args: UseTabFormDataRegistryArgs) {
       case 'notes': return args.notesData;
       case 'push-notification': return args.pushNotificationData;
       case 'spotify-card': return args.spotifyData;
-      default: return args.twitterData;
+      default: return args.extraTabDataMap?.[tab] ?? args.twitterData;
     }
   };
 
@@ -278,6 +280,9 @@ export function useTabFormDataRegistry(args: UseTabFormDataRegistryArgs) {
     else if (tab === 'notes') args.setNotesData(cloned);
     else if (tab === 'push-notification') args.setPushNotificationData(cloned);
     else if (tab === 'spotify-card') args.setSpotifyData(cloned);
+    else if (args.setExtraTabDataMap) {
+      args.setExtraTabDataMap((prev) => ({ ...prev, [tab]: cloned }));
+    }
   };
 
   const currentPreviewData = getCurrentTabFormData(args.activeTab);

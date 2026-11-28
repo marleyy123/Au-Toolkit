@@ -1,6 +1,10 @@
 import React, { useLayoutEffect } from 'react';
 import type { PlatformTab } from '../types';
 import { TwitterPreview } from '../features/twitter/components/tweet/TwitterPreview';
+import { TwitterProfilePreview } from '../features/twitter/components/profile/TwitterProfilePreview';
+import { InstagramHomePreview } from '../features/instagram/components/home/InstagramHomePreview';
+import { InstagramSearchPreview } from '../features/instagram/components/search/InstagramSearchPreview';
+import { InstagramReelsPreview } from '../features/instagram/components/reels/InstagramReelsPreview';
 import { InstagramFeedPreview } from '../features/instagram/components/feed/InstagramFeedPreview';
 import { InstagramStoryPreview } from '../features/instagram/components/story/InstagramStoryPreview';
 import { InstagramStoryReplyPreview } from '../features/instagram/components/storyReply/InstagramStoryReplyPreview';
@@ -26,6 +30,15 @@ import { LineChatPreview } from '../features/line/components/chat/LineChatPrevie
 import { NotesPreview } from '../features/notes/components/notes/NotesPreview';
 import { PushNotificationPreview } from '../features/notifications/components/pushNotification/PushNotificationPreview';
 import { SpotifyPlayerPreview } from '../features/spotify/components/player/SpotifyPlayerPreview';
+import { SpotifyPlaylistPreview } from '../features/spotify/components/playlist/SpotifyPlaylistPreview';
+import { WhatsAppChatListPreview } from '../features/whatsapp/components/whatsappChatList/WhatsAppChatListPreview';
+import { WhatsAppVideoCallPreview } from '../features/whatsapp/components/whatsappVideoCall/WhatsAppVideoCallPreview';
+import { TikTokCommentsPreview } from '../features/tiktok/components/comments/TikTokCommentsPreview';
+import { IMessagePreview } from '../features/imessage/IMessagePreview';
+import { YouTubeChannelPreview } from '../features/youtube/YouTubeChannelPreview';
+import { YouTubeWatchPreview } from '../features/youtube/YouTubeWatchPreview';
+import { YouTubeShortsPreview } from '../features/youtube/YouTubeShortsPreview';
+import { BeRealPreview } from '../features/bereal/BeRealPreview';
 import { registerExportContext } from './exportContext';
 import { useResolvedMediaData } from '../utils/useResolvedMediaData';
 
@@ -64,6 +77,14 @@ export function PreviewRegistry({
   switch (previewKey) {
     case 'twitter':
       return <TwitterPreview {...shared} onChange={handlers.onChange} />;
+    case 'twitter-profile':
+      return <TwitterProfilePreview {...shared} onChange={handlers.onChange} />;
+    case 'instagram-home':
+      return <InstagramHomePreview {...shared} onChange={handlers.onChange} />;
+    case 'instagram-search':
+      return <InstagramSearchPreview {...shared} onChange={handlers.onChange} />;
+    case 'instagram-reels':
+      return <InstagramReelsPreview {...shared} onChange={handlers.onChange} />;
     case 'instagram-feed':
       return <InstagramFeedPreview {...shared} />;
     case 'instagram-story':
@@ -114,6 +135,24 @@ export function PreviewRegistry({
       return <PushNotificationPreview {...shared} onChange={handlers.onChange} />;
     case 'spotify-card':
       return <SpotifyPlayerPreview {...shared} onChange={handlers.onChange} />;
+    case 'spotify-playlist':
+      return <SpotifyPlaylistPreview {...shared} onChange={handlers.onChange} />;
+    case 'whatsapp-chat-list':
+      return <WhatsAppChatListPreview {...shared} onChange={handlers.onChange} />;
+    case 'whatsapp-video-call':
+      return <WhatsAppVideoCallPreview {...shared} onChange={handlers.onChange} />;
+    case 'tiktok-comments':
+      return <TikTokCommentsPreview {...shared} onChange={handlers.onChange} />;
+    case 'imessage':
+      return <IMessagePreview {...shared} onChange={handlers.onChange} />;
+    case 'youtube-channel':
+      return <YouTubeChannelPreview {...shared} onChange={handlers.onChange} />;
+    case 'youtube-watch':
+      return <YouTubeWatchPreview {...shared} onChange={handlers.onChange} />;
+    case 'youtube-shorts':
+      return <YouTubeShortsPreview {...shared} onChange={handlers.onChange} />;
+    case 'bereal':
+      return <BeRealPreview {...shared} onChange={handlers.onChange} />;
     default:
       return null;
   }

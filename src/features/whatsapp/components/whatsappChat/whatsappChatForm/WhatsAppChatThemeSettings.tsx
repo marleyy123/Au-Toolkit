@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { WhatsAppChatData } from '../../../../../types';
 import { toHexForPicker } from '../../../../../utils/colorUtils';
 import { WHATSAPP_CHAT_PRESETS, WhatsAppPresetTheme } from '../../../../../data/whatsappPresets';
-import { Trash2, Check, Palette, Bookmark, BookmarkPlus } from 'lucide-react';
+import { Trash2, Check, Palette, Bookmark, BookmarkPlus, ArrowLeftRight } from 'lucide-react';
+import { ImageUploader } from '../../../../../components/FormControls';
 import { useLanguage } from '../../../../../context/LanguageContext';
 import { auth } from '../../../../../firebase';
 import { readPersistentUserAssets, subscribePersistentUserAssets, updatePersistentUserAsset } from '../../../../../utils/userAssets';
@@ -604,6 +605,36 @@ export const WhatsAppChatThemeSettings: React.FC<ChatSectionProps> = ({ data, on
           </div>
         </div>
       )}
+      {/* Flip Sender Position (Bubble Only) & Wallpaper Photo Upload (Point #11) */}
+      <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-100 block">Flip Sender Position (Mirror Bubbles)</span>
+            <span className="text-[10px] text-slate-500">Hanya membalik sisi bubble chat (You ↔ Me)</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const flipped = (data?.messages || []).map((m) => ({
+                ...m,
+                sender: m.sender === 'outgoing' ? ('incoming' as const) : ('outgoing' as const),
+              }));
+              updateField('messages', flipped);
+            }}
+            className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+            <span>Flip Bubbles</span>
+          </button>
+        </div>
+
+        <ImageUploader
+          label="Upload Wallpaper Foto"
+          value={(data as any)?.wallpaperImage || ''}
+          onChange={(url) => updateField('wallpaperImage' as any, url)}
+          allow916
+        />
+      </div>
     </div>
   );
 };

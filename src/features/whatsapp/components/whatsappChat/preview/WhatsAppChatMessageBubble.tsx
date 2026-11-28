@@ -13,6 +13,7 @@ import {
   WhatsAppInlineMetaSpacer,
 } from './whatsAppPreviewHelpers';
 import { ChatBubbleShiftControls } from '../../../../../components/ChatBubbleShiftControls';
+import { ChatBubbleContextMenu } from '../../../../../components/ChatBubbleContextMenu';
 import { formatChatTime } from '../../../../../utils/chatTimeUtils';
 
 interface Props {
@@ -93,6 +94,7 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
   setEditingTimeValue,
   setEditingTimeId,
 }) => {
+  const [bubbleMenuMode, setBubbleMenuMode] = React.useState<'click' | 'dblclick' | null>(null);
   // Render elemen timestamp interaktif di bubble chat
   const renderInteractiveTimestamp = (
     targetMsg: WhatsAppChatMessage,
@@ -279,7 +281,64 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
     : undefined;
 
   return (
-    <div className="relative group flex items-end max-w-[358px]" style={{ maxWidth: `${bubbleWidthPercent}%` }}>
+    <div
+      onClick={(e) => {
+        e.stopPropagation();
+        setBubbleMenuMode((prev) => (prev ? null : 'click'));
+      }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        setBubbleMenuMode('dblclick');
+      }}
+      className="relative group flex items-end max-w-[358px]"
+      style={{ maxWidth: `${bubbleWidthPercent}%` }}
+    >
+      <ChatBubbleContextMenu
+        open={bubbleMenuMode !== null}
+        showEmojiBar={bubbleMenuMode === 'dblclick'}
+        isOutgoing={isOutgoing}
+        text={msg.text || ''}
+        time={msg.time || ''}
+        isRead={msg.isRead !== false}
+        canMoveUp={index > 0}
+        canMoveDown={index < (data.messages?.length || 0) - 1}
+        onClose={() => setBubbleMenuMode(null)}
+        onMoveUp={() => onMoveMessageUp?.(index)}
+        onMoveDown={() => onMoveMessageDown?.(index)}
+        onSetSide={(nextOutgoing) => {
+          if (nextOutgoing !== isOutgoing) onToggleMessageSide?.(index);
+        }}
+        onUpdateText={(newText) => {
+          if (!onChange) return;
+          const next = [...(data.messages || [])];
+          next[index] = { ...next[index], text: newText };
+          onChange({ ...data, messages: next });
+        }}
+        onUpdateTime={(newTime) => {
+          if (!onChange) return;
+          const next = [...(data.messages || [])];
+          next[index] = { ...next[index], time: newTime };
+          onChange({ ...data, messages: next });
+        }}
+        onToggleRead={() => {
+          if (!onChange) return;
+          const next = [...(data.messages || [])];
+          next[index] = { ...next[index], isRead: next[index].isRead === false };
+          onChange({ ...data, messages: next });
+        }}
+        onSelectEmoji={(emoji) => {
+          if (!onChange) return;
+          const next = [...(data.messages || [])];
+          next[index] = { ...next[index], reaction: emoji };
+          onChange({ ...data, messages: next });
+          setBubbleMenuMode(null);
+        }}
+        onDelete={() => {
+          if (!onChange) return;
+          onChange({ ...data, messages: (data.messages || []).filter((_, i) => i !== index) });
+          setBubbleMenuMode(null);
+        }}
+      />
       <ChatBubbleShiftControls
         isOutgoing={isOutgoing}
         canMoveUp={index > 0}

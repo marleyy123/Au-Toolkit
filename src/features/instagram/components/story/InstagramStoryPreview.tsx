@@ -133,8 +133,8 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
     handleUpdateReplyText(current + ' ');
   };
 
-  const totalStories = Math.max(1, Math.min(20, storyCount));
-  const activePos = Math.max(1, Math.min(totalStories, activeStoryIndex));
+  const totalStories = storyCount <= 0 ? 0 : Math.min(20, storyCount);
+  const activePos = activeStoryIndex <= 0 || totalStories === 0 ? 0 : Math.min(totalStories, activeStoryIndex);
   const progressBars = Array.from({ length: totalStories });
 
   const isLight = theme === 'light';
@@ -439,23 +439,31 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
 
           {/* STORY HEADER (PROGRESS BAR & USER INFO) */}
           <div className="relative z-20">
+            {/* Time Ago Badge - Top Center */}
+            {timeAgo && timeAgo.trim() !== '' && (
+              <div className="w-full flex justify-center pb-1.5">
+                <span className="text-[12px] font-medium text-white/70">{timeAgo}</span>
+              </div>
+            )}
             {/* Dynamic Segmented Progress Bar */}
-            <div className="w-full h-[2px] mb-3 flex gap-1">
-              {progressBars.map((_, idx) => {
-                const position = idx + 1;
-                const isCompleted = position < activePos;
-                const isActive = position === activePos;
-                const fillPercent = isActive ? Math.max(0, Math.min(100, activeStoryProgress)) : isCompleted ? 100 : 0;
-                return (
-                  <div key={idx} className="h-full bg-white/30 flex-1 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-white rounded-full transition-all duration-150"
-                      style={{ width: `${fillPercent}%` }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+            {progressBars.length > 0 && (
+              <div className="w-full h-[2px] mb-3 flex gap-1">
+                {progressBars.map((_, idx) => {
+                  const position = idx + 1;
+                  const isCompleted = activePos > 0 && position < activePos;
+                  const isActive = activePos > 0 && position === activePos;
+                  const fillPercent = isActive ? Math.max(0, Math.min(100, activeStoryProgress)) : isCompleted ? 100 : 0;
+                  return (
+                    <div key={idx} className="h-full bg-white/30 flex-1 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-white rounded-full transition-all duration-150"
+                        style={{ width: `${fillPercent}%` }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             {/* User Info Header */}
             <div className="flex items-center justify-between">
@@ -471,10 +479,6 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
                   <div className="flex items-center space-x-1.5 leading-normal">
                     <span className="text-xs font-semibold text-white tracking-wide">{renderFormattedTextWithAppleEmojis(username || 'username')}</span>
                     {verified === 'ig-blue' && <InstagramVerifiedBadge className="w-3.5 h-3.5" />}
-                    {/* Hanya tampil jika timeAgo diisi */}
-                    {timeAgo && timeAgo.trim() !== '' && (
-                      <span className="text-[11px] text-white/70">{timeAgo}</span>
-                    )}
                   </div>
 
                   {/* Repost Indicator under Username (Icon Repost + Avatar Akun yang Direpost + Username) */}
@@ -494,18 +498,51 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
                   )}
 
                   {(musicArtist || musicTitle) && (
-                    <div className="flex items-center gap-1 text-[10.5px] mt-0.5 text-white max-w-[210px] leading-tight">
-                      <svg className="w-2 h-2.5 fill-white shrink-0" viewBox="0 0 10 12">
-                        <rect x="0" y="0.5" width="2.2" height="11" rx="1" />
-                        <rect x="3.9" y="3.5" width="2.2" height="5" rx="1" />
-                        <rect x="7.8" y="0.5" width="2.2" height="11" rx="1" />
-                      </svg>
-                      <span className="truncate text-white inline-flex items-center leading-tight">
-                        {musicTitle && <span className="font-bold text-white tracking-tight">{renderFormattedTextWithAppleEmojis(musicTitle)}</span>}
-                        {musicArtist && musicTitle && <span className="mx-1 font-normal text-white/90">•</span>}
-                        {musicArtist && <span className="font-normal text-white/90 tracking-tight">{renderFormattedTextWithAppleEmojis(musicArtist)}</span>}
-                      </span>
-                    </div>
+                    (() => {
+                      const mStyle = data.musicStyle || 'pill';
+                      if (mStyle === 'card') {
+                        return (
+                          <div className="mt-1 inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/55 backdrop-blur-md border border-white/15 text-[10px] text-white max-w-[220px]">
+                            <div className="w-5 h-5 rounded bg-gradient-to-br from-purple-500 to-pink-500 shrink-0 flex items-center justify-center text-[9px] font-bold">♪</div>
+                            <div className="min-w-0 leading-tight">
+                              {musicTitle && <div className="font-bold truncate">{renderFormattedTextWithAppleEmojis(musicTitle)}</div>}
+                              {musicArtist && <div className="text-[9px] text-white/75 truncate">{renderFormattedTextWithAppleEmojis(musicArtist)}</div>}
+                            </div>
+                          </div>
+                        );
+                      }
+                      if (mStyle === 'lyrics') {
+                        return (
+                          <div className="mt-1 inline-flex flex-col px-2.5 py-1 rounded-xl bg-white/15 backdrop-blur-md text-[10.5px] text-white max-w-[220px] leading-tight">
+                            <span className="font-extrabold tracking-tight truncate">{renderFormattedTextWithAppleEmojis(musicTitle || 'Lyrics')}</span>
+                            {musicArtist && <span className="text-[9.5px] text-white/80 truncate">{renderFormattedTextWithAppleEmojis(musicArtist)}</span>}
+                          </div>
+                        );
+                      }
+                      if (mStyle === 'minimal') {
+                        return (
+                          <div className="flex items-center gap-1 text-[10.5px] mt-0.5 text-white/90 max-w-[210px] leading-tight">
+                            <span className="font-semibold truncate">{renderFormattedTextWithAppleEmojis(musicTitle || '')}</span>
+                            {musicArtist && musicTitle && <span className="opacity-70">—</span>}
+                            {musicArtist && <span className="opacity-80 truncate">{renderFormattedTextWithAppleEmojis(musicArtist)}</span>}
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="flex items-center gap-1 text-[10.5px] mt-0.5 text-white max-w-[210px] leading-tight">
+                          <svg className="w-2 h-2.5 fill-white shrink-0" viewBox="0 0 10 12">
+                            <rect x="0" y="0.5" width="2.2" height="11" rx="1" />
+                            <rect x="3.9" y="3.5" width="2.2" height="5" rx="1" />
+                            <rect x="7.8" y="0.5" width="2.2" height="11" rx="1" />
+                          </svg>
+                          <span className="truncate text-white inline-flex items-center leading-tight">
+                            {musicTitle && <span className="font-bold text-white tracking-tight">{renderFormattedTextWithAppleEmojis(musicTitle)}</span>}
+                            {musicArtist && musicTitle && <span className="mx-1 font-normal text-white/90">•</span>}
+                            {musicArtist && <span className="font-normal text-white/90 tracking-tight">{renderFormattedTextWithAppleEmojis(musicArtist)}</span>}
+                          </span>
+                        </div>
+                      );
+                    })()
                   )}
                 </div>
               </div>
@@ -767,6 +804,12 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
 
       {/* Top Header Overlay */}
       <div className="relative z-10 w-full pt-2">
+        {/* Time Ago Badge - Top Center */}
+        {timeAgo && timeAgo.trim() !== '' && (
+          <div className="w-full flex justify-center pt-0.5 pb-1">
+            <span className={`text-[12px] font-medium ${subtextClass}`}>{timeAgo}</span>
+          </div>
+        )}
         {/* Dynamic Story Progress Indicators (Line Story) */}
         <div id="story-progress-container" className="flex items-center space-x-1 px-3 pt-1">
           {progressBars.map((_, idx) => {
@@ -804,10 +847,6 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
                   {renderFormattedTextWithAppleEmojis(username || 'username')}
                 </span>
                 {verified === 'ig-blue' && <InstagramVerifiedBadge className="w-3.5 h-3.5" />}
-                {/* Hanya tampil jika timeAgo diisi */}
-                {timeAgo && timeAgo.trim() !== '' && (
-                  <span className={`text-[12px] ${subtextClass}`}>{timeAgo}</span>
-                )}
               </div>
 
               {/* Repost Indicator under Username (Icon Repost + Avatar Akun yang Direpost + Username) */}

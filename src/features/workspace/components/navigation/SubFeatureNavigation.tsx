@@ -32,8 +32,12 @@ const SpotifyIcon = () => (
 const SUB_FEATURES: Record<PlatformGroup, SubFeatureItem[]> = {
   x: [
     { tab: 'twitter', category: 'x', label: (language) => language === 'id' ? 'Postingan / Feed' : 'Post / Feed' },
+    { tab: 'twitter-profile', category: 'x', label: (language) => language === 'id' ? 'Profil' : 'Profile' },
   ],
   instagram: [
+    { tab: 'instagram-home', category: 'instagram', label: () => 'Home' },
+    { tab: 'instagram-search', category: 'instagram', label: () => 'Search' },
+    { tab: 'instagram-reels', category: 'instagram', label: () => 'Reels' },
     { tab: 'instagram-feed', category: 'instagram', label: (language) => language === 'id' ? 'Feed / Beranda' : 'Feed' },
     { tab: 'instagram-feed-comments', category: 'instagram', label: (language) => language === 'id' ? 'Komentar Feed' : 'Feed Comments' },
     {
@@ -53,7 +57,9 @@ const SUB_FEATURES: Record<PlatformGroup, SubFeatureItem[]> = {
   ],
   whatsapp: [
     { tab: 'whatsapp-chat', category: 'whatsapp', label: (language) => language === 'id' ? 'Obrolan' : 'Chat' },
+    { tab: 'whatsapp-chat-list', category: 'whatsapp', label: () => 'Chat List' },
     { tab: 'whatsapp-call', category: 'whatsapp', label: (language) => language === 'id' ? 'Panggilan' : 'Call' },
+    { tab: 'whatsapp-video-call', category: 'whatsapp', label: () => 'Video Call' },
     { tab: 'whatsapp-status', category: 'whatsapp', label: () => 'Status' },
     { tab: 'whatsapp-viewers', category: 'whatsapp', label: (language) => language === 'id' ? 'Penonton Status' : 'Status Viewers' },
   ],
@@ -62,6 +68,7 @@ const SUB_FEATURES: Record<PlatformGroup, SubFeatureItem[]> = {
     { tab: 'tiktok-feed-live', category: 'tiktok', label: () => 'FYP Live' },
     { tab: 'tiktok-live', category: 'tiktok', label: () => 'LIVE' },
     { tab: 'tiktok-fyp', category: 'tiktok', label: (language) => language === 'id' ? 'Beranda FYP' : 'Home Page' },
+    { tab: 'tiktok-comments', category: 'tiktok', label: () => 'Video Comments' },
   ],
   ios: [],
   line: [
@@ -75,6 +82,18 @@ const SUB_FEATURES: Record<PlatformGroup, SubFeatureItem[]> = {
   ],
   spotify: [
     { tab: 'spotify-card', category: 'spotify', label: () => 'Spotify Player Card', icon: <SpotifyIcon /> },
+    { tab: 'spotify-playlist', category: 'spotify', label: () => 'Spotify Playlist', icon: <SpotifyIcon /> },
+  ],
+  imessage: [
+    { tab: 'imessage', category: 'imessage', label: () => 'iMessage / SMS' },
+  ],
+  youtube: [
+    { tab: 'youtube-watch', category: 'youtube', label: () => 'Video Watch' },
+    { tab: 'youtube-channel', category: 'youtube', label: () => 'YouTube Channel' },
+    { tab: 'youtube-shorts', category: 'youtube', label: () => 'Watch Short' },
+  ],
+  bereal: [
+    { tab: 'bereal', category: 'bereal', label: () => 'BeReal.' },
   ],
 };
 
@@ -89,6 +108,9 @@ const getFeatureLabel = (category: PlatformGroup, language: AppLanguage) => {
     notes: { en: 'NOTES:', id: 'NOTES:' },
     notifications: { en: 'NOTIFICATION:', id: 'NOTIFICATION:' },
     spotify: { en: 'Spotify Features:', id: 'Fitur Spotify:' },
+    imessage: { en: 'iMessage Features:', id: 'Fitur iMessage:' },
+    youtube: { en: 'YouTube Features:', id: 'Fitur YouTube:' },
+    bereal: { en: 'BeReal Features:', id: 'Fitur BeReal:' },
   };
 
   return labels[category][language];

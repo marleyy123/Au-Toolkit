@@ -2,7 +2,8 @@ import React from 'react';
 import { InstagramProfileData } from '../../../../types';
 import { InstagramVerifiedBadge } from '../shared/InstagramIcons';
 import { renderFormattedTextWithAppleEmojis } from '../../../../utils/emojiUtils';
-import { Pin, Layers, AtSign, Music, UserPlus, ArrowLeft, MoreVertical } from 'lucide-react';
+import { Pin, Layers, AtSign, Music, UserPlus, ArrowLeft, MoreVertical, Lock } from 'lucide-react';
+import { getInstagramThemeStyle } from '../../instagramThemes';
 
 interface Props {
   data: InstagramProfileData;
@@ -33,16 +34,16 @@ export const InstagramProfilePreview: React.FC<Props> = ({ data, previewRef }) =
     highlights,
     gridPosts,
     showReelsTab = true,
+    isPrivate = false,
     theme = 'light',
   } = (data || {}) as any;
 
   const [activeTab, setActiveTab] = React.useState<'grid' | 'reels' | 'tagged'>('grid');
 
-  const isDark = theme === 'dark';
+  const igTheme = getInstagramThemeStyle(theme);
+  const isDark = theme === 'dark' || theme === 'sunset-glow' || theme === 'berry-rush';
 
-  const themeClasses = isDark
-    ? 'bg-[#000000] text-white'
-    : 'bg-white text-gray-900';
+  const themeClasses = `${igTheme.bgClass} ${igTheme.textClass}`;
   const subtextClass = isDark ? 'text-neutral-400' : 'text-neutral-500';
   const buttonBgPrimary = isFollowing
     ? isDark
@@ -84,6 +85,7 @@ export const InstagramProfilePreview: React.FC<Props> = ({ data, previewRef }) =
           <div className="flex items-center space-x-3 min-w-0">
             <ArrowLeft className="w-5 h-5 cursor-pointer opacity-80 shrink-0" />
             <div className="flex items-center gap-1 font-bold text-[16px] truncate">
+              {isPrivate && <Lock className="w-3.5 h-3.5 shrink-0" />}
               <span id="preview-username" className="truncate">{renderFormattedTextWithAppleEmojis(username || 'username')}</span>
               {(verified === 'ig-blue' || verified === 'blue') && <InstagramVerifiedBadge className="w-[14px] h-[14px] shrink-0" />}
             </div>

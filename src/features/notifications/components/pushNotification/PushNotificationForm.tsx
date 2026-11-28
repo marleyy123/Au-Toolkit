@@ -39,6 +39,7 @@ const PLATFORM_OPTIONS: { id: NotificationAppPlatform; name: string; appName: st
   { id: 'tiktok', name: 'TikTok', appName: 'TIKTOK' },
   { id: 'x', name: 'X (Twitter)', appName: 'X' },
   { id: 'line', name: 'LINE', appName: 'LINE' },
+  { id: 'music', name: 'Music Player', appName: 'MUSIC' },
 ];
 
 const THEME_OPTIONS: { id: NotificationThemePreset; name: string }[] = [
@@ -144,6 +145,47 @@ export const PushNotificationForm: React.FC<Props> = ({
         onRenameCharacter={onRenameCharacter}
         addLabel="+ Add Folder"
       />
+
+      {/* Music Player Card Controls (Point #9) */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-black uppercase tracking-wider text-slate-600">Music Player Notification</span>
+          <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean((data as any).showMusicPlayer || data.platform === 'music')}
+              onChange={(e) => onChange({ ...data, showMusicPlayer: e.target.checked } as any)}
+              className="accent-purple-600"
+            />
+            <span>Show Music Player</span>
+          </label>
+        </div>
+        {((data as any).showMusicPlayer || data.platform === 'music') && (
+          <div className="space-y-2.5 pt-2 border-t border-slate-100">
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={(data as any).musicTitle || ''}
+                onChange={(e) => onChange({ ...data, musicTitle: e.target.value } as any)}
+                placeholder="Song Title (e.g. After Hours)"
+                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                value={(data as any).musicArtist || ''}
+                onChange={(e) => onChange({ ...data, musicArtist: e.target.value } as any)}
+                placeholder="Artist Name (e.g. The Weeknd)"
+                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
+              />
+            </div>
+            <ImageUploader
+              label="Album Cover"
+              value={(data as any).musicCover || ''}
+              onChange={(url) => onChange({ ...data, musicCover: url } as any)}
+            />
+          </div>
+        )}
+      </div>
 
       {/* 1. Platform & App Icon Selection */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">

@@ -333,6 +333,9 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
         className="flex-1 relative overflow-hidden border-0 border-none outline-none ring-0 shadow-none"
         style={{
           backgroundColor: activeChatBg,
+          backgroundImage: (data as any)?.wallpaperImage ? `url("${(data as any).wallpaperImage}")` : undefined,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
           border: '0 none transparent',
           outline: 'none',
           boxShadow: 'none',

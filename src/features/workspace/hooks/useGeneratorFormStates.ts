@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { PlatformTab } from '../../../types';
 import {
   InstagramActivityData,
   InstagramDMData,
@@ -55,7 +56,23 @@ import {
   INITIAL_WHATSAPP_STATUS_DATA,
   INITIAL_WHATSAPP_VIEWERS_DATA,
 } from '../../../data/defaultTemplates';
-import { loadStoredFormState } from '../workspaceStorage';
+import { getInitialTabData, loadStoredFormState } from '../workspaceStorage';
+
+const EXTRA_TABS: PlatformTab[] = [
+  'twitter-profile',
+  'instagram-home',
+  'instagram-search',
+  'instagram-reels',
+  'whatsapp-chat-list',
+  'whatsapp-video-call',
+  'tiktok-comments',
+  'spotify-playlist',
+  'imessage',
+  'youtube-channel',
+  'youtube-watch',
+  'youtube-shorts',
+  'bereal',
+];
 
 export function useGeneratorFormStates(userAccountKey: string) {
   const [twitterData, setTwitterData] = useState<TwitterPostData>(() => loadStoredFormState(userAccountKey, 'twitter', INITIAL_TWITTER_DATA));
@@ -84,6 +101,13 @@ export function useGeneratorFormStates(userAccountKey: string) {
   const [notesData, setNotesData] = useState<NotesData>(() => loadStoredFormState(userAccountKey, 'notes', INITIAL_NOTES_DATA));
   const [pushNotificationData, setPushNotificationData] = useState<PushNotificationData>(() => loadStoredFormState(userAccountKey, 'push-notification', INITIAL_PUSH_NOTIFICATION_DATA));
   const [spotifyData, setSpotifyData] = useState<SpotifyData>(() => loadStoredFormState(userAccountKey, 'spotify-card', INITIAL_SPOTIFY_DATA));
+  const [extraTabDataMap, setExtraTabDataMap] = useState<Record<string, any>>(() => {
+    const initial: Record<string, any> = {};
+    EXTRA_TABS.forEach((tab) => {
+      initial[tab] = loadStoredFormState(userAccountKey, tab, getInitialTabData(tab));
+    });
+    return initial;
+  });
 
   return {
     twitterData,
@@ -138,5 +162,7 @@ export function useGeneratorFormStates(userAccountKey: string) {
     setNotesData,
     setPushNotificationData,
     setSpotifyData,
+    extraTabDataMap,
+    setExtraTabDataMap,
   };
 }

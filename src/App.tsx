@@ -20,6 +20,7 @@ import { AccessGuard } from './features/auth/components/access/AccessGuard';
 import { AppLoadingScreen } from './features/auth/components/access/AppLoadingScreen';
 import { ThemeContext, UiTheme } from './context/ThemeContext';
 import { useLanguage } from './context/LanguageContext';
+import { WorkspaceFolderProvider } from './context/WorkspaceFolderContext';
 import {
   ALL_PLATFORM_TABS,
   getFloatingPreviewTitle,
@@ -279,6 +280,8 @@ export default function App() {
     setNotesData,
     setPushNotificationData,
     setSpotifyData,
+    extraTabDataMap,
+    setExtraTabDataMap,
   } = useGeneratorFormStates(userAccountKey);
   // Quick AU Characters / Folders State (Clean immutable map: tab -> folders list)
   const [moduleFolders, setModuleFolders] = useState<Record<string, AUFolder[]>>(() => loadAllStoredModuleFolders(userAccountKey, ALL_PLATFORM_TABS));
@@ -391,6 +394,8 @@ export default function App() {
     setNotesData,
     setPushNotificationData,
     setSpotifyData,
+    extraTabDataMap,
+    setExtraTabDataMap,
   });
 
   useWorkspaceLocalStateSync({
@@ -645,6 +650,7 @@ export default function App() {
   const {
     updateActiveFolderData,
     handleAddCharacterSlot,
+    handleAddSubFolder,
     handleSelectCharacter,
     handleSaveActiveProfile,
     handleDeleteCharacter,
@@ -797,6 +803,10 @@ export default function App() {
     handleNotesDataChange,
     handlePushNotificationDataChange,
     handleSpotifyDataChange,
+    handleExtraTabDataChange: (tab, updated) => {
+      setExtraTabDataMap((prev) => ({ ...prev, [tab]: updated }));
+      updateActiveFolderData(tab, updated);
+    },
   });
 
   useWorkspaceAutoSaveProtection({
@@ -941,6 +951,7 @@ export default function App() {
       />
 
       <main className="flex-1 min-h-0 w-full max-w-7xl mx-auto px-4 lg:px-6 pt-4 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch overflow-y-auto lg:overflow-hidden">
+        <WorkspaceFolderProvider value={{ onAddSubFolder: handleAddSubFolder }}>
         <EditorFormPanel
           uiTheme={uiTheme}
           language={language}
@@ -977,6 +988,11 @@ export default function App() {
               case 'notes': return handleNotesDataChange(updated);
               case 'push-notification': return handlePushNotificationDataChange(updated);
               case 'spotify-card': return handleSpotifyDataChange(updated);
+              default: {
+                setExtraTabDataMap((prev) => ({ ...prev, [activeTab]: updated }));
+                updateActiveFolderData(activeTab, updated);
+                return;
+              }
             }
           }}
           characters={characters}
@@ -989,6 +1005,7 @@ export default function App() {
           onDeleteCharacter={handleDeleteCharacter}
           onRenameCharacter={handleRenameCharacter}
         />
+        </WorkspaceFolderProvider>
 
         {/* Right Column: Live Preview & Export Bar (Independent Scroll) */}
         <PreviewExportPanel
