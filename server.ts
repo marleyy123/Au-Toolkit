@@ -759,6 +759,38 @@ async function startServer() {
     }
   });
 
+  // Cloud Media Proxy for local dev (avoids CORS against workers.dev)
+  app.use('/api/cloud-media', async (req, res) => {
+    try {
+      const targetUrl = `https://au-toolkit-media.denowstudio.workers.dev/media${req.url || ''}`;
+      const headers: Record<string, string> = {};
+      if (req.headers['content-type']) headers['content-type'] = String(req.headers['content-type']);
+      if (req.headers.authorization) headers['authorization'] = String(req.headers.authorization);
+      headers['origin'] = process.env.VITE_FIREBASE_PROJECT_ID === 'au-toolkit-staging-20261005'
+        ? 'https://au-toolkit-testing.vercel.app'
+        : 'https://autoolkit.netlify.app';
+
+      const upstream = await fetch(targetUrl, {
+        method: req.method,
+        headers,
+        body: req.method !== 'GET' && req.method !== 'HEAD' ? (req as any) : undefined,
+        // @ts-ignore Node 18+ duplex stream support
+        duplex: req.method !== 'GET' && req.method !== 'HEAD' ? 'half' : undefined,
+      });
+
+      res.status(upstream.status);
+      upstream.headers.forEach((value, key) => {
+        if (!['content-encoding', 'transfer-encoding', 'connection'].includes(key.toLowerCase())) {
+          res.setHeader(key, value);
+        }
+      });
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      return res.send(buf);
+    } catch (err) {
+      return res.status(502).json({ error: 'Cloud media proxy error' });
+    }
+  });
+
   // Spotify OEmbed Proxy API
   app.get('/api/spotify-track', optionalFirebaseToken, async (req, res) => {
     try {

@@ -439,6 +439,11 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
 
           {/* STORY HEADER (PROGRESS BAR & USER INFO) */}
           <div className="relative z-20">
+            {timeAgo && timeAgo.trim() !== '' && (
+              <div className="w-full flex justify-center pb-1.5">
+                <span className="text-[12px] font-medium text-white/70">{timeAgo}</span>
+              </div>
+            )}
             {/* Dynamic Segmented Progress Bar */}
             <div className="w-full h-[2px] mb-3 flex gap-1">
               {progressBars.map((_, idx) => {
@@ -471,10 +476,6 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
                   <div className="flex items-center space-x-1.5 leading-normal">
                     <span className="text-xs font-semibold text-white tracking-wide">{renderFormattedTextWithAppleEmojis(username || 'username')}</span>
                     {verified === 'ig-blue' && <InstagramVerifiedBadge className="w-3.5 h-3.5" />}
-                    {/* Hanya tampil jika timeAgo diisi */}
-                    {timeAgo && timeAgo.trim() !== '' && (
-                      <span className="text-[11px] text-white/70">{timeAgo}</span>
-                    )}
                   </div>
 
                   {/* Repost Indicator under Username (Icon Repost + Avatar Akun yang Direpost + Username) */}
@@ -767,6 +768,12 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
 
       {/* Top Header Overlay */}
       <div className="relative z-10 w-full pt-2">
+        {/* Time Ago Badge - Top Center */}
+        {timeAgo && timeAgo.trim() !== '' && (
+          <div className="w-full flex justify-center pt-0.5 pb-1">
+            <span className={`text-[12px] font-medium ${subtextClass}`}>{timeAgo}</span>
+          </div>
+        )}
         {/* Dynamic Story Progress Indicators (Line Story) */}
         <div id="story-progress-container" className="flex items-center space-x-1 px-3 pt-1">
           {progressBars.map((_, idx) => {
@@ -804,10 +811,6 @@ export const InstagramStoryPreview: React.FC<Props> = ({ data, onChange, preview
                   {renderFormattedTextWithAppleEmojis(username || 'username')}
                 </span>
                 {verified === 'ig-blue' && <InstagramVerifiedBadge className="w-3.5 h-3.5" />}
-                {/* Hanya tampil jika timeAgo diisi */}
-                {timeAgo && timeAgo.trim() !== '' && (
-                  <span className={`text-[12px] ${subtextClass}`}>{timeAgo}</span>
-                )}
               </div>
 
               {/* Repost Indicator under Username (Icon Repost + Avatar Akun yang Direpost + Username) */}

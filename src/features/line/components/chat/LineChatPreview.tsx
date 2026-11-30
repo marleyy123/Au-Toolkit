@@ -171,8 +171,7 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
           handleStartTimeEditing(msg.id || String(index), msg.time);
         }}
         style={{ color: colorStyle }}
-        className={`cursor-pointer hover:underline hover:opacity-100 transition-opacity tracking-tight leading-none pointer-events-auto inline-block select-none font-normal ${extraClasses}`}
-        title="Klik untuk ubah jam"
+        className={`cursor-pointer hover:underline hover:opacity-100 transition-opacity tracking-tight leading-none pointer-events-auto inline-block select-none font-normal text-[10px] ${extraClasses}`} title="Klik untuk ubah jam"
       >
         {formatted}
       </span>
@@ -238,45 +237,45 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
     useCustomColors && senderBubbleColor
       ? senderBubbleColor
       : themePreset === 'soft-sage' || themePreset === 'yellow-green'
-      ? '#20C76A'
-      : themePreset === 'wine' || themePreset === 'soft-red'
-      ? '#8F294B'
-      : themePreset === 'peach-cream'
-      ? '#F29A83'
-      : senderBubbleColor || '#06C755';
+        ? '#20C76A'
+        : themePreset === 'wine' || themePreset === 'soft-red'
+          ? '#8F294B'
+          : themePreset === 'peach-cream'
+            ? '#F29A83'
+            : senderBubbleColor || '#06C755';
 
   const activeReceiverBg =
     useCustomColors && receiverBubbleColor
       ? receiverBubbleColor
       : themePreset === 'soft-sage' || themePreset === 'yellow-green'
-      ? '#FFFFFF'
-      : themePreset === 'wine' || themePreset === 'soft-red'
-      ? '#5A2639'
-      : themePreset === 'peach-cream'
-      ? '#FFFFFF'
-      : receiverBubbleColor || '#FFFFFF';
+        ? '#FFFFFF'
+        : themePreset === 'wine' || themePreset === 'soft-red'
+          ? '#5A2639'
+          : themePreset === 'peach-cream'
+            ? '#FFFFFF'
+            : receiverBubbleColor || '#FFFFFF';
 
   const activeSenderText =
     useCustomColors && senderTextColor
       ? senderTextColor
       : themePreset === 'soft-sage' || themePreset === 'yellow-green'
-      ? '#FFFFFF'
-      : themePreset === 'wine' || themePreset === 'soft-red'
-      ? '#FFFFFF'
-      : themePreset === 'peach-cream'
-      ? '#FFFFFF'
-      : senderTextColor || '#1F2937';
+        ? '#FFFFFF'
+        : themePreset === 'wine' || themePreset === 'soft-red'
+          ? '#FFFFFF'
+          : themePreset === 'peach-cream'
+            ? '#FFFFFF'
+            : senderTextColor || '#1F2937';
 
   const activeReceiverText =
     useCustomColors && receiverTextColor
       ? receiverTextColor
       : themePreset === 'soft-sage' || themePreset === 'yellow-green'
-      ? '#334155'
-      : themePreset === 'wine' || themePreset === 'soft-red'
-      ? '#FFF4F6'
-      : themePreset === 'peach-cream'
-      ? '#5F4A45'
-      : receiverTextColor || '#1F2937';
+        ? '#334155'
+        : themePreset === 'wine' || themePreset === 'soft-red'
+          ? '#FFF4F6'
+          : themePreset === 'peach-cream'
+            ? '#5F4A45'
+            : receiverTextColor || '#1F2937';
 
   const isDarkCanvas =
     themePreset === 'dark' ||
@@ -682,10 +681,10 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
             index === 0
               ? 0
               : isContinuationSameMinute
-              ? (sameSenderGap !== undefined ? Math.max(3, Math.min(sameSenderGap, 6)) : 5)
-              : isPrevSameSender
-              ? effectiveSameSenderGap
-              : effectiveDiffSenderGap;
+                ? (sameSenderGap !== undefined ? Math.max(3, Math.min(sameSenderGap, 6)) : 5)
+                : isPrevSameSender
+                  ? effectiveSameSenderGap
+                  : effectiveDiffSenderGap;
 
           const R = bubbleRoundness || 18;
           const isPureImg = isImgMsg && !hasValidCaption && editingId !== (msg.id || String(index));
@@ -793,11 +792,11 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
                           <div className="mb-1.5 shrink-0 flex items-center justify-center">
                             {isVideoCall ? (
                               <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                                <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                                <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" />
                               </svg>
                             ) : (
                               <svg className="w-6 h-6 fill-current transform -rotate-12" viewBox="0 0 24 24">
-                                <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+                                <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z" />
                               </svg>
                             )}
                           </div>
@@ -1017,7 +1016,7 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
                       {/* Consistent Tail for outgoing call message */}
                       {shouldShowTail && (
                         <svg
-                          className="absolute -right-[11px] top-[1px] w-[20px] h-[18px] pointer-events-none z-10"
+                          className="absolute -right-[9px] top-[1px] w-[16px] h-[14px] pointer-events-none z-10"
                           viewBox="0 0 20 18"
                           fill="none"
                         >
@@ -1032,11 +1031,11 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
                       <div className="mb-1.5 shrink-0 flex items-center justify-center">
                         {isVideoCall ? (
                           <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" />
                           </svg>
                         ) : (
                           <svg className="w-6 h-6 fill-current transform -rotate-12" viewBox="0 0 24 24">
-                            <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+                            <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z" />
                           </svg>
                         )}
                       </div>
@@ -1142,7 +1141,7 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
                       {/* Consistent Tail for outgoing message */}
                       {shouldShowTail && (
                         <svg
-                          className="absolute -right-[11px] top-[1px] w-[20px] h-[18px] pointer-events-none z-10"
+                          className="absolute -right-[6px] top-[1px] w-[20px] h-[18px] pointer-events-none z-10"
                           viewBox="0 0 20 18"
                           fill="none"
                         >
@@ -1233,18 +1232,17 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
 
             {/* Text Input Pill Container (Harmonized with Active Theme) */}
             <div
-              className={`flex-1 min-w-0 border rounded-full px-3.5 py-1.5 flex items-center space-x-2 backdrop-blur-xs transition-colors ${
-                themePreset === 'pastel-pink' ||
-                themePreset === 'soft-sage' ||
-                themePreset === 'yellow-green' ||
-                themePreset === 'pastel-purple' ||
-                themePreset === 'wine' ||
-                themePreset === 'soft-red' ||
-                themePreset === 'peach-cream' ||
-                themePreset === 'pastel-blue'
+              className={`flex-1 min-w-0 border rounded-full px-3.5 py-1.5 flex items-center space-x-2 backdrop-blur-xs transition-colors ${themePreset === 'pastel-pink' ||
+                  themePreset === 'soft-sage' ||
+                  themePreset === 'yellow-green' ||
+                  themePreset === 'pastel-purple' ||
+                  themePreset === 'wine' ||
+                  themePreset === 'soft-red' ||
+                  themePreset === 'peach-cream' ||
+                  themePreset === 'pastel-blue'
                   ? 'shadow-none'
                   : 'shadow-2xs'
-              }`}
+                }`}
               style={getInputBoxStyle()}
             >
               <input
@@ -1276,17 +1274,16 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
                 }}
                 placeholder={inputPlaceholder || 'Message'}
                 style={{ color: getInputTextColor() }}
-                className={`w-full bg-transparent border-none outline-none text-[14px] ${
-                  themePreset === 'wine' || themePreset === 'soft-red'
+                className={`w-full bg-transparent border-none outline-none text-[14px] ${themePreset === 'wine' || themePreset === 'soft-red'
                     ? 'placeholder:text-[#FFF1F4]/50'
                     : themePreset === 'peach-cream'
-                    ? 'placeholder:text-[#5F4A45]/50'
-                    : themePreset === 'soft-sage' || themePreset === 'yellow-green'
-                    ? 'placeholder:text-[#334155]/50'
-                    : isDarkCanvas
-                    ? 'placeholder:text-white/40'
-                    : 'placeholder:text-slate-400'
-                } p-0 font-medium`}
+                      ? 'placeholder:text-[#5F4A45]/50'
+                      : themePreset === 'soft-sage' || themePreset === 'yellow-green'
+                        ? 'placeholder:text-[#334155]/50'
+                        : isDarkCanvas
+                          ? 'placeholder:text-white/40'
+                          : 'placeholder:text-slate-400'
+                  } p-0 font-medium`}
               />
 
               {/* Emoji / Sticker Icon inside input bar */}

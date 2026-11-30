@@ -70,9 +70,9 @@ const landingPricingPreview = () => ({
 });
 
 export default defineConfig(() => {
-  const verificationOrigin = process.env.VITE_FIREBASE_PROJECT_ID === 'au-toolkit-staging-20261005'
-    ? 'https://au-toolkit-testing.vercel.app'
-    : 'https://autoolkit.netlify.app';
+  // The local dev proxy calls the production verifier using the public app's
+  // approved origin. The browser still talks same-origin to localhost.
+  const verificationOrigin = process.env.APP_URL || 'https://autoolkit.com';
   return {
     plugins: [react(), tailwindcss(), appleEmojiAssets(), landingPricingPreview()],
     resolve: {

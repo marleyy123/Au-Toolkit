@@ -139,11 +139,21 @@ export const InstagramStoryForm: React.FC<Props> = ({
               type="number"
               min={1}
               max={20}
-              value={storyCount}
+              value={data.storyCount ?? ''}
               onChange={(e) => {
-                const val = Math.max(1, Math.min(20, parseInt(e.target.value) || 1));
-                updateField('storyCount', val);
-                if (activeStoryIndex > val) updateField('activeStoryIndex', val);
+                const raw = e.target.value;
+                if (raw === '') {
+                  updateField('storyCount', undefined);
+                  return;
+                }
+                const parsed = parseInt(raw, 10);
+                if (Number.isNaN(parsed)) return;
+                const val = Math.max(1, Math.min(20, parsed));
+                if (activeStoryIndex > val) {
+                  onChange({ ...data, storyCount: val, activeStoryIndex: val });
+                } else {
+                  updateField('storyCount', val);
+                }
               }}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
               placeholder="4"
@@ -159,9 +169,15 @@ export const InstagramStoryForm: React.FC<Props> = ({
               type="number"
               min={1}
               max={storyCount}
-              value={Math.min(activeStoryIndex, storyCount)}
-              onChange={(e) => {
-                const val = Math.max(1, Math.min(storyCount, parseInt(e.target.value) || 1));
+              value={data.activeStoryIndex === undefined ? '' : Math.min(data.activeStoryIndex, storyCount)} onChange={(e) => {
+                const raw = e.target.value;
+                if (raw === '') {
+                  updateField('activeStoryIndex', undefined);
+                  return;
+                }
+                const parsed = parseInt(raw, 10);
+                if (Number.isNaN(parsed)) return; 
+                const val = Math.max(1, Math.min(storyCount, parsed));
                 updateField('activeStoryIndex', val);
               }}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
@@ -178,10 +194,16 @@ export const InstagramStoryForm: React.FC<Props> = ({
               type="number"
               min={0}
               max={100}
-              value={data.activeStoryProgress ?? 50}
+              value={data.activeStoryProgress ?? ''}
               onChange={(e) => {
-                const val = Math.max(0, Math.min(100, parseInt(e.target.value) || 0));
-                updateField('activeStoryProgress', val);
+                const raw = e.target.value;
+                if (raw === '') {
+                  updateField('activeStoryProgress', undefined);
+                  return;
+                }
+                const parsed = parseInt(raw, 10);
+                if (Number.isNaN(parsed)) return;
+                const val = Math.max(0, Math.min(100, parsed)); updateField('activeStoryProgress', val);
               }}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
               placeholder="50"
@@ -197,11 +219,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
               key={pct}
               type="button"
               onClick={() => updateField('activeStoryProgress', pct)}
-              className={`px-2 py-0.5 text-[11px] font-bold rounded border transition-all cursor-pointer ${
-                (data.activeStoryProgress ?? 50) === pct
-                  ? 'bg-purple-600 border-purple-600 text-white'
-                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
+              className={`px-2 py-0.5 text-[11px] font-bold rounded border transition-all cursor-pointer ${(data.activeStoryProgress ?? 50) === pct
+                ? 'bg-purple-600 border-purple-600 text-white'
+                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                }`}
             >
               {pct}%
             </button>
@@ -300,11 +321,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                       key={kTheme}
                       type="button"
                       onClick={() => updateField('keyboardTheme', kTheme)}
-                      className={`flex-1 py-1.5 px-3 rounded-lg border text-xs font-bold flex items-center justify-center space-x-2 transition-all cursor-pointer ${
-                        (data.keyboardTheme || data.theme || 'dark') === kTheme
-                          ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                      }`}
+                      className={`flex-1 py-1.5 px-3 rounded-lg border text-xs font-bold flex items-center justify-center space-x-2 transition-all cursor-pointer ${(data.keyboardTheme || data.theme || 'dark') === kTheme
+                        ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
                     >
                       {kTheme === 'light' ? (
                         <>
@@ -365,11 +385,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => updateField('commentOverlayBubbleColor', 'light')}
-                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      data.commentOverlayBubbleColor === 'light'
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${data.commentOverlayBubbleColor === 'light'
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
                   >
                     <span className="w-3 h-3 rounded-full bg-white border border-slate-300 inline-block" />
                     <span>{isId ? 'Putih (#FFFFFF)' : 'White (#FFFFFF)'}</span>
@@ -378,11 +397,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => updateField('commentOverlayBubbleColor', 'dark')}
-                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      (data.commentOverlayBubbleColor || 'dark') === 'dark'
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${(data.commentOverlayBubbleColor || 'dark') === 'dark'
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
                   >
                     <span className="w-3 h-3 rounded-full bg-[#262626] border border-neutral-600 inline-block" />
                     <span>{isId ? 'Gelap (#262626)' : 'Dark (#262626)'}</span>
@@ -427,11 +445,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                         }
                         updateField('commentOverlayAvatars', current);
                       }}
-                      className={`px-2.5 py-1 text-xs font-bold rounded-md border transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-purple-600 border-purple-600 text-white shadow-xs'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                      }`}
+                      className={`px-2.5 py-1 text-xs font-bold rounded-md border transition-all cursor-pointer ${isSelected
+                        ? 'bg-purple-600 border-purple-600 text-white shadow-xs'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                        }`}
                     >
                       {count} Avatar{count > 1 ? (isId ? '' : 's') : ''}
                     </button>
@@ -537,22 +554,20 @@ export const InstagramStoryForm: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => updateField('repostVerified', 'none')}
-                    className={`flex-1 py-1 px-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                      (!data.repostVerified || data.repostVerified === 'none')
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
+                    className={`flex-1 py-1 px-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${(!data.repostVerified || data.repostVerified === 'none')
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
                   >
                     {isId ? 'Tanpa Centang' : 'None'}
                   </button>
                   <button
                     type="button"
                     onClick={() => updateField('repostVerified', 'ig-blue')}
-                    className={`flex-1 py-1 px-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                      data.repostVerified === 'ig-blue'
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
+                    className={`flex-1 py-1 px-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${data.repostVerified === 'ig-blue'
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
                   >
                     <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />
                     <span>Blue Verified</span>
@@ -597,11 +612,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                     key={c.hex}
                     type="button"
                     onClick={() => updateField('repostBgColor', c.hex)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-                      (data.repostBgColor || '#000000').toLowerCase() === c.hex.toLowerCase()
-                        ? 'bg-purple-50 border-purple-600 ring-2 ring-purple-500/30 text-purple-900 font-bold'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${(data.repostBgColor || '#000000').toLowerCase() === c.hex.toLowerCase()
+                      ? 'bg-purple-50 border-purple-600 ring-2 ring-purple-500/30 text-purple-900 font-bold'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
                   >
                     <span
                       className="w-3.5 h-3.5 rounded-full border border-slate-300 shadow-2xs inline-block shrink-0"
@@ -652,11 +666,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                     key={s.val}
                     type="button"
                     onClick={() => updateField('repostSizePercent', s.val)}
-                    className={`flex-1 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
-                      (data.repostSizePercent ?? 78) === s.val
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
+                    className={`flex-1 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${(data.repostSizePercent ?? 78) === s.val
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
                   >
                     {s.label}
                   </button>
@@ -694,11 +707,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                     key={r.val}
                     type="button"
                     onClick={() => updateField('repostCornerRadius', r.val)}
-                    className={`flex-1 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
-                      (data.repostCornerRadius ?? 24) === r.val
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
+                    className={`flex-1 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${(data.repostCornerRadius ?? 24) === r.val
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
                   >
                     {r.label}
                   </button>
@@ -738,22 +750,20 @@ export const InstagramStoryForm: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => updateField('questionBoxMode', 'ask')}
-                className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  data.questionBoxMode !== 'answer'
-                    ? 'bg-amber-600 text-white shadow-xs'
-                    : 'text-amber-900 hover:bg-amber-200/50'
-                }`}
+                className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${data.questionBoxMode !== 'answer'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-amber-900 hover:bg-amber-200/50'
+                  }`}
               >
                 {isId ? 'Mode 1: Kotak Tanya (Ask)' : 'Mode 1: Ask Sticker'}
               </button>
               <button
                 type="button"
                 onClick={() => updateField('questionBoxMode', 'answer')}
-                className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  data.questionBoxMode === 'answer'
-                    ? 'bg-amber-600 text-white shadow-xs'
-                    : 'text-amber-900 hover:bg-amber-200/50'
-                }`}
+                className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${data.questionBoxMode === 'answer'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-amber-900 hover:bg-amber-200/50'
+                  }`}
               >
                 {isId ? 'Mode 2: Jawaban (Answer)' : 'Mode 2: Answer Card'}
               </button>
@@ -871,11 +881,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                             updateField('questionBoxTheme', th.id as any);
                             updateField('questionBoxBgColor', th.hex);
                           }}
-                          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-                            isActive
-                              ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-400/40 text-amber-900 font-bold'
-                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                          }`}
+                          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${isActive
+                            ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-400/40 text-amber-900 font-bold'
+                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                            }`}
                         >
                           <span
                             className="w-3.5 h-3.5 rounded-full border border-slate-300 shadow-2xs inline-block shrink-0"
@@ -1042,11 +1051,10 @@ export const InstagramStoryForm: React.FC<Props> = ({
                     key={s.val}
                     type="button"
                     onClick={() => updateField('questionBoxScale', s.val)}
-                    className={`flex-1 py-1 text-[10.5px] font-bold rounded-lg border transition-all cursor-pointer ${
-                      (data.questionBoxScale ?? 100) === s.val
-                        ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
+                    className={`flex-1 py-1 text-[10.5px] font-bold rounded-lg border transition-all cursor-pointer ${(data.questionBoxScale ?? 100) === s.val
+                      ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
                   >
                     {s.label}
                   </button>
