@@ -197,7 +197,7 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
           handleStartTimeEditing(msg.id || String(index), msg.time);
         }}
         style={{ color: colorStyle }}
-        className={`cursor-pointer hover:underline hover:opacity-100 transition-opacity tracking-tight leading-tight pointer-events-auto inline-block select-none font-normal text-[10px] ${extraClasses}`}
+        className={`cursor-pointer hover:underline hover:opacity-100 transition-opacity tracking-tight leading-tight pointer-events-auto inline-block select-none font-normal text-[8px] ${extraClasses}`}
         title="Klik untuk ubah jam"
       >
         {formatted}
@@ -1048,7 +1048,7 @@ export const LineChatPreview: React.FC<Props> = ({ data, previewRef, onUpdateMes
                     {showReadStatus && msg.isRead !== false && (
                       <span
                         style={{ color: effectiveReadStatusColor }}
-                        className="text-[10px] font-normal leading-tight"
+                        className="text-[9.5px] font-normal leading-tight"
                       >
                         {renderIosEmojis(msg.readText || readTextLabel || 'read')}
                       </span>
