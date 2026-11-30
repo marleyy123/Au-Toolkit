@@ -766,9 +766,7 @@ async function startServer() {
       const headers: Record<string, string> = {};
       if (req.headers['content-type']) headers['content-type'] = String(req.headers['content-type']);
       if (req.headers.authorization) headers['authorization'] = String(req.headers.authorization);
-      headers['origin'] = process.env.VITE_FIREBASE_PROJECT_ID === 'au-toolkit-staging-20261005'
-        ? 'https://au-toolkit-testing.vercel.app'
-        : 'https://autoolkit.netlify.app';
+      headers['origin'] = process.env.APP_URL || 'https://autoolkit.com';
 
       const upstream = await fetch(targetUrl, {
         method: req.method,

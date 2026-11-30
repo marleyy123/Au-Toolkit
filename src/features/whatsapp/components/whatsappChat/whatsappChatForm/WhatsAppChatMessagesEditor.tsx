@@ -80,7 +80,7 @@ export const WhatsAppChatMessagesEditor: React.FC<ChatSectionProps> = ({ data, o
             className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-purple-600 active:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 border border-slate-200 shadow-2xs cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>{isId ? 'Kamu (Kiri)' : 'You (Left)'}</span>
+            {/* <span>{isId ? 'Kamu (Kiri)' : 'You (Left)'}</span> */}
           </button>
           <button
             type="button"
