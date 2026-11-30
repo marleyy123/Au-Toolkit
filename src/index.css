@@ -694,6 +694,7 @@ button.btn-locked-amber svg {
    Editor layout with the live application's purple/slate palette.
    Keep theme corrections and preview isolation while retaining the newer layout.
    ========================================================================== */
+@media not all {
 .au-editor {
   --au-editor-page-padding: 50px;
   --au-editor-ink: #0f172a;
@@ -855,6 +856,8 @@ button.btn-locked-amber svg {
 
 .au-editor .btn-locked-amber {
   border-radius: 6px !important;
+}
+
 }
 
 .au-brand { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 1.22em; height: 1em; font-size: 30px; line-height: 1; vertical-align: middle; }
