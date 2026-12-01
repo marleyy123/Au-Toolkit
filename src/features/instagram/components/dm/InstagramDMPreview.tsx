@@ -8,7 +8,6 @@ import { INSTAGRAM_DM_PRESETS } from '../../../../data/instagramPresets';
 import { InstagramVerifiedBadge } from '../shared/InstagramIcons';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { ChatBubbleShiftControls } from '../../../../components/ChatBubbleShiftControls';
-import { formatChatTime, cascadeMessageTime } from '../../../../utils/chatTimeUtils';
 
 interface Props {
   data: InstagramDMData;
@@ -488,18 +487,22 @@ const MessageBubble: React.FC<{
       style={{ marginTop: `${marginTopVal}px` }}
       className={`flex flex-col ${isOutgoing ? 'items-end' : 'items-start'} w-full`}
     >
-      {/* Uppercase Centered Timestamps (e.g. YESTERDAY 12:07 PM) */}
-      {msg.time && data.showTimestamps !== false && (
-        <div className="text-center my-2 select-none w-full">
-          <span
-            className={`text-[10.5px] font-semibold tracking-wider uppercase ${
-              !data.useCustomTheme ? (isDark ? 'text-neutral-500' : 'text-slate-400') : ''
-            }`}
-            style={{ color: data.useCustomTheme && data.customSecondaryTextColor ? normalizeColor(data.customSecondaryTextColor) : undefined }}
-          >
-            <IOSEmojiText text={msg.time} />
-          </span>
-        </div>
+      {/* Centered Timestamps (only visible when typed) */}
+      {data.showTimestamps !== false && (
+        renderInteractiveTimestamp
+          ? renderInteractiveTimestamp(msg, index)
+          : (msg.time?.trim() ? (
+              <div className="text-center my-2 select-none w-full">
+                <span
+                  className={`text-[10.5px] font-semibold tracking-wider uppercase ${
+                    !data.useCustomTheme ? (isDark ? 'text-neutral-500' : 'text-slate-400') : ''
+                  }`}
+                  style={{ color: data.useCustomTheme && data.customSecondaryTextColor ? normalizeColor(data.customSecondaryTextColor) : undefined }}
+                >
+                  <IOSEmojiText text={msg.time.trim()} />
+                </span>
+              </div>
+            ) : null)
       )}
 
       {/* Group Chat Sender Name */}
@@ -763,12 +766,6 @@ const MessageBubble: React.FC<{
           )}
         </div>
       )}
-
-      {renderInteractiveTimestamp ? (
-        <div className="flex items-center gap-1.5 mt-1.5">
-          <span className="text-[10.5px] opacity-80">{renderInteractiveTimestamp(msg, index)}</span>
-        </div>
-      ) : null}
     </div>
   );
 };
@@ -1077,63 +1074,77 @@ export const InstagramDMPreview = forwardRef<HTMLDivElement, Props>(
     const [editingTimeValue, setEditingTimeValue] = React.useState<string>('');
 
     const handleStartTimeEditing = (msgId: string, currentTime?: string) => {
+      if (!onChange) return;
       setEditingTimeId(msgId);
-      setEditingTimeValue(formatChatTime(currentTime, '12.00'));
+      setEditingTimeValue(currentTime?.trim() || '');
     };
 
-    const handleSaveTimeEditing = (msgId: string, applyToAll: boolean = false) => {
+    const handleSaveTimeEditing = (msgId: string) => {
       if (!onChange || !data?.messages) {
         setEditingTimeId(null);
         return;
       }
-      const cleanTime = formatChatTime(editingTimeValue, '12.00');
-      const targetIdx = (data.messages || []).findIndex((m, idx) => m.id === msgId || String(idx) === msgId);
-      if (targetIdx !== -1) {
-        const updated = cascadeMessageTime(data.messages, targetIdx, cleanTime, applyToAll);
-        onChange({ ...data, messages: updated });
-      }
+      const cleanTime = editingTimeValue.trim();
+      const updated = data.messages.map((m, idx) =>
+        m.id === msgId || String(idx) === msgId ? { ...m, time: cleanTime } : m
+      );
+      onChange({ ...data, messages: updated });
       setEditingTimeId(null);
     };
 
     const renderInteractiveTimestamp = (msg: InstagramDMMessage, index: number) => {
-      const isEditingThis = editingTimeId === (msg.id || String(index));
-      const value = formatChatTime(msg.time, '12.00');
+      const msgKey = msg.id || String(index);
+      const isEditingThis = editingTimeId === msgKey;
+      const trimmedTime = msg.time?.trim() || '';
+
+      if (!isEditingThis && !trimmedTime) {
+        return null;
+      }
 
       if (isEditingThis) {
         return (
-          <span className="inline-flex items-center z-30 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-            <input
-              autoFocus
-              type="text"
-              value={editingTimeValue}
-              onChange={(e) => setEditingTimeValue(e.target.value)}
-              onBlur={() => handleSaveTimeEditing(msg.id || String(index))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleSaveTimeEditing(msg.id || String(index));
-                } else if (e.key === 'Escape') {
-                  setEditingTimeId(null);
-                }
-              }}
-              placeholder="12.00"
-              className="w-12 text-[10px] leading-tight font-mono font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-purple-500 rounded px-1 py-0 shadow-xs outline-none text-center"
-            />
-          </span>
+          <div className="text-center my-2 select-none w-full flex justify-center">
+            <span className="inline-flex items-center z-30 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+              <input
+                autoFocus
+                type="text"
+                value={editingTimeValue}
+                onChange={(e) => setEditingTimeValue(e.target.value)}
+                onBlur={() => handleSaveTimeEditing(msgKey)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSaveTimeEditing(msgKey);
+                  } else if (e.key === 'Escape') {
+                    setEditingTimeId(null);
+                  }
+                }}
+                placeholder="12.00"
+                className="w-36 text-[10.5px] leading-tight font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-purple-500 rounded px-1.5 py-0.5 shadow-xs outline-none text-center"
+              />
+            </span>
+          </div>
         );
       }
 
       return (
-        <span
-          onClick={(e) => {
-            e.stopPropagation();
-            handleStartTimeEditing(msg.id || String(index), msg.time);
-          }}
-          className="cursor-pointer hover:underline hover:opacity-100 transition-opacity tracking-tight leading-none pointer-events-auto inline-block select-none font-normal text-[10.5px] opacity-80"
-          title="Klik untuk ubah jam"
-        >
-          {value}
-        </span>
+        <div className="text-center my-2 select-none w-full flex justify-center">
+          <span
+            onClick={onChange ? (e) => {
+              e.stopPropagation();
+              handleStartTimeEditing(msgKey, msg.time);
+            } : undefined}
+            className={`text-[10.5px] font-semibold tracking-wider uppercase leading-none inline-block select-none ${
+              onChange ? 'cursor-pointer hover:underline pointer-events-auto' : ''
+            } ${
+              !data.useCustomTheme ? (isDark ? 'text-neutral-500' : 'text-slate-400') : ''
+            }`}
+            style={{ color: data.useCustomTheme && data.customSecondaryTextColor ? normalizeColor(data.customSecondaryTextColor) : undefined }}
+            title={onChange ? 'Klik untuk ubah waktu' : undefined}
+          >
+            <IOSEmojiText text={trimmedTime} />
+          </span>
+        </div>
       );
     };
 
