@@ -1265,6 +1265,29 @@ export const VerifiedSelector: React.FC<VerifiedSelectorProps> = ({
 };
 
 // Global "Save This Folder" Primary Button (Hidden: real-time automatic cloud/local sync active)
+export const InstagramTextSizeControl: React.FC<{
+  value?: number;
+  onChange: (val: number) => void;
+  label?: string;
+  min?: number;
+  max?: number;
+}> = ({ value = 15, onChange, label = 'Text Size', min = 11, max = 22 }) => (
+  <div>
+    <div className="flex justify-between text-[11px] mb-1">
+      <span className="font-semibold text-slate-700 dark:text-slate-200">{label}</span>
+      <span className="font-mono font-bold tabular-nums">{value}px</span>
+    </div>
+    <input
+      type="range"
+      min={min}
+      max={max}
+      value={value}
+      onChange={(e) => onChange(parseInt(e.target.value, 10))}
+      className="w-full accent-purple-600 cursor-pointer"
+    />
+  </div>
+);
+
 export const SaveProfileButton: React.FC<{ onSave?: () => void; onSaveProfile?: () => void; label?: string }> = () => {
   return null;
 };

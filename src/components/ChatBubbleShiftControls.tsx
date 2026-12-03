@@ -8,8 +8,14 @@ interface Props {
   onMoveUp: () => void;
   onMoveDown?: () => void;
   onToggleSide: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
+  position?: string;
+  isSelected?: boolean;
+  language?: string;
+  extraActions?: React.ReactNode;
   theme?: 'dark' | 'light';
-  platform?: 'whatsapp' | 'instagram' | 'tiktok' | 'line';
+  platform?: 'whatsapp' | 'instagram' | 'tiktok' | 'line' | 'imessage';
 }
 
 export const ChatBubbleShiftControls: React.FC<Props> = ({

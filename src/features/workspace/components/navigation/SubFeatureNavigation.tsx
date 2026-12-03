@@ -69,6 +69,7 @@ const SUB_FEATURES: Record<PlatformGroup, SubFeatureItem[]> = {
     { tab: 'tiktok-live', category: 'tiktok', label: () => 'LIVE' },
     { tab: 'tiktok-fyp', category: 'tiktok', label: (language) => language === 'id' ? 'Beranda FYP' : 'Home Page' },
     { tab: 'tiktok-comments', category: 'tiktok', label: () => 'Video Comments' },
+    { tab: 'tiktok-dm', category: 'tiktok', label: () => 'Direct Message' },
   ],
   ios: [],
   line: [

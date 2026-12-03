@@ -1,44 +1,31 @@
 import React, { useState } from 'react';
-import { CharacterPreset } from '../../types';
-import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../components/FormControls';
-import { FormCategoryTabs, FormCategoryCard } from '../../components/FormSectionUI';
-import { PlaySquare, User, MessageSquare } from 'lucide-react';
-
-export interface YouTubeWatchData {
-  videoTitle: string;
-  videoThumbnail: string;
-  currentTime: string;
-  totalTime: string;
-  viewsCount: string;
-  timeAgo: string;
-  channelName: string;
-  channelAvatar: string;
-  subscribers: string;
-  likesCount: string;
-  commentsCount: string;
-  topCommentUser: string;
-  topCommentText: string;
-  isLiked?: boolean;
-  isSubscribed?: boolean;
-  theme: 'light' | 'dark';
-}
+import { CharacterPreset, YouTubeWatchData, YouTubeWatchRecommendation } from '../../types';
+import { CharacterSelector, SaveProfileButton } from '../../components/FormControls';
+import { FormSectionTabs } from '../../components/FormSectionUI';
+import { LayoutGrid, ThumbsUp, Video } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { YouTubeWatchVideoTab } from './youtube-watch/YouTubeWatchVideoTab';
+import { YouTubeWatchEngagementTab } from './youtube-watch/YouTubeWatchEngagementTab';
+import { YouTubeWatchDisplayTab } from './youtube-watch/YouTubeWatchDisplayTab';
 
 interface Props {
   data: YouTubeWatchData;
   onChange: (updated: YouTubeWatchData) => void;
-  characters?: CharacterPreset[];
+  characters: CharacterPreset[];
   activeCharacterId?: string;
-  onSaveCharacter?: () => void;
+  onSaveCharacter: () => void;
   onSaveProfile?: () => void;
-  onSelectCharacter?: (char: CharacterPreset) => void;
+  onSelectCharacter: (char: CharacterPreset) => void;
   onDeleteCharacter?: (id: string) => void;
   onRenameCharacter?: (id: string, newName: string) => void;
 }
 
+type WatchTab = 'video' | 'engagement' | 'display';
+
 export const YouTubeWatchForm: React.FC<Props> = ({
   data,
   onChange,
-  characters = [],
+  characters,
   activeCharacterId,
   onSaveCharacter,
   onSaveProfile,
@@ -46,10 +33,79 @@ export const YouTubeWatchForm: React.FC<Props> = ({
   onDeleteCharacter,
   onRenameCharacter,
 }) => {
-  const [cat, setCat] = useState<'video' | 'channel' | 'comment'>('video');
+  const { language } = useLanguage();
+  const isId = language === 'id';
+
+  const [activeTab, setActiveTab] = useState<WatchTab>('video');
+  const [collapsedRecs, setCollapsedRecs] = useState<Record<string, boolean>>({});
+
+  const updateField = <K extends keyof YouTubeWatchData>(key: K, value: YouTubeWatchData[K]) => {
+    onChange({ ...data, [key]: value });
+  };
+
+  const recommendations = data.recommendations || [];
+
+  const handleAddRecommendation = () => {
+    const newRec: YouTubeWatchRecommendation = {
+      id: 'yt-rec-' + Date.now(),
+      title: '',
+      channelName: '',
+      channelAvatar: '',
+      views: '',
+      uploadTime: '',
+      duration: '',
+      thumbnailUrl: '',
+    };
+    updateField('recommendations', [...recommendations, newRec]);
+  };
+
+  const handleUpdateRecommendation = (
+    index: number,
+    field: keyof YouTubeWatchRecommendation,
+    val: string
+  ) => {
+    const updated = [...recommendations];
+    updated[index] = { ...updated[index], [field]: val };
+    updateField('recommendations', updated);
+  };
+
+  const handleDeleteRecommendation = (index: number) => {
+    updateField(
+      'recommendations',
+      recommendations.filter((_, i) => i !== index)
+    );
+  };
+
+  const handleMoveRecommendation = (index: number, direction: 'up' | 'down') => {
+    const target = direction === 'up' ? index - 1 : index + 1;
+    if (target < 0 || target >= recommendations.length) return;
+    const updated = [...recommendations];
+    const [moved] = updated.splice(index, 1);
+    updated.splice(target, 0, moved);
+    updateField('recommendations', updated);
+  };
+
+  const allCollapsed =
+    recommendations.length > 0 &&
+    recommendations.every((r, idx) => Boolean(collapsedRecs[r.id || String(idx)]));
+
+  const toggleAllCollapse = () => {
+    if (allCollapsed) {
+      setCollapsedRecs({});
+    } else {
+      const next: Record<string, boolean> = {};
+      recommendations.forEach((r, idx) => {
+        next[r.id || String(idx)] = true;
+      });
+      setCollapsedRecs(next);
+    }
+  };
+
+  const currentAspectRatio =
+    data.aspectRatio === '4:5' || data.aspectRatio === '1:1' ? data.aspectRatio : '9:16';
 
   return (
-    <div className="space-y-4 text-slate-800">
+    <div className="space-y-4 text-slate-800 dark:text-slate-100">
       <CharacterSelector
         characters={characters}
         activeCharacterId={activeCharacterId}
@@ -57,57 +113,69 @@ export const YouTubeWatchForm: React.FC<Props> = ({
         onSaveCurrent={onSaveCharacter}
         onDeleteCharacter={onDeleteCharacter}
         onRenameCharacter={onRenameCharacter}
-        addLabel="+ Add Folder"
+        addLabel={isId ? '+ Tambah Folder' : '+ Add Folder'}
       />
 
-      <FormCategoryTabs
-        activeTab={cat}
-        onChange={(id) => setCat(id as 'video' | 'channel' | 'comment')}
+      <FormSectionTabs<WatchTab>
+        activeTab={activeTab}
+        onChange={setActiveTab}
         tabs={[
-          { id: 'video', label: 'Video & Stats', icon: <PlaySquare className="w-3.5 h-3.5" /> },
-          { id: 'channel', label: 'Channel', icon: <User className="w-3.5 h-3.5" /> },
-          { id: 'comment', label: 'Comments & Theme', icon: <MessageSquare className="w-3.5 h-3.5" /> },
+          {
+            id: 'video',
+            label: isId ? 'Video & Channel' : 'Video & Channel',
+            icon: <Video className="w-3.5 h-3.5" />,
+          },
+          {
+            id: 'engagement',
+            label: isId ? 'Aksi & Rekomen' : 'Engagement & Recs',
+            icon: <ThumbsUp className="w-3.5 h-3.5" />,
+            count: recommendations.length,
+          },
+          {
+            id: 'display',
+            label: isId ? 'Tampilan' : 'Display',
+            icon: <LayoutGrid className="w-3.5 h-3.5" />,
+          },
         ]}
       />
 
-      {cat === 'video' && (
-        <FormCategoryCard title="Video Details" icon={<PlaySquare className="w-4 h-4 text-purple-600" />}>
-          <input type="text" value={data?.videoTitle || ''} onChange={(e) => onChange({ ...data, videoTitle: e.target.value })} placeholder="Video Title" className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs" />
-          <ImageUploader label="Video Frame / Thumbnail" value={data?.videoThumbnail || ''} onChange={(url) => onChange({ ...data, videoThumbnail: url })} />
-          <div className="grid grid-cols-2 gap-2">
-            <input type="text" value={data?.currentTime || ''} onChange={(e) => onChange({ ...data, currentTime: e.target.value })} placeholder="03:12" className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-            <input type="text" value={data?.totalTime || ''} onChange={(e) => onChange({ ...data, totalTime: e.target.value })} placeholder="12:45" className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-            <input type="text" value={data?.viewsCount || ''} onChange={(e) => onChange({ ...data, viewsCount: e.target.value })} placeholder="128K views" className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-            <input type="text" value={data?.timeAgo || ''} onChange={(e) => onChange({ ...data, timeAgo: e.target.value })} placeholder="2 hours ago" className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-            <input type="text" value={data?.likesCount || ''} onChange={(e) => onChange({ ...data, likesCount: e.target.value })} placeholder="14K" className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-            <input type="text" value={data?.commentsCount || ''} onChange={(e) => onChange({ ...data, commentsCount: e.target.value })} placeholder="642" className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-          </div>
-        </FormCategoryCard>
+      {activeTab === 'video' && (
+        <YouTubeWatchVideoTab
+          data={data}
+          isId={isId}
+          updateField={updateField}
+        />
       )}
 
-      {cat === 'channel' && (
-        <FormCategoryCard title="Channel" icon={<User className="w-4 h-4 text-purple-600" />}>
-          <div className="grid grid-cols-2 gap-2">
-            <input type="text" value={data?.channelName || ''} onChange={(e) => onChange({ ...data, channelName: e.target.value })} placeholder="Alex Studio" className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-            <input type="text" value={data?.subscribers || ''} onChange={(e) => onChange({ ...data, subscribers: e.target.value })} placeholder="245K" className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-          </div>
-          <ImageUploader label="Channel Avatar" value={data?.channelAvatar || ''} onChange={(url) => onChange({ ...data, channelAvatar: url })} cropShape="round" />
-        </FormCategoryCard>
+      {activeTab === 'engagement' && (
+        <YouTubeWatchEngagementTab
+          data={data}
+          isId={isId}
+          recommendations={recommendations}
+          collapsedRecs={collapsedRecs}
+          setCollapsedRecs={setCollapsedRecs}
+          allCollapsed={allCollapsed}
+          toggleAllCollapse={toggleAllCollapse}
+          updateField={updateField}
+          onChange={onChange}
+          onAddRecommendation={handleAddRecommendation}
+          onUpdateRecommendation={handleUpdateRecommendation}
+          onDeleteRecommendation={handleDeleteRecommendation}
+          onMoveRecommendation={handleMoveRecommendation}
+        />
       )}
 
-      {cat === 'comment' && (
-        <FormCategoryCard title="Top Comment & Theme" icon={<MessageSquare className="w-4 h-4 text-purple-600" />}>
-          <input type="text" value={data?.topCommentUser || ''} onChange={(e) => onChange({ ...data, topCommentUser: e.target.value })} placeholder="@mina_kim" className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs" />
-          <textarea rows={2} value={data?.topCommentText || ''} onChange={(e) => onChange({ ...data, topCommentText: e.target.value })} placeholder="Top comment..." className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs" />
-          <div className="grid grid-cols-2 gap-2">
-            {(['light', 'dark'] as const).map((t) => (
-              <button key={t} type="button" onClick={() => onChange({ ...data, theme: t })} className={`py-1.5 rounded-lg border text-xs font-bold capitalize cursor-pointer ${(data?.theme || 'dark') === t ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>{t}</button>
-            ))}
-          </div>
-        </FormCategoryCard>
+      {activeTab === 'display' && (
+        <YouTubeWatchDisplayTab
+          data={data}
+          isId={isId}
+          currentAspectRatio={currentAspectRatio}
+          updateField={updateField}
+        />
       )}
 
-      <SaveProfileButton onSave={onSaveProfile} />
+      {onSaveProfile && <SaveProfileButton onSave={onSaveProfile} />}
     </div>
   );
 };
+

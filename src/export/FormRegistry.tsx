@@ -35,7 +35,8 @@ import { SpotifyPlaylistForm } from '../features/spotify/components/playlist/Spo
 import { WhatsAppChatListForm } from '../features/whatsapp/components/whatsappChatList/WhatsAppChatListForm';
 import { WhatsAppVideoCallForm } from '../features/whatsapp/components/whatsappVideoCall/WhatsAppVideoCallForm';
 import { TikTokCommentsForm } from '../features/tiktok/components/comments/TikTokCommentsForm';
-import { IMessageForm } from '../features/imessage/IMessageForm';
+import { TikTokDMForm } from '../features/tiktok/TikTokDMForm';
+import { IMessageChatForm } from '../features/imessage/IMessageChatForm';
 import { YouTubeChannelForm } from '../features/youtube/YouTubeChannelForm';
 import { YouTubeWatchForm } from '../features/youtube/YouTubeWatchForm';
 import { YouTubeShortsForm } from '../features/youtube/YouTubeShortsForm';
@@ -92,7 +93,8 @@ export const FormRegistry: React.FC<Props> = ({ activeTab, ...rest }) => {
     case 'whatsapp-chat-list': return <WhatsAppChatListForm key={compKey} {...rest} />;
     case 'whatsapp-video-call': return <WhatsAppVideoCallForm key={compKey} {...rest} />;
     case 'tiktok-comments': return <TikTokCommentsForm key={compKey} {...rest} />;
-    case 'imessage': return <IMessageForm key={compKey} {...rest} />;
+    case 'tiktok-dm': return <TikTokDMForm key={compKey} {...rest} />;
+    case 'imessage': return <IMessageChatForm key={compKey} {...rest} />;
     case 'youtube-channel': return <YouTubeChannelForm key={compKey} {...rest} />;
     case 'youtube-watch': return <YouTubeWatchForm key={compKey} {...rest} />;
     case 'youtube-shorts': return <YouTubeShortsForm key={compKey} {...rest} />;

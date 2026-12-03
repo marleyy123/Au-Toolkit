@@ -1,23 +1,17 @@
-import React from 'react';
-import { CharacterPreset } from '../../types';
-import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../components/FormControls';
-import { FormCategoryCard } from '../../components/FormSectionUI';
-import { Camera } from 'lucide-react';
-
-export interface BeRealData {
-  username: string;
-  avatar: string;
-  location: string;
-  timeAgo: string;
-  backCameraImage: string;
-  frontCameraImage: string;
-  caption: string;
-  isLate?: boolean;
-}
+import React, { useState } from 'react';
+import { BeRealData, CharacterPreset } from '../../types';
+import { CharacterSelector, SaveProfileButton } from '../../components/FormControls';
+import { FormSectionTabs } from '../../components/FormSectionUI';
+import { useLanguage } from '../../context/LanguageContext';
+import { Camera, Clock, Layout } from 'lucide-react';
+import { BeRealPhotosTab } from './BeRealPhotosTab';
+import { BeRealHeaderTab } from './BeRealHeaderTab';
+import { BeRealLayoutTab } from './BeRealLayoutTab';
 
 interface Props {
   data: BeRealData;
   onChange: (updated: BeRealData) => void;
+  previewRef?: React.RefObject<HTMLDivElement>;
   characters?: CharacterPreset[];
   activeCharacterId?: string;
   onSaveCharacter?: () => void;
@@ -30,7 +24,7 @@ interface Props {
 export const BeRealForm: React.FC<Props> = ({
   data,
   onChange,
-  characters = [],
+  characters,
   activeCharacterId,
   onSaveCharacter,
   onSaveProfile,
@@ -38,71 +32,77 @@ export const BeRealForm: React.FC<Props> = ({
   onDeleteCharacter,
   onRenameCharacter,
 }) => {
+  const { language } = useLanguage();
+  const isId = language === 'id';
+
+  const safeData = data || ({} as BeRealData);
+  const [activeTab, setActiveTab] = useState<'photos' | 'header' | 'layout'>('photos');
+  const [friendInput, setFriendInput] = useState('');
+
+  const updateField = <K extends keyof BeRealData>(field: K, value: BeRealData[K]) => {
+    onChange({ ...safeData, [field]: value });
+  };
+
+  const updateFields = (patch: Partial<BeRealData>) => {
+    onChange({ ...safeData, ...patch });
+  };
+
+  const addedFriends = Array.isArray(safeData.addedFriends) ? safeData.addedFriends : [];
+
   return (
-    <div className="space-y-4 text-slate-800">
-      <CharacterSelector
-        characters={characters}
-        activeCharacterId={activeCharacterId}
-        onSelect={onSelectCharacter}
-        onSaveCurrent={onSaveCharacter}
-        onDeleteCharacter={onDeleteCharacter}
-        onRenameCharacter={onRenameCharacter}
-        addLabel="+ Add Folder"
+    <div className="space-y-4 text-slate-800 dark:text-slate-100">
+      {characters && onSelectCharacter && (
+        <CharacterSelector
+          characters={characters}
+          activeCharacterId={activeCharacterId}
+          onSaveCharacter={onSaveCharacter}
+          onSelectCharacter={onSelectCharacter}
+          onDeleteCharacter={onDeleteCharacter}
+          onRenameCharacter={onRenameCharacter}
+        />
+      )}
+
+      <FormSectionTabs
+        activeTab={activeTab}
+        onChange={(id) => setActiveTab(id as 'photos' | 'header' | 'layout')}
+        tabs={[
+          { id: 'photos', label: isId ? 'Foto & Crop' : 'Photos & Crop', icon: <Camera className="w-3.5 h-3.5" /> },
+          { id: 'header', label: isId ? 'Timer & Musik' : 'Timer & Music', icon: <Clock className="w-3.5 h-3.5" /> },
+          { id: 'layout', label: isId ? 'Audiens & Layout' : 'Audience & Layout', icon: <Layout className="w-3.5 h-3.5" /> },
+        ]}
       />
 
-      <FormCategoryCard title="BeReal Post" icon={<Camera className="w-4 h-4 text-purple-600" />}>
-        <div className="grid grid-cols-3 gap-2">
-          <div>
-            <label className="text-xs font-semibold block mb-1">Username</label>
-            <input
-              type="text"
-              value={data?.username || ''}
-              onChange={(e) => onChange({ ...data, username: e.target.value })}
-              placeholder="alex_au"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">Location</label>
-            <input
-              type="text"
-              value={data?.location || ''}
-              onChange={(e) => onChange({ ...data, location: e.target.value })}
-              placeholder="Jakarta"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">Time</label>
-            <input
-              type="text"
-              value={data?.timeAgo || ''}
-              onChange={(e) => onChange({ ...data, timeAgo: e.target.value })}
-              placeholder="2m late"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
-            />
-          </div>
-        </div>
+      {activeTab === 'photos' && (
+        <BeRealPhotosTab
+          safeData={safeData}
+          isId={isId}
+          updateField={updateField}
+          updateFields={updateFields}
+        />
+      )}
 
-        <ImageUploader label="Avatar" value={data?.avatar || ''} onChange={(url) => onChange({ ...data, avatar: url })} cropShape="round" />
-        <div className="grid grid-cols-2 gap-3">
-          <ImageUploader label="Back Camera" value={data?.backCameraImage || ''} onChange={(url) => onChange({ ...data, backCameraImage: url })} />
-          <ImageUploader label="Front Camera (Selfie)" value={data?.frontCameraImage || ''} onChange={(url) => onChange({ ...data, frontCameraImage: url })} />
-        </div>
+      {activeTab === 'header' && (
+        <BeRealHeaderTab
+          safeData={safeData}
+          isId={isId}
+          updateField={updateField}
+          updateFields={updateFields}
+        />
+      )}
 
-        <div>
-          <label className="text-xs font-semibold block mb-1">Caption</label>
-          <input
-            type="text"
-            value={data?.caption || ''}
-            onChange={(e) => onChange({ ...data, caption: e.target.value })}
-            placeholder="Add a caption..."
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
-          />
-        </div>
-      </FormCategoryCard>
+      {activeTab === 'layout' && (
+        <BeRealLayoutTab
+          safeData={safeData}
+          isId={isId}
+          addedFriends={addedFriends}
+          friendInput={friendInput}
+          setFriendInput={setFriendInput}
+          updateField={updateField}
+          updateFields={updateFields}
+        />
+      )}
 
-      <SaveProfileButton onSave={onSaveProfile} />
+      {onSaveProfile && <SaveProfileButton onSave={onSaveProfile} />}
     </div>
   );
 };

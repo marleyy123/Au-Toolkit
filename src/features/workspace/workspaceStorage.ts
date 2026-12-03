@@ -26,6 +26,12 @@ import {
   INITIAL_NOTES_DATA,
   INITIAL_PUSH_NOTIFICATION_DATA,
   INITIAL_SPOTIFY_DATA,
+  INITIAL_BEREAL_DATA,
+  INITIAL_YOUTUBE_DATA,
+  INITIAL_YOUTUBE_WATCH_DATA,
+  INITIAL_YOUTUBE_SHORTS_DATA,
+  INITIAL_IMESSAGE_CHAT_DATA,
+  INITIAL_TIKTOK_DM_DATA,
 } from '../../data/defaultTemplates';
 import { getStoredAuthUser } from '../../firebase';
 
@@ -213,12 +219,13 @@ export const getInitialTabData = (tab: PlatformTab): any => {
     case 'whatsapp-chat-list': base = { headerTitle: 'Chats', chats: [], theme: 'dark' }; break;
     case 'whatsapp-video-call': base = { callerName: 'Alex', durationOrStatus: '04:21', remoteVideoImage: '', selfVideoImage: '' }; break;
     case 'tiktok-comments': base = { totalComments: '1,248 comments', comments: [], theme: 'light' }; break;
-    case 'imessage': base = { contactName: 'Alex', contactAvatar: '', mode: 'imessage', theme: 'light', messages: [] }; break;
-    case 'youtube-channel': base = { channelName: 'Alex Studio', handle: '@alexstudio', subscribers: '245K subscribers', videosCount: '64 videos', description: 'Welcome to our channel!', avatar: '', banner: '', theme: 'dark', videos: [] }; break;
-    case 'youtube-watch': base = { videoTitle: 'Midnight Drive Through Seoul | 4K Vlog', videoThumbnail: '', currentTime: '03:12', totalTime: '12:45', viewsCount: '128K views', timeAgo: '2 hours ago', channelName: 'Alex Studio', channelAvatar: '', subscribers: '245K', likesCount: '14K', commentsCount: '642', topCommentUser: '@mina_kim', topCommentText: 'This edit is unreal!!', theme: 'dark' }; break;
-    case 'youtube-shorts': base = { channelHandle: '@alex_au', avatar: '', videoImage: '', title: 'Wait for the ending!!', soundTitle: 'Original Sound', likesCount: '82K', commentsCount: '920' }; break;
+    case 'tiktok-dm': base = { ...INITIAL_TIKTOK_DM_DATA }; break;
+    case 'imessage': base = { ...INITIAL_IMESSAGE_CHAT_DATA }; break;
+    case 'youtube-channel': base = { ...INITIAL_YOUTUBE_DATA }; break;
+    case 'youtube-watch': base = { ...INITIAL_YOUTUBE_WATCH_DATA }; break;
+    case 'youtube-shorts': base = { ...INITIAL_YOUTUBE_SHORTS_DATA }; break;
     case 'spotify-playlist': base = { title: 'Late Night Drive', description: 'Songs for 2am thoughts...', creatorName: 'alex_au', coverImage: '', statsText: '14 saves • 1h 12m', tracks: [] }; break;
-    case 'bereal': base = { username: 'alex_au', avatar: '', location: 'Jakarta', timeAgo: '2m late', backCameraImage: '', frontCameraImage: '', caption: '' }; break;
+    case 'bereal': base = { ...INITIAL_BEREAL_DATA }; break;
     default: base = INITIAL_TWITTER_DATA;
   }
   return JSON.parse(JSON.stringify(base));
@@ -253,6 +260,7 @@ export const ALL_PLATFORM_TABS: PlatformTab[] = [
   'tiktok-live',
   'tiktok-fyp',
   'tiktok-comments',
+  'tiktok-dm',
   'ios-lockscreen',
   'line-chat',
   'notes',

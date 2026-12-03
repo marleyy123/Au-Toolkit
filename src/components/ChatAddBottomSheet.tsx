@@ -22,10 +22,21 @@ export interface ChatAddAction {
   colorClass: string;
 }
 
+export interface ChatAddPayload {
+  type: string;
+  sender?: 'me' | 'them' | 'incoming' | 'outgoing';
+  [key: string]: any;
+}
+
 interface Props {
-  open: boolean;
+  open?: boolean;
+  isOpen?: boolean;
   onClose: () => void;
-  onSelectAction: (actionId: string) => void;
+  onSelectAction?: (actionId: string) => void;
+  onAdd?: (payload: ChatAddPayload) => void;
+  onPickPhotoDirectly?: () => void;
+  leftLabel?: string;
+  rightLabel?: string;
   theme?: 'dark' | 'light';
 }
 
@@ -44,8 +55,9 @@ const ACTIONS: ChatAddAction[] = [
   { id: 'audio', label: 'Audio', icon: <Music className="w-5 h-5" />, colorClass: 'bg-cyan-500/20 text-cyan-400' },
 ];
 
-export const ChatAddBottomSheet: React.FC<Props> = ({ open, onClose, onSelectAction, theme = 'dark' }) => {
-  if (!open) return null;
+export const ChatAddBottomSheet: React.FC<Props> = ({ open, isOpen, onClose, onSelectAction, onAdd, onPickPhotoDirectly, theme = 'dark' }) => {
+  const visible = open ?? isOpen ?? false;
+  if (!visible) return null;
   const isDark = theme === 'dark';
 
   return (
@@ -72,7 +84,13 @@ export const ChatAddBottomSheet: React.FC<Props> = ({ open, onClose, onSelectAct
             key={act.id}
             type="button"
             onClick={() => {
-              onSelectAction(act.id);
+              if (act.id === 'photo' && onPickPhotoDirectly) {
+                onPickPhotoDirectly();
+              } else if (onAdd) {
+                onAdd({ type: act.id });
+              } else {
+                onSelectAction?.(act.id);
+              }
               onClose();
             }}
             className={`flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-transform active:scale-95 cursor-pointer ${

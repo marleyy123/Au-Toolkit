@@ -34,7 +34,8 @@ import { SpotifyPlaylistPreview } from '../features/spotify/components/playlist/
 import { WhatsAppChatListPreview } from '../features/whatsapp/components/whatsappChatList/WhatsAppChatListPreview';
 import { WhatsAppVideoCallPreview } from '../features/whatsapp/components/whatsappVideoCall/WhatsAppVideoCallPreview';
 import { TikTokCommentsPreview } from '../features/tiktok/components/comments/TikTokCommentsPreview';
-import { IMessagePreview } from '../features/imessage/IMessagePreview';
+import { TikTokDMPreview } from '../features/tiktok/TikTokDMPreview';
+import { IMessageChatPreview } from '../features/imessage/IMessageChatPreview';
 import { YouTubeChannelPreview } from '../features/youtube/YouTubeChannelPreview';
 import { YouTubeWatchPreview } from '../features/youtube/YouTubeWatchPreview';
 import { YouTubeShortsPreview } from '../features/youtube/YouTubeShortsPreview';
@@ -143,8 +144,10 @@ export function PreviewRegistry({
       return <WhatsAppVideoCallPreview {...shared} onChange={handlers.onChange} />;
     case 'tiktok-comments':
       return <TikTokCommentsPreview {...shared} onChange={handlers.onChange} />;
+    case 'tiktok-dm':
+      return <TikTokDMPreview {...shared} onChange={handlers.onChange} />;
     case 'imessage':
-      return <IMessagePreview {...shared} onChange={handlers.onChange} />;
+      return <IMessageChatPreview {...shared} onChange={handlers.onChange} />;
     case 'youtube-channel':
       return <YouTubeChannelPreview {...shared} onChange={handlers.onChange} />;
     case 'youtube-watch':

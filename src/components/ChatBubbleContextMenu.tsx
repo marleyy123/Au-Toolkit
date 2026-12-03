@@ -14,45 +14,70 @@ import {
 
 const QUICK_EMOJIS = ['❤️', '😂', '😮', '😢', '🙏', '👍', '🔥'];
 
+export interface ChatBubbleAnchorRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  right?: number;
+  bottom?: number;
+  containerWidth?: number;
+  containerHeight?: number;
+}
+
 interface Props {
-  open: boolean;
-  showEmojiBar: boolean;
+  open?: boolean;
+  isOpen?: boolean;
+  anchorRect?: ChatBubbleAnchorRect;
+  showEmojiBar?: boolean;
   isOutgoing: boolean;
-  text: string;
-  time: string;
+  text?: string;
+  time?: string;
   isRead?: boolean;
-  canMoveUp: boolean;
-  canMoveDown: boolean;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  activeReaction?: string;
+  onSelectReaction?: (emoji: string) => void;
+  onReply?: () => void;
+  onEdit?: () => void;
+  onCopy?: () => void;
+  onToggleSide?: () => void;
+  onDuplicate?: () => void;
   onClose: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  onSetSide: (isOutgoing: boolean) => void;
-  onUpdateText: (text: string) => void;
-  onUpdateTime: (time: string) => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  onSetSide?: (isOutgoing: boolean) => void;
+  onUpdateText?: (text: string) => void;
+  onUpdateTime?: (time: string) => void;
   onToggleRead?: () => void;
   onSelectEmoji?: (emoji: string) => void;
   onDelete?: () => void;
+  [key: string]: any;
 }
 
 export const ChatBubbleContextMenu: React.FC<Props> = ({
   open,
-  showEmojiBar,
+  isOpen,
+  showEmojiBar = true,
   isOutgoing,
-  text,
-  time,
+  text = '',
+  time = '',
   isRead,
-  canMoveUp,
-  canMoveDown,
+  canMoveUp = false,
+  canMoveDown = false,
   onClose,
   onMoveUp,
   onMoveDown,
   onSetSide,
+  onToggleSide,
   onUpdateText,
   onUpdateTime,
   onToggleRead,
   onSelectEmoji,
+  onSelectReaction,
   onDelete,
 }) => {
+  const visible = open ?? isOpen ?? false;
   const [editing, setEditing] = useState(false);
   const [draftText, setDraftText] = useState(text);
   const [draftTime, setDraftTime] = useState(time);
@@ -61,9 +86,9 @@ export const ChatBubbleContextMenu: React.FC<Props> = ({
     setDraftText(text);
     setDraftTime(time);
     setEditing(false);
-  }, [text, time, open]);
+  }, [text, time, visible]);
 
-  if (!open) return null;
+  if (!visible) return null;
 
   return (
     <div

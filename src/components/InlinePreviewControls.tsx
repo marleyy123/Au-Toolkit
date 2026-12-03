@@ -3,7 +3,12 @@ import { Check, X } from 'lucide-react';
 
 interface InlineEditableTextProps {
   value: string;
+  emptyDisplay?: string;
   onChange?: (nextValue: string) => void;
+  onSave?: (nextValue: string) => void;
+  renderDisplay?: (text: string) => React.ReactNode;
+  prefix?: string;
+  stripPrefixOnEdit?: boolean;
   placeholder?: string;
   multiline?: boolean;
   className?: string;
@@ -16,7 +21,12 @@ interface InlineEditableTextProps {
 
 export const InlineEditableText: React.FC<InlineEditableTextProps> = ({
   value,
+  emptyDisplay,
   onChange,
+  onSave,
+  renderDisplay,
+  prefix = '',
+  stripPrefixOnEdit = false,
   placeholder = 'Click to edit...',
   multiline = false,
   className = '',
@@ -26,13 +36,21 @@ export const InlineEditableText: React.FC<InlineEditableTextProps> = ({
   disabled = false,
   title = 'Click to edit directly',
 }) => {
+  const commitHandler = onChange || onSave;
   const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState(value ?? '');
+  const getEditableInitial = () => {
+    const raw = value ?? '';
+    if (stripPrefixOnEdit && prefix && raw.startsWith(prefix)) {
+      return raw.slice(prefix.length);
+    }
+    return raw;
+  };
+  const [draft, setDraft] = useState(getEditableInitial);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     if (!isEditing) {
-      setDraft(value ?? '');
+      setDraft(getEditableInitial());
     }
   }, [value, isEditing]);
 
@@ -44,18 +62,22 @@ export const InlineEditableText: React.FC<InlineEditableTextProps> = ({
     }
   }, [isEditing]);
 
-  if (!onChange || disabled) {
+  const rawDisplay = value || emptyDisplay || '';
+  const shownText = prefix && rawDisplay && !rawDisplay.startsWith(prefix) ? `${prefix}${rawDisplay}` : rawDisplay;
+
+  if (!commitHandler || disabled) {
     return (
       <Tag className={className} style={style}>
-        {value || placeholder}
+        {shownText ? (renderDisplay ? renderDisplay(shownText) : shownText) : placeholder}
       </Tag>
     );
   }
 
   const commit = () => {
     setIsEditing(false);
-    if (draft !== value) {
-      onChange(draft);
+    const nextVal = stripPrefixOnEdit && prefix && draft && !draft.startsWith(prefix) ? `${prefix}${draft}` : draft;
+    if (nextVal !== value) {
+      commitHandler(nextVal);
     }
   };
 
@@ -134,7 +156,7 @@ export const InlineEditableText: React.FC<InlineEditableTextProps> = ({
       className={`cursor-text rounded hover:outline hover:outline-1 hover:outline-purple-400/60 hover:bg-purple-500/5 transition-colors ${className}`}
       style={style}
     >
-      {value || <span className="opacity-45 italic">{placeholder}</span>}
+      {shownText ? (renderDisplay ? renderDisplay(shownText) : shownText) : <span className="opacity-45 italic">{placeholder}</span>}
     </Tag>
   );
 };
@@ -200,4 +222,26 @@ export const InlineQuickModal: React.FC<InlineQuickModalProps> = ({
       </div>
     </div>
   );
+};
+
+export const stopCanvasDrag = (e: React.SyntheticEvent) => {
+  e.stopPropagation();
+};
+
+export const triggerImageFilePicker = (onSelect: (url: string) => void) => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onSelect(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
 };

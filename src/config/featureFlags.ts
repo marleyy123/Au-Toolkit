@@ -134,6 +134,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, FeatureFlagDefinition> = {
   'tab_whatsapp-chat-list': { key: 'tab_whatsapp-chat-list', name: 'WhatsApp Chat List', description: 'WhatsApp conversation list', category: 'whatsapp', status: 'LIVE', type: 'tab' },
   'tab_whatsapp-video-call': { key: 'tab_whatsapp-video-call', name: 'WhatsApp Video Call', description: 'WhatsApp video call screen', category: 'whatsapp', status: 'LIVE', type: 'tab' },
   'tab_tiktok-comments': { key: 'tab_tiktok-comments', name: 'TikTok Comments', description: 'TikTok video comments', category: 'tiktok', status: 'LIVE', type: 'tab' },
+  'tab_tiktok-dm': { key: 'tab_tiktok-dm', name: 'TikTok Direct Message', description: 'TikTok direct message chat & group chat', category: 'tiktok', status: 'LIVE', type: 'tab' },
   'tab_spotify-playlist': { key: 'tab_spotify-playlist', name: 'Spotify Playlist', description: 'Spotify playlist view', category: 'spotify', status: 'LIVE', type: 'tab' },
   'tab_imessage': { key: 'tab_imessage', name: 'iMessage', description: 'iMessage / SMS chat', category: 'imessage', status: 'LIVE', type: 'tab' },
   'tab_youtube-channel': { key: 'tab_youtube-channel', name: 'YouTube Channel', description: 'YouTube Channel page', category: 'youtube', status: 'LIVE', type: 'tab' },
