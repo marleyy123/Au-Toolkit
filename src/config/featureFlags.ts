@@ -378,12 +378,27 @@ export function isTabLive(tab: PlatformTab, category?: PlatformGroup): boolean {
   return true;
 }
 
+export const ALL_PLATFORM_CATEGORIES: PlatformGroup[] = [
+  'x',
+  'instagram',
+  'whatsapp',
+  'tiktok',
+  'ios',
+  'line',
+  'notes',
+  'notifications',
+  'spotify',
+];
+
+export function isValidPlatformCategory(category: unknown): category is PlatformGroup {
+  return typeof category === 'string' && (ALL_PLATFORM_CATEGORIES as string[]).includes(category);
+}
+
 /**
  * Get all LIVE categories
  */
 export function getLiveCategories(): PlatformGroup[] {
-  const allCategories: PlatformGroup[] = ['x', 'instagram', 'whatsapp', 'tiktok', 'ios', 'line', 'notes', 'notifications', 'spotify'];
-  return allCategories.filter((cat) => isCategoryLive(cat));
+  return ALL_PLATFORM_CATEGORIES.filter((cat) => isCategoryLive(cat));
 }
 
 /**

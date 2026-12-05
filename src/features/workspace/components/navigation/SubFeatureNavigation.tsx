@@ -1,7 +1,7 @@
 import React from 'react';
 import type { AppLanguage } from '../../../../context/LanguageContext';
 import type { UiTheme } from '../../../../context/ThemeContext';
-import { isTabLive } from '../../../../config/featureFlags';
+import { getCategoryForTab, isTabLive, isValidPlatformCategory } from '../../../../config/featureFlags';
 import type { PlatformGroup, PlatformTab } from '../../../../types';
 
 type MobileView = 'editor' | 'preview';
@@ -91,7 +91,9 @@ const getFeatureLabel = (category: PlatformGroup, language: AppLanguage) => {
     spotify: { en: 'Spotify Features:', id: 'Fitur Spotify:' },
   };
 
-  return labels[category][language];
+  const safeLang: AppLanguage = language === 'id' ? 'id' : 'en';
+  const entry = labels[category] || labels.x;
+  return entry[safeLang];
 };
 
 export const SubFeatureNavigation: React.FC<SubFeatureNavigationProps> = ({
@@ -101,38 +103,45 @@ export const SubFeatureNavigation: React.FC<SubFeatureNavigationProps> = ({
   activeTab,
   setActiveTab,
   setMobileView,
-}) => (
-  <div className={`mt-2.5 border-t pt-2 w-full flex items-center gap-1.5 overflow-x-auto ${
-    uiTheme === 'dark' ? 'border-slate-800/80' : 'border-slate-200/80'
-  }`}>
-    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 mr-1.5">
-      {getFeatureLabel(activeCategory, language)}
-    </span>
+}) => {
+  const effectiveCategory: PlatformGroup = isValidPlatformCategory(activeCategory)
+    ? activeCategory
+    : getCategoryForTab(activeTab);
+  const subFeatureItems = SUB_FEATURES[effectiveCategory] || [];
 
-    {SUB_FEATURES[activeCategory]
-      .filter((item) => isTabLive(item.tab, item.category))
-      .map((item) => {
-        const isActive = item.isActive?.(activeTab) ?? activeTab === item.tab;
+  return (
+    <div className={`mt-2.5 border-t pt-2 w-full flex items-center gap-1.5 overflow-x-auto ${
+      uiTheme === 'dark' ? 'border-slate-800/80' : 'border-slate-200/80'
+    }`}>
+      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 mr-1.5">
+        {getFeatureLabel(effectiveCategory, language)}
+      </span>
 
-        return (
-          <button
-            key={item.tab}
-            type="button"
-            onClick={() => {
-              setActiveTab(item.tab);
-              setMobileView('editor');
-            }}
-            className={`px-3 py-1 text-xs font-bold rounded-lg transition-all flex items-center space-x-1.5 cursor-pointer shrink-0 ${
-              isActive
-                ? 'bg-purple-600 text-white shadow-xs'
-                : uiTheme === 'dark' ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            {item.icon}
-            <span>{item.label(language)}</span>
-          </button>
-        );
-      })}
-  </div>
-);
+      {subFeatureItems
+        .filter((item) => isTabLive(item.tab, item.category))
+        .map((item) => {
+          const isActive = item.isActive?.(activeTab) ?? activeTab === item.tab;
+
+          return (
+            <button
+              key={item.tab}
+              type="button"
+              onClick={() => {
+                setActiveTab(item.tab);
+                setMobileView('editor');
+              }}
+              className={`px-3 py-1 text-xs font-bold rounded-lg transition-all flex items-center space-x-1.5 cursor-pointer shrink-0 ${
+                isActive
+                  ? 'bg-purple-600 text-white shadow-xs'
+                  : uiTheme === 'dark' ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              }`}
+            >
+              {item.icon}
+              <span>{item.label(language)}</span>
+            </button>
+          );
+        })}
+    </div>
+  );
+};
 

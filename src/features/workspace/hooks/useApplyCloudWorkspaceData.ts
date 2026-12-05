@@ -1,8 +1,9 @@
 import { useCallback, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { FontOptionKey } from '../../../components/GlobalFontManager';
+import { getCategoryForTab, isCategoryLive, isValidPlatformCategory } from '../../../config/featureFlags';
 import type { UiTheme } from '../../../context/ThemeContext';
-import type { AUFolder, PlatformTab } from '../../../types';
+import type { AUFolder, PlatformGroup, PlatformTab } from '../../../types';
 import { persistUserAssets } from '../../../utils/userAssets';
 import {
   ALL_PLATFORM_TABS,
@@ -32,7 +33,7 @@ type UseApplyCloudWorkspaceDataArgs = {
   setCustomFontName: Dispatch<SetStateAction<string>>;
   setCornerRadius: Dispatch<SetStateAction<number>>;
   setActiveTab: Dispatch<SetStateAction<PlatformTab>>;
-  setActiveCategory: Dispatch<SetStateAction<string>>;
+  setActiveCategory: Dispatch<SetStateAction<PlatformGroup>>;
   loadTabFormData: (tab: PlatformTab, data: any) => void;
 };
 
@@ -178,14 +179,20 @@ export function useApplyCloudWorkspaceData({
 
     if (forceHydrate && !hasInitialTabHydratedRef.current) {
       hasInitialTabHydratedRef.current = true;
-      if (cloudData.lastActiveTab && ALL_PLATFORM_TABS.includes(cloudData.lastActiveTab)) {
-        setActiveTab(cloudData.lastActiveTab);
+      const hydratedTab: PlatformTab | null =
+        cloudData.lastActiveTab && ALL_PLATFORM_TABS.includes(cloudData.lastActiveTab)
+          ? cloudData.lastActiveTab
+          : null;
+      if (hydratedTab) {
+        setActiveTab(hydratedTab);
         try {
-          localStorage.setItem('au_last_active_tab', cloudData.lastActiveTab);
+          localStorage.setItem('au_last_active_tab', hydratedTab);
         } catch {}
       }
-      if (cloudData.lastActiveCategory) {
+      if (isValidPlatformCategory(cloudData.lastActiveCategory) && isCategoryLive(cloudData.lastActiveCategory)) {
         setActiveCategory(cloudData.lastActiveCategory);
+      } else if (hydratedTab) {
+        setActiveCategory(getCategoryForTab(hydratedTab));
       }
     }
 

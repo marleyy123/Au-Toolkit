@@ -977,7 +977,7 @@ function computeFingerprint(data: any): string {
 function getRootWorkspaceComparable(workspaceData: any): any {
   return {
     lastActiveTab: workspaceData?.lastActiveTab || "twitter",
-    lastActiveCategory: workspaceData?.lastActiveCategory || "social-feed",
+    lastActiveCategory: workspaceData?.lastActiveCategory || "x",
     preferences: workspaceData?.preferences || {},
     activeFolderIds: workspaceData?.activeFolderIds || {},
     userAssets: workspaceData?.userAssets || {},
@@ -1206,7 +1206,7 @@ async function executeSaveUserWorkspace(
         userId: docId,
         userEmail,
         lastActiveTab: workspaceData.lastActiveTab || "twitter",
-        lastActiveCategory: workspaceData.lastActiveCategory || "social-feed",
+        lastActiveCategory: workspaceData.lastActiveCategory || "x",
         preferences: workspaceData.preferences || {},
         activeFolderIds: workspaceData.activeFolderIds || null,
         userAssets: workspaceData.userAssets || null,
@@ -1653,7 +1653,7 @@ export function subscribeUserWorkspaceFromFirestore(
           savedRootFingerprint = computeFingerprint({
             lastActiveTab: currentRootData.lastActiveTab || "twitter",
             lastActiveCategory:
-              currentRootData.lastActiveCategory || "social-feed",
+              currentRootData.lastActiveCategory || "x",
             preferences: currentRootData.preferences || {},
             activeFolderIds: currentRootData.activeFolderIds || {},
             userAssets: currentRootData.userAssets || {},
