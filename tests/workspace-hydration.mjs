@@ -77,6 +77,39 @@ try {
   assert.equal(hydration.applied.length, 0, 'Late initial response must preserve newer local edits');
   assert.equal(hydration.syncs, 1);
 
+  const stalePending = start();
+  values.set('buyer:updated', String(Date.parse(loaded.updatedAt) - 60_000));
+  values.set('buyer:pending', 'true');
+  hydration.callback(loaded);
+  assert.equal(hydration.applied.length, 1, 'Stale pending sync older than cloud must hydrate cloud instead of overwriting it');
+  assert.equal(hydration.syncs, 0);
+
+  start();
+  hydration.callback({ ...loaded, fromCache: true, needsRecovery: true });
+  assert.equal(hydration.applied.length, 0, 'Partial cache missing tabs must wait for server or recovery');
+  hydration.callback(loaded);
+  assert.equal(hydration.applied.length, 1);
+
+  const freshDeviceSlow = start();
+  freshDeviceSlow.moduleFoldersRef.current = { twitter: [{ id: 'folder-1', name: 'Folder 1', data: { text: 'new edit' } }] };
+  hydration.timeout();
+  freshDeviceSlow.hasLocalUserEditsInSessionRef.current = true;
+  values.set('buyer:updated', String(Date.parse(loaded.updatedAt) + 5000));
+  values.set('buyer:pending', 'true');
+  hydration.callback({
+    ...loaded,
+    moduleFolders: {
+      twitter: [
+        { id: 'folder-1', name: 'Arum', data: { text: 'old' } },
+        { id: 'folder-2', name: 'Lyra', data: { text: 'cloud folder' } },
+      ],
+    },
+  });
+  assert.equal(hydration.syncs, 1);
+  assert.equal(freshDeviceSlow.moduleFoldersRef.current.twitter.length, 2, 'New device edit after timeout must preserve custom cloud folders');
+  assert.equal(freshDeviceSlow.moduleFoldersRef.current.twitter[0].data.text, 'new edit');
+  assert.equal(freshDeviceSlow.moduleFoldersRef.current.twitter[1].id, 'folder-2');
+
   start();
   hydration.recovered = { ...loaded, moduleFolders: { twitter: [{ id: 'old-folder' }] } };
   hydration.callback({ ...loaded, needsRecovery: true });

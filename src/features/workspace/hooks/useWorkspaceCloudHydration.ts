@@ -10,6 +10,7 @@ import {
   ALL_PLATFORM_TABS,
   getFormStorageKey,
   getInitialTabData,
+  getLocalUpdateStorageKey,
   getModuleFoldersKey,
   getPendingCloudSyncStorageKey,
   loadAllStoredActiveFolderIds,
@@ -115,7 +116,39 @@ export function useWorkspaceCloudHydration({
         setIsInitialCloudLoading(false);
         if (cloudWorkspace && cloudWorkspace.hasLoadedData && cloudWorkspace.status === 'loaded') {
           const hasPendingLocalSync = localStorage.getItem(getPendingCloudSyncStorageKey(userAccountKey)) === 'true';
-          if (hasPendingLocalSync || hasLocalUserEditsInSessionRef.current) {
+          const localLastUpdated = parseInt(localStorage.getItem(getLocalUpdateStorageKey(userAccountKey)) || '0', 10);
+          const cloudUpdatedAt = cloudWorkspace.updatedAt ? new Date(cloudWorkspace.updatedAt).getTime() : 0;
+          const hasNewerLocalEdits =
+            (hasPendingLocalSync || hasLocalUserEditsInSessionRef.current) &&
+            localLastUpdated > 0 &&
+            (!cloudUpdatedAt || localLastUpdated >= cloudUpdatedAt);
+
+          if (hasNewerLocalEdits) {
+            // If this browser never loaded custom folders (only default folder-1) before timing out,
+            // merge any cloud custom folders so a slow-network local edit never wipes cloud folders.
+            if (cloudWorkspace.moduleFolders && typeof cloudWorkspace.moduleFolders === 'object') {
+              const currentFolders = { ...(moduleFoldersRef.current || {}) };
+              let mergedAny = false;
+              Object.entries(cloudWorkspace.moduleFolders).forEach(([tab, cloudList]) => {
+                if (!Array.isArray(cloudList) || cloudList.length === 0) return;
+                const localList = currentFolders[tab] || [];
+                const isDefaultOnlyLocal =
+                  localList.length === 0 ||
+                  (localList.length === 1 && localList[0]?.id === 'folder-1' && !localStorage.getItem(getModuleFoldersKey(userAccountKey, tab as PlatformTab)));
+                if (isDefaultOnlyLocal) {
+                  const localIds = new Set(localList.map((f) => f?.id).filter(Boolean));
+                  const missingFromLocal = cloudList.filter((cf: any) => cf?.id && !localIds.has(cf.id));
+                  if (missingFromLocal.length > 0) {
+                    currentFolders[tab] = [...localList, ...missingFromLocal];
+                    mergedAny = true;
+                  }
+                }
+              });
+              if (mergedAny) {
+                moduleFoldersRef.current = currentFolders;
+                setModuleFolders(currentFolders);
+              }
+            }
             setIsHydrated(true);
             isHydratedRef.current = true;
             void forceCloudWorkspaceSyncNowRef.current();
@@ -196,7 +229,7 @@ export function useWorkspaceCloudHydration({
         if (!initialSnapshotHandled) {
           // If local cache already has complete workspace data, hydrate immediately without waiting for network!
           if (cloudData.fromCache) {
-            if (cloudData.hasLoadedData && cloudData.status === 'loaded') {
+            if (cloudData.hasLoadedData && cloudData.status === 'loaded' && !cloudData.needsRecovery) {
               console.log('[WorkspaceCloudHydration] Instant local cache hydration applied');
               initialSnapshotHandled = true;
               hydrateInitialWorkspace(cloudData);

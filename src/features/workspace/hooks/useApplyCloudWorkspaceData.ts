@@ -62,18 +62,17 @@ export function useApplyCloudWorkspaceData({
   const applyCloudWorkspaceData = useCallback((cloudData: any, forceHydrate: boolean = false) => {
     if (!cloudData || cloudData.isError || cloudData.status === 'error') return;
 
-    // Unsaved local edits remain authoritative until their write is acknowledged.
-    if (localStorage.getItem(getPendingCloudSyncStorageKey(userAccountKey)) === 'true') {
-      if (!forceHydrate) forceCloudWorkspaceSyncNowRef.current();
-      return;
-    }
-
-    if (!forceHydrate && hasLocalUserEditsInSessionRef.current) {
-      const localLastUpdated = parseInt(localStorage.getItem(getLocalUpdateStorageKey(userAccountKey)) || '0', 10);
-      const cloudUpdatedAt = cloudData.updatedAt ? new Date(cloudData.updatedAt).getTime() : 0;
-      if (localLastUpdated > 0 && (!cloudUpdatedAt || localLastUpdated >= cloudUpdatedAt)) {
-        forceCloudWorkspaceSyncNowRef.current();
-        return;
+    // Unsaved local edits remain authoritative only when they are genuinely newer than the cloud snapshot.
+    // Force hydration (initial load / manual cloud restore) always applies cloud data and clears stale flags.
+    if (!forceHydrate) {
+      const hasPendingLocalSync = localStorage.getItem(getPendingCloudSyncStorageKey(userAccountKey)) === 'true';
+      if (hasPendingLocalSync || hasLocalUserEditsInSessionRef.current) {
+        const localLastUpdated = parseInt(localStorage.getItem(getLocalUpdateStorageKey(userAccountKey)) || '0', 10);
+        const cloudUpdatedAt = cloudData.updatedAt ? new Date(cloudData.updatedAt).getTime() : 0;
+        if (localLastUpdated > 0 && (!cloudUpdatedAt || localLastUpdated >= cloudUpdatedAt)) {
+          forceCloudWorkspaceSyncNowRef.current();
+          return;
+        }
       }
     }
 

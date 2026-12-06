@@ -83,6 +83,11 @@ export function useAuthGateActions({
   };
 
   const handleLoginSuccess = async (code: string, user: any, entitlement?: EntitlementCheckResult | null) => {
+    if (user?.uid) {
+      setIsHydrated(false);
+      isHydratedRef.current = false;
+      setIsInitialCloudLoading(true);
+    }
     setAccessCode(code);
     setIsAuthenticated(true);
     setLogoutReason(null);
