@@ -159,4 +159,58 @@ const rejected = createMidtransHandler({ env: { ...env, MIDTRANS_SERVER_KEY: 'Mi
   } });
 assert.equal((await call({ action: 'create', email: 'rejected@example.com', planId: 'monthly' }, { target: rejected })).reason, 'SANDBOX_AUTH_FAILED');
 assert(![...rejectedDb.rows.keys()].some(path => path.startsWith('billingAccounts/')));
+
+// Regression tests: expired pending orders must not reuse stale snapTokens, while active non-expired orders must still prevent double payment.
+{
+  let snapCounter = 0;
+  let renewClock = Date.parse('2026-11-01T00:00:00Z');
+  const renewDb = new Db();
+  const renewStore = createAccessStore(renewDb, () => renewClock);
+  let renewProviderStatus = null;
+  const renewFetch = async (url, options) => {
+    if (options.method === 'POST') {
+      snapCounter++;
+      return { ok: true, status: 201, json: async () => ({ token: `snap-token-${snapCounter}` }) };
+    }
+    return { ok: true, status: renewProviderStatus ? 200 : 404, json: async () => renewProviderStatus || { status_code: '404' } };
+  };
+  const renewHandler = createMidtransHandler({ env, fetchImpl: renewFetch, now: () => renewClock, getDb: () => renewDb, getStore: () => renewStore });
+
+  // 1) Active pending order within expiry window reuses the same orderId & snapToken (prevents double payment)
+  const first = await call({ action: 'create', email: 'renew@example.com', planId: 'monthly' }, { target: renewHandler });
+  assert.equal(first.code, 200);
+  assert.equal(first.snapToken, 'snap-token-1');
+  renewClock += 60 * 1000;
+  const second = await call({ action: 'create', email: 'renew@example.com', planId: 'monthly' }, { target: renewHandler });
+  assert.equal(second.code, 200);
+  assert.equal(second.reused, true);
+  assert.equal(second.orderId, first.orderId);
+  assert.equal(second.snapToken, 'snap-token-1');
+
+  // 2) If Midtrans reports the pending order expired (e.g. QRIS/VA expired), create a fresh order & snapToken
+  renewProviderStatus = { order_id: first.orderId, gross_amount: '15000.00', currency: 'IDR', transaction_id: 'tx-exp', status_code: '200', transaction_status: 'expire' };
+  const afterProviderExpire = await call({ action: 'create', email: 'renew@example.com', planId: 'monthly' }, { target: renewHandler });
+  assert.equal(afterProviderExpire.code, 200);
+  assert.notEqual(afterProviderExpire.orderId, first.orderId);
+  assert.equal(afterProviderExpire.snapToken, 'snap-token-2');
+  assert.equal(renewDb.rows.get('midtransOrders/' + first.orderId).state, 'expire');
+
+  // 3) If user never picked a payment method (Midtrans returns 404) and 24h passed, create a fresh order even for a different plan
+  renewProviderStatus = null;
+  renewClock += 24 * 60 * 60 * 1000 + 1000;
+  const afterLocalExpire = await call({ action: 'create', email: 'renew@example.com', planId: 'yearly' }, { target: renewHandler });
+  assert.equal(afterLocalExpire.code, 200);
+  assert.notEqual(afterLocalExpire.orderId, afterProviderExpire.orderId);
+  assert.equal(afterLocalExpire.planId, 'yearly');
+  assert.equal(afterLocalExpire.snapToken, 'snap-token-3');
+  assert.equal(renewDb.rows.get('midtransOrders/' + afterProviderExpire.orderId).state, 'expire');
+
+  // 4) If webhook was missed and Midtrans already settled the pending order, create returns paid instead of double-charging
+  renewProviderStatus = { order_id: afterLocalExpire.orderId, gross_amount: '180000.00', currency: 'IDR', transaction_id: 'tx-paid', status_code: '200', transaction_status: 'settlement' };
+  const alreadyPaid = await call({ action: 'create', email: 'renew@example.com', planId: 'yearly' }, { target: renewHandler });
+  assert.equal(alreadyPaid.code, 200);
+  assert.equal(alreadyPaid.status, 'paid');
+  assert.equal(alreadyPaid.accessActivated, true);
+}
+
 console.log('PASS Midtrans sandbox: key guards, trusted region/price, all channels, concurrent rate limits, private order status, provider verification, signed webhook, paid activation and idempotency. Provider calls:', requests);

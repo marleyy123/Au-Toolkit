@@ -150,6 +150,7 @@ export function MidtransCheckout({ quote, plan }: { quote: Quote; plan: PlanQuot
     CHECKOUT_RESERVATION_HELD: copy('Reservasi checkout sedang berjalan. Mohon tunggu sebentar lalu coba lagi.', 'A checkout reservation is currently active. Please wait a moment and try again.'),
     REGION_UNAVAILABLE: copy('Region belum terdeteksi. Muat ulang lalu coba lagi.', 'Region unavailable. Reload and try again.'),
     SNAP_LOAD_FAILED: copy('Halaman pembayaran gagal dimuat. Coba lanjutkan pembayaran.', 'Payment page could not load. Try resuming the payment.'),
+    ACTIVE_ORDER_EXISTS: copy('Masih ada transaksi aktif di paket lain. Batalkan transaksi sebelumnya atau selesaikan pembayaran yang sedang berjalan.', 'You still have an active transaction on another plan. Cancel the previous transaction or complete it first.'),
     PAYMENT_STATUS_UNKNOWN: copy('Status pembuatan pembayaran sedang diverifikasi. Mohon tunggu sebelum membuat transaksi baru.', 'Payment creation status is being verified. Please wait before starting a new transaction.'),
   }[reason] || copy('Pembayaran belum dapat diproses. Coba lagi atau hubungi bantuan.', 'Unable to process the payment. Try again or contact support.'));
 
@@ -178,7 +179,17 @@ export function MidtransCheckout({ quote, plan }: { quote: Quote; plan: PlanQuot
       } else if (result.status === 'pending') {
         setMessage(copy('Belum ada pembayaran terverifikasi. Selesaikan pembayaran lalu periksa lagi.', 'No verified payment yet. Complete the payment, then check again.'));
       } else {
-        setMessage(copy('Transaksi berakhir: ', 'Transaction ended: ') + result.status);
+        if (['expire', 'cancel', 'deny', 'failure', 'refund', 'partial_refund'].includes(String(result.status || ''))) {
+          try {
+            sessionStorage.removeItem(storage);
+          } catch { }
+          setOrder(null);
+        }
+        setMessage(
+          result.status === 'expire'
+            ? copy('Transaksi sebelumnya sudah kedaluwarsa. Silakan klik bayar lagi untuk membuat transaksi baru.', 'The previous transaction has expired. Click pay again to create a new transaction.')
+            : copy('Transaksi berakhir: ', 'Transaction ended: ') + result.status
+        );
       }
     } catch (e) {
       if (mounted.current) setMessage(explain((e as Error).message));
@@ -205,7 +216,7 @@ export function MidtransCheckout({ quote, plan }: { quote: Quote; plan: PlanQuot
       },
       onError: () => {
         reopen();
-        setMessage(copy('Pembayaran gagal. Periksa status atau coba kembali.', 'Payment failed. Check the status or try again.'));
+        void check(current);
       },
       onClose: () => {
         reopen();
@@ -256,15 +267,32 @@ export function MidtransCheckout({ quote, plan }: { quote: Quote; plan: PlanQuot
     setBusy(true);
     setMessage('');
     try {
-      const current: Order =
-        order ||
-        (await api({
-          action: 'create',
-          planId: plan.id,
-          email: currentUser.email,
-          uid: currentUser.uid || undefined,
-        }));
+      const current = await api({
+        action: 'create',
+        planId: plan.id,
+        email: currentUser.email,
+        uid: currentUser.uid || undefined,
+      });
       if (!mounted.current) return;
+      if (current.status === 'paid') {
+        setPaid(true);
+        setOrder(null);
+        try {
+          sessionStorage.removeItem(storage);
+        } catch { }
+        setMessage(
+          current.accessActivated === true
+            ? copy(
+              'Pembayaran terverifikasi. Akses akun Anda sekarang aktif!',
+              'Payment verified. Your account access is now active!'
+            )
+            : copy(
+              'Pembayaran terverifikasi, tetapi akses akun belum aktif. Hubungi admin dengan nomor transaksi ini.',
+              'Payment verified, but account access is inactive. Contact the administrator with this order number.'
+            )
+        );
+        return;
+      }
       if (
         typeof current.production !== 'boolean' ||
         !/^Mid-client-[A-Za-z0-9.~_-]+$/.test(current.clientKey || '') ||
@@ -272,11 +300,11 @@ export function MidtransCheckout({ quote, plan }: { quote: Quote; plan: PlanQuot
       ) {
         throw new Error('MIDTRANS_KEYS_REQUIRED');
       }
-      setOrder(current);
+      setOrder(current as Order);
       try {
         sessionStorage.setItem(storage, JSON.stringify({ ...current, planId: plan.id }));
       } catch { }
-      await pay(current);
+      await pay(current as Order);
     } catch (e) {
       if (mounted.current) setMessage(explain((e as Error).message));
     } finally {
