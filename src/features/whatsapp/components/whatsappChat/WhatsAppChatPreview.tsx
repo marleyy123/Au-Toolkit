@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { WhatsAppChatData, WhatsAppChatMessage } from '../../../../types';
-import { INITIAL_WHATSAPP_CHAT_DATA } from '../../../../data/defaultTemplates';
+import { DEFAULT_AVATAR, INITIAL_WHATSAPP_CHAT_DATA } from '../../../../data/defaultTemplates';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { isSameWhatsAppSender, resolveWhatsAppGroupSenders } from '../../messageSenders';
 import {
@@ -18,6 +18,12 @@ import { WhatsAppChatHeader } from './preview/WhatsAppChatHeader';
 import { WhatsAppChatInputBar } from './preview/WhatsAppChatInputBar';
 import { WhatsAppChatMessageBubble } from './preview/WhatsAppChatMessageBubble';
 import { formatChatTime, cascadeMessageTime } from '../../../../utils/chatTimeUtils';
+import { useChatBubbleDrag } from '../../../../utils/useChatBubbleDrag';
+import { useChatAutoScroll } from '../../../../utils/useChatAutoScroll';
+import { ChatDragSideIndicator } from '../../../../components/ChatDragSideIndicator';
+import { ChatScrollNavigator } from '../../../../components/ChatScrollNavigator';
+import { ChatAddBottomSheet, ChatAddPayload } from '../../../../components/ChatAddBottomSheet';
+import { stopCanvasDrag, triggerImageFilePicker } from '../../../../components/InlinePreviewControls';
 
 export {
   formatWhatsAppBubbleText,
@@ -44,6 +50,7 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
   const data = rawData || INITIAL_WHATSAPP_CHAT_DATA;
 
   const {
+    contactName = '',
     showHeader = true,
     showInputBar = true,
     showUnreadDivider = false,
@@ -57,7 +64,6 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
     unreadDividerGap = 8,
     unreadDividerPadding = 3.5,
     bubbleRoundness = 12,
-    showBubbleTail = true,
     useCustomColors = false,
     barBgColor,
     headerBgColor,
@@ -72,6 +78,7 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
     iconColor,
     messages = [],
     isGroupChat = false,
+    groupParticipants = '',
   } = data;
 
   const isDark = theme === 'dark';
@@ -80,8 +87,8 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
     : isDark;
   const isAndroid = false;
 
-  const bubbleWidthPercent = Math.min(94, Math.max(50, data.bubbleWidthPercent ?? 94));
-  const messageFontSize = Math.min(18, Math.max(11, data.messageFontSize ?? 15));
+  const bubbleWidthPercent = Math.min(94, Math.max(50, data.bubbleWidthPercent ?? data.bubbleMaxWidth ?? 94));
+  const messageFontSize = Math.min(18, Math.max(11, data.messageFontSize ?? data.messageTextSize ?? 15));
 
   const defaultThemeChatBg = isDark ? '#121b22' : '#efeae2';
   const activeChatBg = useCustomColors && chatBgColor?.trim() ? chatBgColor : defaultThemeChatBg;
@@ -156,8 +163,70 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState<string>('');
+  const [editingTimeId, setEditingTimeId] = useState<string | null>(null);
+  const [editingTimeValue, setEditingTimeValue] = useState<string>('');
+  const [isAddSheetOpen, setIsAddSheetOpen] = useState(false);
 
-  // 1. Geser bubble ke atas (Tukar posisi dengan indeks sebelumnya)
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const groupMemberNames = useMemo(() => {
+    if (!isGroupChat) return [];
+    const seen = new Set<string>();
+    const list: string[] = [];
+    const add = (raw?: string) => {
+      const n = (raw || '').trim();
+      if (!n) return;
+      const low = n.toLowerCase();
+      if (low === 'you' || low === 'me' || low === 'kamu' || low === 'saya' || low === 'aku' || low === 'anda' || seen.has(low)) return;
+      seen.add(low);
+      list.push(n);
+    };
+    (groupParticipants || '').split(',').forEach(add);
+    (data.messages || []).forEach((m) => {
+      if (m.sender === 'incoming' && m.senderName) add(m.senderName);
+    });
+    if (data.draftSenderName) add(data.draftSenderName);
+    return list;
+  }, [isGroupChat, groupParticipants, data.messages, data.draftSenderName]);
+
+  const dragControls = useChatBubbleDrag<WhatsAppChatMessage>(
+    data?.messages,
+    (reordered) => {
+      if (onChange) onChange({ ...data, messages: reordered });
+    },
+    {
+      containerRef: chatScrollRef,
+      getItemSide: (m) => {
+        if (!m) return null;
+        if (
+          m.sender === 'system' ||
+          m.type === 'date_divider' ||
+          m.type === 'divider' ||
+          m.type === 'unread_divider' ||
+          m.type === 'system'
+        ) {
+          return 'system';
+        }
+        return m.sender === 'outgoing' || m.sender === 'me' ? 'outgoing' : 'incoming';
+      },
+      onDropWithSide: (fromIndex, insertIndex, targetSide, list) => {
+        if (!onChange) return;
+        const updated = [...list];
+        const [moved] = updated.splice(fromIndex, 1);
+        const isDivider =
+          moved.sender === 'system' ||
+          moved.type === 'date_divider' ||
+          moved.type === 'divider' ||
+          moved.type === 'unread_divider' ||
+          moved.type === 'system';
+        const movedWithSide: WhatsAppChatMessage =
+          targetSide && !isDivider ? { ...moved, sender: targetSide } : moved;
+        updated.splice(insertIndex, 0, movedWithSide);
+        onChange({ ...data, messages: updated });
+      },
+    }
+  );
+
   const handleMoveMessageUp = (index: number) => {
     if (index <= 0 || !data?.messages || !onChange) return;
     const newMessages = [...data.messages];
@@ -167,7 +236,6 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
     onChange({ ...data, messages: newMessages });
   };
 
-  // 2. Geser bubble ke bawah (Tukar posisi dengan indeks setelahnya)
   const handleMoveMessageDown = (index: number) => {
     if (!data?.messages || index >= data.messages.length - 1 || !onChange) return;
     const newMessages = [...data.messages];
@@ -177,7 +245,6 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
     onChange({ ...data, messages: newMessages });
   };
 
-  // 3. Balik sisi bubble (Kiri <-> Kanan)
   const handleToggleMessageSide = (index: number) => {
     if (!data?.messages || index < 0 || index >= data.messages.length || !onChange) return;
     const newMessages = [...data.messages];
@@ -191,17 +258,11 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
     onChange({ ...data, messages: newMessages });
   };
 
-  // State untuk menyimpan ID pesan yang sedang diedit jamnya
-  const [editingTimeId, setEditingTimeId] = React.useState<string | null>(null);
-  const [editingTimeValue, setEditingTimeValue] = React.useState<string>('');
-
-  // Memulai mode edit jam saat teks jam di-tap/klik
   const handleStartTimeEditing = (msgId: string, currentTime?: string) => {
     setEditingTimeId(msgId);
     setEditingTimeValue(formatChatTime(currentTime));
   };
 
-  // Menyimpan jam baru dan menjalankan cascade ke bubble di bawahnya
   const handleSaveTimeEditing = (msgId: string, applyToAll: boolean = false) => {
     if (!onChange || !data?.messages) {
       setEditingTimeId(null);
@@ -212,7 +273,6 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
       (m, idx) => m.id === msgId || String(idx) === msgId
     );
     if (targetIdx !== -1) {
-      // Menjalankan cascade: bubble target dan semua bubble di bawahnya otomatis berubah
       const updated = cascadeMessageTime(data.messages, targetIdx, cleanTime, applyToAll);
       onChange({
         ...data,
@@ -232,8 +292,252 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
       if (onChange) onChange({ ...data, unreadDividerText: editingText });
     } else if (onUpdateMessageText && editingText !== undefined) {
       onUpdateMessageText(msgId, editingText);
+    } else if (onChange && data?.messages) {
+      const updated = data.messages.map((m, idx) =>
+        m.id === msgId || String(idx) === msgId ? { ...m, text: editingText } : m
+      );
+      onChange({ ...data, messages: updated });
     }
     setEditingId(null);
+  };
+
+  const handleAddFromSheet = (payload: ChatAddPayload) => {
+    if (!onChange) return;
+    const nowTime = formatChatTime(
+      data.draftTime ||
+        new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+      '12.00'
+    );
+    const baseId = `wa-msg-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+    const baseSender = payload.sender === 'incoming' ? 'incoming' : 'outgoing';
+    const chosenGroupMember =
+      baseSender === 'incoming' && isGroupChat
+        ? (data.draftSenderName?.trim() || groupMemberNames[0] || '')
+        : '';
+    const groupProps = chosenGroupMember ? { senderName: chosenGroupMember } : {};
+
+    let newMsg: WhatsAppChatMessage;
+    switch (payload.type) {
+      case 'photo': {
+        const urls =
+          payload.imageUrls && payload.imageUrls.length > 0
+            ? payload.imageUrls.filter((u) => Boolean(u && u.trim() !== ''))
+            : payload.imageUrl
+              ? [payload.imageUrl]
+              : [];
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'image',
+          imageUrl: urls[0] || '',
+          imageUrls: urls,
+          extraPhotosText: payload.extraPhotosText || '',
+          text: payload.text || '',
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      }
+      case 'sticker':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'sticker',
+          stickerUrl: payload.stickerUrl || '',
+          text: payload.text || '',
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'voice_note':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'voice_note',
+          voiceDuration: payload.voiceDuration || '0:12',
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'call':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'voice_call',
+          text: payload.text || (language === 'id' ? 'Panggilan suara' : 'Voice call'),
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'video_call':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'video_call',
+          text: payload.text || (language === 'id' ? 'Panggilan video' : 'Video call'),
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'missed_call':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'missed_voice_call',
+          text: payload.text || (language === 'id' ? 'Panggilan suara tak terjawab' : 'Missed voice call'),
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'missed_video_call':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'missed_video_call',
+          text: payload.text || (language === 'id' ? 'Panggilan video tak terjawab' : 'Missed video call'),
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'deleted':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'recalled',
+          isRecalled: true,
+          status: 'recalled',
+          text: payload.text || '',
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'view_once': {
+        const opened = Boolean(payload.viewOnceOpened);
+        const mediaKind = payload.viewOnceMediaType || 'photo';
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'view_once',
+          imageUrl: payload.imageUrl || '',
+          viewOnceOpened: opened,
+          viewOnceMediaType: mediaKind,
+          text:
+            payload.text ||
+            (opened
+              ? (language === 'id' ? 'Dibuka' : 'Opened')
+              : mediaKind === 'video'
+              ? 'Video'
+              : (language === 'id' ? 'Foto' : 'Photo')),
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      }
+      case 'document':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'document',
+          fileName: payload.fileName || 'Document.pdf',
+          fileSize: payload.fileSize || '1.2 MB',
+          filePageCount: payload.filePageCount || '',
+          fileExtension: payload.fileExtension || 'PDF',
+          text: payload.text || '',
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'poll':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'poll',
+          pollQuestion: payload.pollQuestion || (language === 'id' ? 'Pertanyaan polling' : 'Poll question'),
+          pollAllowMultiple: payload.pollAllowMultiple !== false,
+          pollOptions:
+            payload.pollOptions && payload.pollOptions.length > 0
+              ? payload.pollOptions
+              : [
+                  { id: `${baseId}-1`, text: language === 'id' ? 'Pilihan 1' : 'Option 1', votes: 1, isVoted: true },
+                  { id: `${baseId}-2`, text: language === 'id' ? 'Pilihan 2' : 'Option 2', votes: 0, isVoted: false },
+                ],
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'contact':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'contact',
+          sharedContactName: payload.sharedContactName || (language === 'id' ? 'Nama' : 'Name'),
+          sharedContactPhone: payload.sharedContactPhone || '',
+          sharedContactAvatar: payload.sharedContactAvatar || '',
+          sharedContactType: payload.sharedContactType || 'registered',
+          showSharedContactAvatar: true,
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'location':
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'location',
+          locationType: payload.locationType || 'pinned',
+          locationName:
+            payload.locationName ||
+            (payload.locationType === 'live'
+              ? (language === 'id' ? 'Lokasi terkini' : 'Live location')
+              : (language === 'id' ? 'Lokasi Dibagikan' : 'Shared Location')),
+          locationAddress: payload.locationAddress || '',
+          locationUntil: payload.locationUntil || '12.15',
+          locationAvatar: payload.locationAvatar || '',
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+        break;
+      case 'typing':
+        newMsg = { id: baseId, sender: 'incoming', type: 'typing', time: nowTime, ...groupProps };
+        break;
+      case 'system':
+        newMsg = {
+          id: baseId,
+          sender: 'system',
+          type: 'date_divider',
+          text: payload.text || (language === 'id' ? 'Hari ini' : 'Today'),
+          time: '',
+        };
+        break;
+      default:
+        newMsg = {
+          id: baseId,
+          sender: baseSender,
+          type: 'text',
+          text: payload.text || '',
+          time: nowTime,
+          isRead: true,
+          ...groupProps,
+        };
+    }
+
+    onChange({
+      ...data,
+      messages: [...(data.messages || []), newMsg],
+    });
   };
 
   const getAspectClass = () => {
@@ -286,6 +590,23 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
     displayMessages = resolveWhatsAppGroupSenders(displayMessages);
   }
 
+  useChatAutoScroll(chatScrollRef, displayMessages, data?.inputText, { editingId });
+
+  const resolveMemberAvatar = (msg: WhatsAppChatMessage): string => {
+    if (msg.senderAvatar && msg.senderAvatar.trim() !== '') return msg.senderAvatar;
+    const targetName = (msg.senderName || '').trim().toLowerCase();
+    if (targetName) {
+      const found = (data.messages || []).find(
+        (m) =>
+          m.senderAvatar &&
+          m.senderAvatar.trim() !== '' &&
+          (m.senderName || '').trim().toLowerCase() === targetName
+      );
+      if (found?.senderAvatar) return found.senderAvatar;
+    }
+    return DEFAULT_AVATAR;
+  };
+
   const placeholderColor = useCustomColors
     ? (isEffectiveDark ? (secondaryTextColor || 'rgba(255, 255, 255, 0.4)') : (secondaryTextColor || 'rgba(0, 0, 0, 0.45)'))
     : (isDark ? '#8696A0' : 'rgba(0, 0, 0, 0.45)');
@@ -326,6 +647,7 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
           effectiveHeaderSecText={effectiveHeaderSecText}
           isAndroid={isAndroid}
           language={language}
+          onChange={onChange}
         />
       )}
 
@@ -354,7 +676,11 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
         )}
 
         <div
+          ref={chatScrollRef}
           data-chat-scroll="true"
+          onClick={() => dragControls.setActiveBubbleIndex(null)}
+          onDragOver={dragControls.handleContainerDragOver}
+          onDrop={dragControls.handleContainerDrop}
           style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
@@ -364,18 +690,28 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
           }}
           className="absolute inset-0 overflow-y-auto overflow-x-hidden no-scrollbar px-[8px] pt-2.5 pb-2 z-10 touch-pan-y"
         >
+          <ChatDragSideIndicator side={dragControls.dragTargetSide} isId={language === 'id'} />
+
           <div className="relative z-10 flex flex-col min-h-full justify-start">
             {displayMessages.map((msg, index) => {
               const isOutgoing = msg.sender === 'outgoing' || msg.sender === 'me';
               const msgType = msg.type || (msg.stickerUrl ? 'sticker' : msg.imageUrl ? 'image' : 'text');
+              const realIdxFound = (data.messages || []).findIndex((m) => m.id === msg.id);
+              const realIndex = realIdxFound !== -1 ? realIdxFound : index;
 
               if (msgType === 'date_divider' || msgType === 'divider') {
                 const currentGap = msg.dateDividerGap ?? dateDividerGap ?? 12;
                 return (
                   <div
                     key={msg.id || index}
+                    data-chat-msg-idx={realIndex}
+                    draggable={editingId === null && editingTimeId === null}
+                    onDragStart={(e) => dragControls.handleDragStart(realIndex, e)}
+                    onDragOver={(e) => dragControls.handleDragOver(realIndex, e)}
+                    onDrop={(e) => dragControls.handleDrop(realIndex, e)}
+                    onDragEnd={dragControls.handleDragEnd}
                     style={{ marginTop: `${currentGap}px`, marginBottom: `${currentGap}px` }}
-                    className="flex justify-center items-center relative z-10 select-none w-full text-center shrink-0"
+                    className={`flex justify-center items-center relative z-10 select-none w-full text-center shrink-0 ${dragControls.getDropIndicatorClass(realIndex)}`}
                   >
                     <span
                       style={{
@@ -514,8 +850,14 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
                 return (
                   <div
                     key={msg.id || index}
+                    data-chat-msg-idx={realIndex}
+                    draggable={editingId === null && editingTimeId === null}
+                    onDragStart={(e) => dragControls.handleDragStart(realIndex, e)}
+                    onDragOver={(e) => dragControls.handleDragOver(realIndex, e)}
+                    onDrop={(e) => dragControls.handleDrop(realIndex, e)}
+                    onDragEnd={dragControls.handleDragEnd}
                     style={{ marginTop: `${effectiveGap}px`, marginBottom: `${effectiveGap}px` }}
-                    className="flex justify-center items-center relative z-10 select-none w-full text-center px-4 shrink-0"
+                    className={`flex justify-center items-center relative z-10 select-none w-full text-center px-4 shrink-0 ${dragControls.getDropIndicatorClass(realIndex)}`}
                   >
                     <div
                       style={{
@@ -532,36 +874,43 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
               }
 
               const prevMsg = index > 0 ? displayMessages[index - 1] : null;
-              const isPrevDivider = prevMsg?.type === 'unread_divider' || prevMsg?.type === 'date_divider' || prevMsg?.type === 'divider' || prevMsg?.type === 'system';
+              const isPrevDivider =
+                prevMsg?.type === 'unread_divider' ||
+                prevMsg?.type === 'date_divider' ||
+                prevMsg?.type === 'divider' ||
+                prevMsg?.type === 'system';
               const isPrevSameSender = Boolean(
-                prevMsg &&
-                isSameWhatsAppSender(prevMsg, msg) &&
-                !isPrevDivider
+                prevMsg && isSameWhatsAppSender(prevMsg, msg) && !isPrevDivider
               );
 
               const nextMsg = index < displayMessages.length - 1 ? displayMessages[index + 1] : null;
-              const nextMsgType = nextMsg ? (nextMsg.type || (nextMsg.stickerUrl ? 'sticker' : nextMsg.imageUrl ? 'image' : 'text')) : null;
+              const nextMsgType = nextMsg
+                ? (nextMsg.type || (nextMsg.stickerUrl ? 'sticker' : nextMsg.imageUrl ? 'image' : 'text'))
+                : null;
               const isNextSameSender = Boolean(
                 nextMsg &&
-                isSameWhatsAppSender(nextMsg, msg) &&
-                nextMsgType !== 'sticker' &&
-                nextMsgType !== 'date_divider' &&
-                nextMsgType !== 'divider' &&
-                nextMsgType !== 'unread_divider' &&
-                nextMsgType !== 'system'
+                  isSameWhatsAppSender(nextMsg, msg) &&
+                  nextMsgType !== 'sticker' &&
+                  nextMsgType !== 'date_divider' &&
+                  nextMsgType !== 'divider' &&
+                  nextMsgType !== 'unread_divider' &&
+                  nextMsgType !== 'system'
               );
 
               const isLastInGroup = !isNextSameSender;
-              const showSenderName = Boolean((isGroupChat || msg.senderName) && !isOutgoing && (msg.showSenderName ?? !isPrevSameSender));
-              const photoWidth = Math.min(260, Math.max(120, msg.photoWidth ?? 260));
-              const showTail = (showBubbleTail !== false) && isLastInGroup && msgType !== 'sticker';
+              const showSenderName = Boolean(
+                (isGroupChat || msg.senderName) && !isOutgoing && (msg.showSenderName ?? !isPrevSameSender)
+              );
+              const photoWidth = Math.min(260, Math.max(120, msg.photoWidth ?? msg.imageSize ?? data.imageSize ?? 260));
+              // Permanent Denow AI Studio bubble tail (no toggle)
+              const showTail = isLastInGroup && msgType !== 'sticker';
 
-              // Jarak/Gap antar bubble chat (bisa diatur di data form atau default di sini)
               const effectiveSameSenderGap = Math.max(2, Math.min(sameSenderGap + 2, 6));
               const effectiveDifferentSenderGap = Math.max(0, Math.min(differentSenderGap, 12));
-              const marginTopVal = (index === 0 || isPrevDivider)
-                ? 0
-                : isPrevSameSender
+              const marginTopVal =
+                index === 0 || isPrevDivider
+                  ? 0
+                  : isPrevSameSender
                   ? effectiveSameSenderGap
                   : effectiveDifferentSenderGap;
 
@@ -576,15 +925,71 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
                 isDark,
               });
 
+              const showGroupIncomingAvatarSlot = isGroupChat && !isOutgoing;
+
               return (
                 <div
                   key={msg.id || index}
-                  style={{ marginTop: index === 0 ? undefined : `${marginTopVal}px` }}
-                  className={`flex w-full ${isOutgoing ? 'justify-end pr-2' : 'justify-start pl-2'}`}
+                  data-chat-msg-idx={realIndex}
+                  draggable={editingId === null && editingTimeId === null}
+                  onDragStart={(e) => dragControls.handleDragStart(realIndex, e)}
+                  onDragOver={(e) => dragControls.handleDragOver(realIndex, e)}
+                  onDrop={(e) => dragControls.handleDrop(realIndex, e)}
+                  onDragEnd={dragControls.handleDragEnd}
+                  onTouchStart={(e) => dragControls.handleTouchStart(realIndex, e)}
+                  onTouchMove={(e) => dragControls.handleTouchMove(realIndex, e)}
+                  onTouchEnd={dragControls.handleTouchEnd}
+                  style={{
+                    marginTop: index === 0 ? undefined : `${marginTopVal}px`,
+                    ...(dragControls.getTouchSlideStyle(realIndex) || {}),
+                  }}
+                  className={`flex w-full items-end transition-all ${
+                    isOutgoing ? 'justify-end pr-2' : showGroupIncomingAvatarSlot ? 'justify-start pl-1 gap-2' : 'justify-start pl-2'
+                  } ${dragControls.getDropIndicatorClass(realIndex)}`}
                 >
+                  {showGroupIncomingAvatarSlot && (
+                    <div className="w-7 h-7 shrink-0 flex items-end justify-center">
+                      {isLastInGroup ? (
+                        <div
+                          onPointerDown={onChange ? stopCanvasDrag : undefined}
+                          onMouseDown={onChange ? stopCanvasDrag : undefined}
+                          onClick={(e) => {
+                            if (!onChange) return;
+                            e.stopPropagation();
+                            triggerImageFilePicker((url) => {
+                              const senderKey = (msg.senderName || '').trim().toLowerCase();
+                              const updatedMsgs = (data.messages || []).map((item, idx) => {
+                                if (idx === realIndex) return { ...item, senderAvatar: url };
+                                if (senderKey && (item.senderName || '').trim().toLowerCase() === senderKey) {
+                                  return { ...item, senderAvatar: url };
+                                }
+                                return item;
+                              });
+                              onChange({ ...data, messages: updatedMsgs });
+                            });
+                          }}
+                          title={
+                            onChange
+                              ? (language === 'id' ? 'Klik untuk ganti foto pengirim grup' : 'Click to change group member avatar')
+                              : undefined
+                          }
+                          className={`w-7 h-7 rounded-full overflow-hidden bg-slate-300 shrink-0 shadow-2xs ${
+                            onChange ? 'no-drag cursor-pointer hover:opacity-85 transition-opacity' : ''
+                          }`}
+                        >
+                          <img
+                            src={resolveMemberAvatar(msg)}
+                            alt={msg.senderName || 'Member'}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+
                   <WhatsAppChatMessageBubble
                     msg={msg}
-                    index={index}
+                    index={realIndex}
                     data={data}
                     isOutgoing={isOutgoing}
                     msgType={msgType}
@@ -595,7 +1000,7 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
                     isReceiverBubbleDark={isReceiverBubbleDark}
                     showSenderName={showSenderName}
                     photoWidth={photoWidth}
-                    bubbleWidthPercent={bubbleWidthPercent}
+                    bubbleWidthPercent={showGroupIncomingAvatarSlot ? Math.min(84, bubbleWidthPercent) : bubbleWidthPercent}
                     messageFontSize={messageFontSize}
                     useCustomColors={useCustomColors}
                     mainTextColor={mainTextColor}
@@ -626,6 +1031,8 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
             })}
           </div>
         </div>
+
+        <ChatScrollNavigator scrollRef={chatScrollRef} isDark={isEffectiveDark} />
       </div>
 
       {showInputBar && (
@@ -638,8 +1045,23 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
           useCustomColors={useCustomColors}
           isAndroid={isAndroid}
           isDark={isDark}
+          isEffectiveDark={isEffectiveDark}
           language={language}
+          groupMemberNames={groupMemberNames}
+          onOpenAddSheet={() => setIsAddSheetOpen(true)}
           onChange={onChange}
+        />
+      )}
+
+      {onChange && (
+        <ChatAddBottomSheet
+          isOpen={isAddSheetOpen}
+          onClose={() => setIsAddSheetOpen(false)}
+          onAdd={handleAddFromSheet}
+          theme={isEffectiveDark ? 'dark' : 'light'}
+          leftLabel={contactName?.trim() ? contactName : (language === 'id' ? 'Anda' : 'You')}
+          rightLabel={language === 'id' ? 'Saya' : 'Me'}
+          enableWhatsAppExtras={true}
         />
       )}
     </div>

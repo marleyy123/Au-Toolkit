@@ -1,26 +1,19 @@
 import React, { useState } from 'react';
-import { CharacterPreset } from '../../../../types';
-import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
-import { FormCategoryTabs, FormCategoryCard } from '../../../../components/FormSectionUI';
-import { ListMusic, Music, Plus, Trash2 } from 'lucide-react';
-
-export interface SpotifyTrackItem {
-  id: string;
-  title: string;
-  artist: string;
-  cover?: string;
-  duration?: string;
-}
-
-export interface SpotifyPlaylistData {
-  title: string;
-  description: string;
-  creatorName: string;
-  coverImage: string;
-  statsText: string;
-  accentColor?: string;
-  tracks: SpotifyTrackItem[];
-}
+import {
+  SpotifyPlaylistData,
+  SpotifyPlaylistTrack,
+  CharacterPreset,
+} from '../../../../types';
+import {
+  CharacterSelector,
+  SaveProfileButton,
+} from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { useLanguage } from '../../../../context/LanguageContext';
+import { Disc, Music2, Palette } from 'lucide-react';
+import { SpotifyPlaylistSongsTab } from './SpotifyPlaylistSongsTab';
+import { SpotifyPlaylistInfoTab } from './SpotifyPlaylistInfoTab';
+import { SpotifyPlaylistDisplayTab } from './SpotifyPlaylistDisplayTab';
 
 interface Props {
   data: SpotifyPlaylistData;
@@ -34,10 +27,12 @@ interface Props {
   onRenameCharacter?: (id: string, newName: string) => void;
 }
 
+type PlaylistTab = 'songs' | 'info' | 'display';
+
 export const SpotifyPlaylistForm: React.FC<Props> = ({
   data,
   onChange,
-  characters = [],
+  characters,
   activeCharacterId,
   onSaveCharacter,
   onSaveProfile,
@@ -45,130 +40,193 @@ export const SpotifyPlaylistForm: React.FC<Props> = ({
   onDeleteCharacter,
   onRenameCharacter,
 }) => {
-  const [cat, setCat] = useState<'info' | 'tracks'>('info');
-  const tracks = data?.tracks || [];
+  const { language } = useLanguage();
+  const isId = language === 'id';
 
-  const addTrack = () => {
+  const safeData = data || ({} as SpotifyPlaylistData);
+  const songs: SpotifyPlaylistTrack[] = Array.isArray(safeData.songs) && safeData.songs.length > 0
+    ? safeData.songs
+    : Array.isArray(safeData.tracks)
+    ? safeData.tracks
+    : [];
+
+  const [activeTab, setActiveTab] = useState<PlaylistTab>('songs');
+  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    songs.forEach((s, idx) => {
+      if (idx > 0) initial[s.id] = true;
+    });
+    return initial;
+  });
+
+  const updateField = <K extends keyof SpotifyPlaylistData>(
+    field: K,
+    value: SpotifyPlaylistData[K]
+  ) => {
     onChange({
-      ...data,
-      tracks: [...tracks, { id: 'sp-' + Date.now(), title: `Track ${tracks.length + 1}`, artist: 'Artist', duration: '3:24' }],
+      ...safeData,
+      theme: 'dark',
+      [field]: value,
     });
   };
 
-  const updateTrack = (idx: number, patch: Partial<SpotifyTrackItem>) => {
-    const next = [...tracks];
-    next[idx] = { ...next[idx], ...patch };
-    onChange({ ...data, tracks: next });
+  const handleUpdateSong = (
+    trackId: string,
+    patch: Partial<SpotifyPlaylistTrack>
+  ) => {
+    const updatedSongs = songs.map((s) =>
+      s.id === trackId ? { ...s, ...patch } : s
+    );
+    onChange({
+      ...safeData,
+      theme: 'dark',
+      songs: updatedSongs,
+      tracks: updatedSongs,
+    });
+  };
+
+  const handleAddSong = () => {
+    const newTrack: SpotifyPlaylistTrack = {
+      id: `sp-track-${Date.now()}`,
+      title: '',
+      artist: '',
+      coverUrl: '',
+      duration: '',
+      hasLyrics: true,
+      isExplicit: false,
+      isLiked: false,
+    };
+    const updated = [...songs, newTrack];
+    onChange({
+      ...safeData,
+      theme: 'dark',
+      songs: updated,
+      tracks: updated,
+      activeTrackId: safeData.activeTrackId || newTrack.id,
+    });
+    setCollapsedIds((prev) => ({ ...prev, [newTrack.id]: false }));
+  };
+
+  const handleDeleteSong = (trackId: string) => {
+    const next = songs.filter((s) => s.id !== trackId);
+    const nextActive =
+      safeData.activeTrackId === trackId
+        ? next[0]?.id || ''
+        : safeData.activeTrackId;
+    onChange({
+      ...safeData,
+      theme: 'dark',
+      songs: next,
+      tracks: next,
+      activeTrackId: nextActive,
+    });
+  };
+
+  const handleMoveSong = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= songs.length) return;
+    const next = [...songs];
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item);
+    onChange({ ...safeData, theme: 'dark', songs: next, tracks: next });
+  };
+
+  const handleReorderSongs = (fromIndex: number, toIndex: number) => {
+    const next = [...songs];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    onChange({ ...safeData, theme: 'dark', songs: next, tracks: next });
+  };
+
+  const toggleAllCollapse = () => {
+    const allCollapsed = songs.length > 0 && songs.every((s) => Boolean(collapsedIds[s.id]));
+    if (allCollapsed) {
+      setCollapsedIds({});
+    } else {
+      const next: Record<string, boolean> = {};
+      songs.forEach((s) => {
+        next[s.id] = true;
+      });
+      setCollapsedIds(next);
+    }
   };
 
   return (
-    <div className="space-y-4 text-slate-800">
-      <CharacterSelector
-        characters={characters}
-        activeCharacterId={activeCharacterId}
-        onSelect={onSelectCharacter}
-        onSaveCurrent={onSaveCharacter}
-        onDeleteCharacter={onDeleteCharacter}
-        onRenameCharacter={onRenameCharacter}
-        addLabel="+ Add Folder"
-      />
+    <div className="space-y-4 text-slate-800 dark:text-slate-100">
+      {characters && characters.length > 0 && (
+        <CharacterSelector
+          characters={characters}
+          activeCharacterId={activeCharacterId}
+          onSelect={onSelectCharacter}
+          onSaveCurrent={onSaveCharacter}
+          onDeleteCharacter={onDeleteCharacter}
+          onRenameCharacter={onRenameCharacter}
+          addLabel="+ Add Folder"
+        />
+      )}
 
-      <FormCategoryTabs
-        activeTab={cat}
-        onChange={(id) => setCat(id as 'info' | 'tracks')}
+      <FormCategoryTabs<PlaylistTab>
+        activeTab={activeTab}
+        onChange={setActiveTab}
         tabs={[
-          { id: 'info', label: 'Playlist Info', icon: <ListMusic className="w-3.5 h-3.5" /> },
-          { id: 'tracks', label: 'Tracks', icon: <Music className="w-3.5 h-3.5" />, badge: tracks.length || undefined },
+          {
+            id: 'songs',
+            label: 'Songs',
+            icon: <Music2 className="w-3.5 h-3.5" />,
+            count: songs.length || undefined,
+          },
+          {
+            id: 'info',
+            label: 'Playlist Info',
+            icon: <Disc className="w-3.5 h-3.5" />,
+          },
+          {
+            id: 'display',
+            label: 'Layout & Theme',
+            icon: <Palette className="w-3.5 h-3.5" />,
+          },
         ]}
       />
 
-      {cat === 'info' && (
-        <FormCategoryCard title="Playlist Info" icon={<ListMusic className="w-4 h-4 text-purple-600" />}>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-semibold block mb-1">Playlist Title</label>
-              <input
-                type="text"
-                value={data?.title || ''}
-                onChange={(e) => onChange({ ...data, title: e.target.value })}
-                placeholder="Late Night Drive"
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold block mb-1">Creator</label>
-              <input
-                type="text"
-                value={data?.creatorName || ''}
-                onChange={(e) => onChange({ ...data, creatorName: e.target.value })}
-                placeholder="alex_au"
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">Description</label>
-            <input
-              type="text"
-              value={data?.description || ''}
-              onChange={(e) => onChange({ ...data, description: e.target.value })}
-              placeholder="Songs for 2am thoughts..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-semibold block mb-1">Stats</label>
-            <input
-              type="text"
-              value={data?.statsText || ''}
-              onChange={(e) => onChange({ ...data, statsText: e.target.value })}
-              placeholder="14 saves • 1h 12m"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
-            />
-          </div>
-          <ImageUploader label="Playlist Cover" value={data?.coverImage || ''} onChange={(url) => onChange({ ...data, coverImage: url })} />
-        </FormCategoryCard>
-      )}
-
-      {cat === 'tracks' && (
-        <FormCategoryCard
-          title="Tracks"
-          icon={<Music className="w-4 h-4 text-purple-600" />}
-          rightElement={
-            <button type="button" onClick={addTrack} className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-bold flex items-center gap-1 cursor-pointer">
-              <Plus className="w-3.5 h-3.5" /> Add Track
-            </button>
+      {activeTab === 'songs' && (
+        <SpotifyPlaylistSongsTab
+          data={safeData}
+          songs={songs}
+          isId={isId}
+          collapsedIds={collapsedIds}
+          onToggleCollapse={(trackId) =>
+            setCollapsedIds((prev) => ({ ...prev, [trackId]: !prev[trackId] }))
           }
-        >
-          <div className="space-y-2">
-            {tracks.map((tr, idx) => (
-              <div key={tr.id} className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={tr.title}
-                    onChange={(e) => updateTrack(idx, { title: e.target.value })}
-                    placeholder="Song Title"
-                    className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold"
-                  />
-                  <input
-                    type="text"
-                    value={tr.artist}
-                    onChange={(e) => updateTrack(idx, { artist: e.target.value })}
-                    placeholder="Artist"
-                    className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs"
-                  />
-                  <button type="button" onClick={() => onChange({ ...data, tracks: tracks.filter((_, i) => i !== idx) })} className="p-1 text-rose-500 cursor-pointer">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </FormCategoryCard>
+          onToggleAllCollapse={toggleAllCollapse}
+          onAddSong={handleAddSong}
+          onUpdateSong={handleUpdateSong}
+          onDeleteSong={handleDeleteSong}
+          onMoveSong={handleMoveSong}
+          onReorderSongs={handleReorderSongs}
+          onChange={(updated) => onChange({ ...updated, theme: 'dark' })}
+          onUpdateField={updateField}
+        />
       )}
 
-      <SaveProfileButton onSave={onSaveProfile} />
+      {activeTab === 'info' && (
+        <SpotifyPlaylistInfoTab
+          data={safeData}
+          isId={isId}
+          onChange={(updated) => onChange({ ...updated, theme: 'dark' })}
+          onUpdateField={updateField}
+        />
+      )}
+
+      {activeTab === 'display' && (
+        <SpotifyPlaylistDisplayTab
+          data={safeData}
+          isId={isId}
+          onChange={(updated) => onChange({ ...updated, theme: 'dark' })}
+          onUpdateField={updateField}
+        />
+      )}
+
+      {onSaveProfile && <SaveProfileButton onSaveProfile={onSaveProfile} />}
     </div>
   );
 };

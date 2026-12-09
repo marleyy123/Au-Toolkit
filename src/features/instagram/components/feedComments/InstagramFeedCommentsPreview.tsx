@@ -123,7 +123,7 @@ export const InstagramFeedCommentsPreview: React.FC<Props> = ({ data, previewRef
               const isRepliesOpen = expandedReplies[comment.id] ?? (comment.showReplies ?? true);
               const displayUsername = comment.username?.trim() || 'username';
               const displayTimestamp = comment.timestamp?.trim() || '1h';
-              const displayLikes = comment.likes !== undefined && comment.likes.trim() !== '' ? comment.likes : '12';
+              const displayLikes = comment.likes !== undefined && comment.likes.trim() !== '' ? comment.likes.trim() : '';
 
               return (
                 <div key={comment.id || index} className="space-y-2">
@@ -211,7 +211,7 @@ export const InstagramFeedCommentsPreview: React.FC<Props> = ({ data, previewRef
                           {comment.replies!.map((reply, rIdx) => {
                             const replyUsername = reply.username?.trim() || 'username';
                             const replyTimestamp = reply.timestamp?.trim() || '1h';
-                            const replyLikes = reply.likes !== undefined && reply.likes.trim() !== '' ? reply.likes : '12';
+                            const replyLikes = reply.likes !== undefined && reply.likes.trim() !== '' ? reply.likes.trim() : '';
 
                             return (
                               <div key={reply.id || rIdx} className="flex items-start space-x-2.5">

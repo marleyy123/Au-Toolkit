@@ -6,7 +6,8 @@ import {
   InstagramFeedCommentReply,
   CharacterPreset,
 } from '../../../../types';
-import { CharacterSelector, ImageUploader, VerifiedSelector, SaveProfileButton } from '../../../../components/FormControls';
+import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
 import { useLanguage } from '../../../../context/LanguageContext';
 import {
   MessageSquare,
@@ -17,15 +18,11 @@ import {
   Sun,
   Moon,
   CornerDownRight,
-  Sparkles,
-  Smile,
   Sliders,
   Pin,
   Heart,
-  ChevronDown,
-  ChevronUp,
+  Image as ImageIcon,
 } from 'lucide-react';
-import { DEFAULT_AVATAR } from '../../../../data/defaultTemplates';
 
 interface Props {
   data: InstagramFeedCommentsData;
@@ -52,6 +49,7 @@ export const InstagramFeedCommentsForm: React.FC<Props> = ({
 }) => {
   const { language } = useLanguage();
   const isId = language === 'id';
+  const [activeTab, setActiveTab] = useState<'comments' | 'media' | 'theme'>('comments');
 
   const updateField = <K extends keyof InstagramFeedCommentsData>(
     key: K,
@@ -66,7 +64,7 @@ export const InstagramFeedCommentsForm: React.FC<Props> = ({
       username: '',
       avatar: '',
       verified: 'none',
-      content: isId ? 'Keren banget kak! Sukses terus yaa 🙌' : 'This looks incredible! Keep it up 🙌',
+      content: '',
       timestamp: '',
       likes: '',
       isLiked: false,
@@ -113,7 +111,7 @@ export const InstagramFeedCommentsForm: React.FC<Props> = ({
       username: '',
       avatar: '',
       verified: 'none',
-      content: isId ? 'Terima kasih banyak! ❤️' : 'Thank you so much! ❤️',
+      content: '',
       timestamp: '',
       likes: '',
       isLiked: false,
@@ -161,7 +159,31 @@ export const InstagramFeedCommentsForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          {
+            id: 'comments',
+            label: isId ? 'Komentar' : 'Comments',
+            icon: <MessageSquare className="w-3.5 h-3.5" />,
+            count: data.comments?.length || undefined,
+          },
+          {
+            id: 'media',
+            label: isId ? 'Header & Media' : 'Header & Media',
+            icon: <ImageIcon className="w-3.5 h-3.5" />,
+          },
+          {
+            id: 'theme',
+            label: isId ? 'Tampilan & Tema' : 'Layout & Theme',
+            icon: <Sliders className="w-3.5 h-3.5" />,
+          },
+        ]}
+      />
+
       {/* 1. Header & Sheet Layout Settings */}
+      {activeTab === 'theme' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center space-x-1.5">
           <Sliders className="w-3.5 h-3.5 text-purple-600" />
@@ -179,7 +201,7 @@ export const InstagramFeedCommentsForm: React.FC<Props> = ({
                 type="button"
                 onClick={() => updateField('theme', 'light')}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-md flex items-center justify-center space-x-1 transition-all cursor-pointer ${
-                  (data.theme || 'light') === 'light'
+                  (data.theme || 'light') !== 'dark'
                     ? 'bg-purple-600 text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
@@ -219,8 +241,11 @@ export const InstagramFeedCommentsForm: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* 2. Foto Header Postingan (Collapsible Post Image Header) */}
+      {activeTab === 'media' && (
+      <>
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
@@ -283,8 +308,11 @@ export const InstagramFeedCommentsForm: React.FC<Props> = ({
           />
         </div>
       </div>
+      </>
+      )}
 
       {/* 4. Comments Flow Controller */}
+      {activeTab === 'comments' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-4 shadow-xs">
         <div className="flex items-center justify-between">
           <div>
@@ -589,6 +617,7 @@ export const InstagramFeedCommentsForm: React.FC<Props> = ({
           )}
         </div>
       </div>
+      )}
 
       {/* Save Profile Button */}
       <div className="pt-2">

@@ -75,6 +75,7 @@ type UseWorkspacePayloadArgs = {
   notesData: NotesData;
   pushNotificationData: PushNotificationData;
   spotifyData: SpotifyData;
+  extraTabDataMap?: Record<string, any>;
 };
 
 export function useWorkspacePayload({
@@ -118,10 +119,12 @@ export function useWorkspacePayload({
   notesData,
   pushNotificationData,
   spotifyData,
+  extraTabDataMap,
 }: UseWorkspacePayloadArgs) {
   const gatherCompleteWorkspacePayload = useCallback(() => {
     const currentFormData = getCurrentTabFormData(activeTab);
     const allFormStates: Record<string, any> = {
+      ...(extraTabDataMap || {}),
       twitter: twitterData,
       'instagram-feed': instagramFeedData,
       'instagram-story': instagramStoryData,
@@ -200,6 +203,7 @@ export function useWorkspacePayload({
     instagramStoryReplyData,
     instagramStoryViewersData,
     instagramProfileData,
+    instagramOwnProfileData,
     instagramLiveData,
     instagramNotesData,
     instagramActivityData,
@@ -219,6 +223,7 @@ export function useWorkspacePayload({
     notesData,
     pushNotificationData,
     spotifyData,
+    extraTabDataMap,
   ]);
 
   const gatherCompleteWorkspacePayloadRef = useRef(gatherCompleteWorkspacePayload);

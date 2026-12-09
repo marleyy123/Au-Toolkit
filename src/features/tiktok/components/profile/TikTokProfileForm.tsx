@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TikTokProfileData, TikTokGridVideo, TikTokHighlight, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
-import { Plus, Trash2, Moon, Sun, ShoppingBag, HelpCircle, Video, UserCheck, Sparkles } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { Plus, Trash2, Moon, Sun, ShoppingBag, HelpCircle, Video, User, UserCheck, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../../../context/LanguageContext';
 
 interface Props {
@@ -28,6 +29,7 @@ export const TikTokProfileForm: React.FC<Props> = ({
   onRenameCharacter,
 }) => {
   const { t, isId } = useLanguage();
+  const [activeTab, setActiveTab] = useState<'profile' | 'videos' | 'theme'>('profile');
 
   const updateField = <K extends keyof TikTokProfileData>(
     key: K,
@@ -92,6 +94,18 @@ export const TikTokProfileForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'profile', label: isId ? 'Profil & Bio' : 'Profile & Bio', icon: <User className="w-3.5 h-3.5" /> },
+          { id: 'videos', label: isId ? 'Video & Sorotan' : 'Videos & Highlights', icon: <Video className="w-3.5 h-3.5" />, count: (data.videos || []).length },
+          { id: 'theme', label: isId ? 'Tema' : 'Theme', icon: <Moon className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
+      {activeTab === 'profile' && (
+      <>
       {/* 1. Account Info Section */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
@@ -277,8 +291,11 @@ export const TikTokProfileForm: React.FC<Props> = ({
           </label>
         </div>
       </div>
+      </>
+      )}
 
       {/* 4. Story Highlights Manager */}
+      {activeTab === 'videos' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
           <label className="flex items-center space-x-2 cursor-pointer font-bold text-xs text-slate-800">
@@ -360,8 +377,10 @@ export const TikTokProfileForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* 5. UI Appearance Theme */}
+      {activeTab === 'theme' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
           {isId ? 'Mode Tema' : 'Theme Mode'}
@@ -395,8 +414,10 @@ export const TikTokProfileForm: React.FC<Props> = ({
           </button>
         </div>
       </div>
+      )}
 
       {/* 6. Video Grid Section */}
+      {activeTab === 'videos' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div>
@@ -483,6 +504,7 @@ export const TikTokProfileForm: React.FC<Props> = ({
           ))}
         </div>
       </div>
+      )}
 
       {/* Save Profile Button */}
       {onSaveProfile && (

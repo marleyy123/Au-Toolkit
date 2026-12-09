@@ -14,6 +14,14 @@ import {
 } from './whatsAppPreviewHelpers';
 import { ChatBubbleShiftControls } from '../../../../../components/ChatBubbleShiftControls';
 import { ChatBubbleContextMenu } from '../../../../../components/ChatBubbleContextMenu';
+import {
+  ChatDocumentCard,
+  ChatGifVideoCard,
+  ChatLocationCard,
+  ChatReactionBadge,
+  ChatTypingBubble,
+  ChatViewOnceCard,
+} from '../../../../../components/ChatRichAttachments';
 import { formatChatTime } from '../../../../../utils/chatTimeUtils';
 
 interface Props {
@@ -181,10 +189,27 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
     );
   }
 
-  // 2. Missed call type
-  if (msgType === 'missed_voice_call' || msgType === 'missed_video_call') {
+  // 2. Call & Missed Call types
+  if (
+    msgType === 'missed_voice_call' ||
+    msgType === 'missed_video_call' ||
+    msgType === 'voice_call' ||
+    msgType === 'video_call'
+  ) {
+    const isMissedCall = msgType === 'missed_voice_call' || msgType === 'missed_video_call';
+    const isVideoCall = msgType === 'missed_video_call' || msgType === 'video_call';
+    const callAccentColor = isMissedCall ? '#FF3B30' : '#25D366';
+    const defaultCallText = isVideoCall
+      ? (isMissedCall
+          ? (language === 'id' ? 'Panggilan video tak terjawab' : 'Missed video call')
+          : (language === 'id' ? 'Panggilan video' : 'Video call'))
+      : (isMissedCall
+          ? (language === 'id' ? 'Panggilan suara tak terjawab' : 'Missed voice call')
+          : (language === 'id' ? 'Panggilan suara' : 'Voice call'));
+    const activeReaction = msg.reactionEmoji || msg.reaction;
+
     return (
-      <div className="relative group flex max-w-[85%] items-end">
+      <div className={`relative group flex max-w-[85%] items-end ${activeReaction ? 'mb-2.5' : ''}`}>
         <ChatBubbleShiftControls
           isOutgoing={isOutgoing}
           canMoveUp={index > 0}
@@ -215,21 +240,21 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
               (isOutgoing ? isSenderBubbleDark : isReceiverBubbleDark) ? 'border-white/10' : 'border-black/5'
             }`}
           >
-            {msgType === 'missed_video_call' ? (
+            {isVideoCall ? (
               <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none">
-                <rect x="1.5" y="5.5" width="14" height="13" rx="2.5" fill="#FF3B30" />
-                <path d="M16 9.8L21.5 6.2C22.2 5.7 23 6.2 23 7.1V16.9C23 17.8 22.2 18.3 21.5 17.8L16 14.2V9.8Z" fill="#FF3B30" />
-                <path d="M12.5 16.5L4 8" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
-                <path d="M4 12V8H8" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <rect x="1.5" y="5.5" width="14" height="13" rx="2.5" fill={callAccentColor} />
+                <path d="M16 9.8L21.5 6.2C22.2 5.7 23 6.2 23 7.1V16.9C23 17.8 22.2 18.3 21.5 17.8L16 14.2V9.8Z" fill={callAccentColor} />
+                <path d={isMissedCall ? 'M12.5 16.5L4 8' : 'M4 16.5L12.5 8'} stroke="white" strokeWidth="2.2" strokeLinecap="round" />
+                <path d={isMissedCall ? 'M4 12V8H8' : 'M8.5 8H12.5V12'} stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             ) : (
               <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none">
                 <path
                   d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.44-5.15-3.75-6.59-6.59l1.97-1.57c.27-.27.35-.65.24-1.01A11.36 11.36 0 0 1 8.5 4.31c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-.99-1.01z"
-                  fill="#FF3B30"
+                  fill={callAccentColor}
                 />
-                <path d="M17 13L10.5 6.5" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
-                <path d="M10.5 10.5V6.5H14.5" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={isMissedCall ? 'M17 13L10.5 6.5' : 'M10.5 13L17 6.5'} stroke="white" strokeWidth="2.2" strokeLinecap="round" />
+                <path d={isMissedCall ? 'M10.5 10.5V6.5H14.5' : 'M13 6.5H17V10.5'} stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
           </div>
@@ -241,14 +266,15 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
               </span>
             )}
             <span className="text-[14px] font-semibold tracking-tight leading-tight select-none">
-              {renderIosEmojis(
-                msg.text || (msgType === 'missed_video_call'
-                  ? (language === 'id' ? 'Panggilan video tak terjawab' : 'Missed video call')
-                  : (language === 'id' ? 'Panggilan suara tak terjawab' : 'Missed voice call'))
-              )}
+              {renderIosEmojis(msg.text || defaultCallText)}
             </span>
-            <div className="flex items-center gap-1.5 mt-0.5 pointer-events-auto">
-              {renderInteractiveTimestamp(msg, index, isOutgoing, undefined, 'text-[11px] text-slate-500')}
+            <div className="flex items-center justify-between gap-2 mt-0.5 pointer-events-auto">
+              <span className="text-[11px] opacity-70 truncate">
+                {isMissedCall
+                  ? (language === 'id' ? 'Ketuk untuk menelepon balik' : 'Tap to call back')
+                  : (msg.voiceDuration || '0:42')}
+              </span>
+              {renderInteractiveTimestamp(msg, index, isOutgoing, getMessageTimestampColor(isOutgoing), 'text-[10px]')}
             </div>
           </div>
         </div>
@@ -263,6 +289,12 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
           >
             <path d="M7.5 0 C7.5 5.8 9.8 10.6 13.6 13.9 C14.1 14.3 13.9 14.9 13.2 14.9 C10 14.9 6.4 13.6 3.2 11.6 L1.5 9 L1.5 0 Z" />
           </svg>
+        )}
+
+        {activeReaction && (
+          <div className="absolute -bottom-3 z-25 pointer-events-auto" style={isOutgoing ? { right: '6px' } : { left: '6px' }}>
+            <ChatReactionBadge emoji={activeReaction} isOutgoing={isOutgoing} isDark={isDark} />
+          </div>
         )}
       </div>
     );
@@ -329,7 +361,7 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
         onSelectEmoji={(emoji) => {
           if (!onChange) return;
           const next = [...(data.messages || [])];
-          next[index] = { ...next[index], reaction: emoji };
+          next[index] = { ...next[index], reaction: emoji, reactionEmoji: emoji };
           onChange({ ...data, messages: next });
           setBubbleMenuMode(null);
         }}
@@ -598,6 +630,186 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
           );
         })()}
 
+        {/* Typing Bubble */}
+        {msgType === 'typing' && (
+          <ChatTypingBubble
+            bgColor="transparent"
+            isDark={isOutgoing ? isSenderBubbleDark : isReceiverBubbleDark}
+          />
+        )}
+
+        {/* Location Card */}
+        {msgType === 'location' && !msg.isRecalled && msg.status !== 'recalled' && (
+          <div className="space-y-1">
+            <ChatLocationCard
+              locationName={msg.locationName}
+              locationAddress={msg.locationAddress}
+              locationType={msg.locationType}
+              locationUntil={msg.locationUntil}
+              locationAvatar={msg.locationAvatar}
+              sharerName={isOutgoing ? 'You' : msg.senderName || data.contactName}
+              bgColor={bubbleStyles.backgroundColor as string}
+              textColor={bubbleStyles.color as string}
+              isOutgoing={isOutgoing}
+              isDark={isOutgoing ? isSenderBubbleDark : isReceiverBubbleDark}
+            />
+            <div
+              style={{ color: getMessageTimestampColor(isOutgoing) }}
+              className="flex items-center justify-end gap-1 px-1 text-[10px] leading-none"
+            >
+              {renderInteractiveTimestamp(msg, index, isOutgoing, getMessageTimestampColor(isOutgoing))}
+              {isOutgoing && renderTicks(msg, isDark, false, isSenderBubbleDark)}
+            </div>
+          </div>
+        )}
+
+        {/* View Once Media */}
+        {msgType === 'view_once' && !msg.isRecalled && msg.status !== 'recalled' && (
+          <div className="flex items-center gap-2">
+            <ChatViewOnceCard
+              label={msg.text}
+              opened={msg.viewOnceOpened}
+              bgColor={bubbleStyles.backgroundColor as string}
+              textColor={bubbleStyles.color as string}
+              isOutgoing={isOutgoing}
+              isDark={isOutgoing ? isSenderBubbleDark : isReceiverBubbleDark}
+            />
+            <div
+              style={{ color: getMessageTimestampColor(isOutgoing) }}
+              className="self-end inline-flex items-center gap-1 text-[10px] leading-none pb-0.5"
+            >
+              {renderInteractiveTimestamp(msg, index, isOutgoing, getMessageTimestampColor(isOutgoing))}
+              {isOutgoing && renderTicks(msg, isDark, false, isSenderBubbleDark)}
+            </div>
+          </div>
+        )}
+
+        {/* Document Card */}
+        {msgType === 'document' && !msg.isRecalled && msg.status !== 'recalled' && (
+          <div className="space-y-1">
+            <ChatDocumentCard
+              fileName={msg.fileName}
+              fileSize={msg.fileSize}
+              fileExtension={msg.fileExtension}
+              caption={msg.text}
+              bgColor={bubbleStyles.backgroundColor as string}
+              textColor={bubbleStyles.color as string}
+              isDark={isOutgoing ? isSenderBubbleDark : isReceiverBubbleDark}
+            />
+            <div
+              style={{ color: getMessageTimestampColor(isOutgoing) }}
+              className="flex items-center justify-end gap-1 px-1 text-[10px] leading-none"
+            >
+              {renderInteractiveTimestamp(msg, index, isOutgoing, getMessageTimestampColor(isOutgoing))}
+              {isOutgoing && renderTicks(msg, isDark, false, isSenderBubbleDark)}
+            </div>
+          </div>
+        )}
+
+        {/* Poll Card */}
+        {msgType === 'poll' && !msg.isRecalled && msg.status !== 'recalled' && (
+          <div className="min-w-[215px] max-w-[260px] px-1 py-0.5 space-y-2">
+            <div>
+              <div className="text-[14px] font-bold leading-snug">
+                {renderIosEmojis(msg.pollQuestion || (language === 'id' ? 'Pertanyaan polling' : 'Poll question'))}
+              </div>
+              <div className="text-[11px] opacity-70 mt-0.5">
+                {msg.pollAllowMultiple !== false
+                  ? (language === 'id' ? 'Pilih satu atau lebih' : 'Select one or more')
+                  : (language === 'id' ? 'Pilih satu' : 'Select one')}
+              </div>
+            </div>
+            <div className="space-y-2">
+              {(msg.pollOptions || []).map((opt, optIdx) => {
+                const totalVotes = Math.max(
+                  1,
+                  (msg.pollOptions || []).reduce((acc, o) => acc + (o.votes || 0), 0)
+                );
+                const pct = Math.min(100, Math.round(((opt.votes || 0) / totalVotes) * 100));
+                return (
+                  <div
+                    key={opt.id || optIdx}
+                    onClick={(e) => {
+                      if (!onChange) return;
+                      e.stopPropagation();
+                      const nextOpts = (msg.pollOptions || []).map((item, i) => {
+                        if (i !== optIdx) {
+                          return msg.pollAllowMultiple === false
+                            ? { ...item, isVoted: false, votes: item.isVoted ? Math.max(0, (item.votes || 1) - 1) : item.votes }
+                            : item;
+                        }
+                        const nextVoted = !item.isVoted;
+                        return {
+                          ...item,
+                          isVoted: nextVoted,
+                          votes: Math.max(0, (item.votes || 0) + (nextVoted ? 1 : -1)),
+                        };
+                      });
+                      const nextMsgs = [...(data.messages || [])];
+                      nextMsgs[index] = { ...nextMsgs[index], pollOptions: nextOpts };
+                      onChange({ ...data, messages: nextMsgs });
+                    }}
+                    className="space-y-1 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                            opt.isVoted
+                              ? 'bg-[#00a884] border-[#00a884] text-white'
+                              : 'border-current opacity-50'
+                          }`}
+                        >
+                          {opt.isVoted && (
+                            <svg viewBox="0 0 16 16" className="w-2.5 h-2.5 fill-none stroke-current" strokeWidth="2.5">
+                              <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
+                            </svg>
+                          )}
+                        </span>
+                        <span className="truncate">{renderIosEmojis(opt.text)}</span>
+                      </div>
+                      <span className="text-[11px] opacity-75 tabular-nums shrink-0">{opt.votes || 0}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/15 overflow-hidden">
+                      <div
+                        style={{ width: `${opt.votes ? Math.max(12, pct) : 0}%` }}
+                        className="h-full rounded-full bg-[#00a884] transition-all"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div
+              style={{ color: getMessageTimestampColor(isOutgoing) }}
+              className="flex items-center justify-end gap-1 text-[10px] leading-none pt-0.5"
+            >
+              {renderInteractiveTimestamp(msg, index, isOutgoing, getMessageTimestampColor(isOutgoing))}
+              {isOutgoing && renderTicks(msg, isDark, false, isSenderBubbleDark)}
+            </div>
+          </div>
+        )}
+
+        {/* GIF / Video Card */}
+        {msgType === 'gif' && !msg.isRecalled && msg.status !== 'recalled' && (
+          <div className="space-y-1">
+            <ChatGifVideoCard
+              imageUrl={msg.imageUrl}
+              caption={msg.text}
+              bgColor={bubbleStyles.backgroundColor as string}
+              textColor={bubbleStyles.color as string}
+              isDark={isOutgoing ? isSenderBubbleDark : isReceiverBubbleDark}
+            />
+            <div
+              style={{ color: getMessageTimestampColor(isOutgoing) }}
+              className="flex items-center justify-end gap-1 px-1 text-[10px] leading-none"
+            >
+              {renderInteractiveTimestamp(msg, index, isOutgoing, getMessageTimestampColor(isOutgoing))}
+              {isOutgoing && renderTicks(msg, isDark, false, isSenderBubbleDark)}
+            </div>
+          </div>
+        )}
+
         {/* Recalled Message Content */}
         {(msgType === 'recalled' || msg.status === 'recalled' || msg.isRecalled) && (
           <div
@@ -706,6 +918,27 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
         >
           <path d="M7.5 0 C7.5 5.8 9.8 10.6 13.6 13.9 C14.1 14.3 13.9 14.9 13.2 14.9 C10 14.9 6.4 13.6 3.2 11.6 L1.5 9 L1.5 0 Z" />
         </svg>
+      )}
+
+      {(msg.reactionEmoji || msg.reaction) && (
+        <div className="absolute -bottom-3 z-25 pointer-events-auto" style={isOutgoing ? { right: '6px' } : { left: '6px' }}>
+          <ChatReactionBadge
+            emoji={msg.reactionEmoji || msg.reaction}
+            isOutgoing={isOutgoing}
+            isDark={isDark}
+            onClick={
+              onChange
+                ? (e) => {
+                    e.stopPropagation();
+                    const next = [...(data.messages || [])];
+                    next[index] = { ...next[index], reaction: undefined, reactionEmoji: undefined };
+                    onChange({ ...data, messages: next });
+                  }
+                : undefined
+            }
+            title={language === 'id' ? 'Klik untuk hapus reaksi' : 'Click to remove reaction'}
+          />
+        </div>
       )}
     </div>
   );

@@ -2,6 +2,13 @@ import React, { useState } from 'react';
 import { Mic, Send, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
+export interface ChatVoiceNoteSendPayload {
+  side: 'incoming' | 'outgoing';
+  duration: string;
+  time?: string;
+  senderName?: string;
+}
+
 interface ChatVoiceNoteDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -17,12 +24,7 @@ interface ChatVoiceNoteDrawerProps {
   theme?: 'dark' | 'light';
   accentColor?: string;
   className?: string;
-  onSendVoiceNote: (payload: {
-    side: 'incoming' | 'outgoing';
-    duration: string;
-    time?: string;
-    senderName?: string;
-  }) => void;
+  onSendVoiceNote: (payload: ChatVoiceNoteSendPayload) => void;
 }
 
 export const ChatVoiceNoteDrawer: React.FC<ChatVoiceNoteDrawerProps> = ({

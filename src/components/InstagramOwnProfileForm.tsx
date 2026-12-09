@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { InstagramOwnProfileData, InstagramHighlight, InstagramGridPost, CharacterPreset } from '../types';
 import { CharacterSelector, ImageUploader, VerifiedSelector, SaveProfileButton } from './FormControls';
+import { FormCategoryTabs } from './FormSectionUI';
 import {
   Plus,
   Trash2,
@@ -14,6 +15,9 @@ import {
   Sun,
   Image as ImageIcon,
   Eye,
+  User,
+  Grid,
+  Palette,
 } from 'lucide-react';
 import { ImageCropperModal } from './ImageCropperModal';
 import { createSafeObjectURL } from '../utils/imageManager';
@@ -44,6 +48,7 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
   onRenameCharacter,
 }) => {
   const { isId } = useLanguage();
+  const [activeCategory, setActiveCategory] = useState<'profile' | 'grid' | 'theme'>('profile');
   const fileInputMultipleRef = useRef<HTMLInputElement>(null);
   const [bulkCropSession, setBulkCropSession] = useState<{
     sessionId: string;
@@ -62,7 +67,7 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
   const handleAddHighlight = () => {
     const newHighlight: InstagramHighlight = {
       id: 'hl-' + Date.now(),
-      title: `Highlight ${(data.highlights?.length || 0) + 1}`,
+      title: '',
       image: '',
     };
     updateField('highlights', [...(data.highlights || []), newHighlight]);
@@ -120,7 +125,7 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
       isPinned: false,
       isCarousel: false,
       isVideo: isReels,
-      viewersCount: isReels ? '1.2K' : undefined,
+      viewersCount: '',
     };
     updateActiveTabPosts([...currentPosts, newPost]);
   };
@@ -215,27 +220,36 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
     <div className="space-y-4 text-xs font-sans">
       {/* AU Character Presets Header */}
       {characters && (
-        <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs space-y-2.5">
-          <CharacterSelector
-            characters={characters}
-            activeCharacterId={activeCharacterId}
-            onSelect={onSelectCharacter}
-            onSelectCharacter={onSelectCharacter}
-            onSaveCurrent={onSaveProfile || onSaveCharacter}
-            onSaveCharacter={onSaveCharacter}
-            onDeleteCharacter={onDeleteCharacter}
-            onRenameCharacter={onRenameCharacter}
-            addLabel={isId ? '+ Folder Baru' : '+ New Folder'}
-          />
-          {onSaveProfile && (
-            <div className="pt-1 flex justify-end">
-              <SaveProfileButton onSave={onSaveProfile} />
-            </div>
-          )}
-        </div>
+        <CharacterSelector
+          characters={characters}
+          activeCharacterId={activeCharacterId}
+          onSelect={onSelectCharacter}
+          onSelectCharacter={onSelectCharacter}
+          onSaveCurrent={onSaveProfile || onSaveCharacter}
+          onSaveCharacter={onSaveCharacter}
+          onDeleteCharacter={onDeleteCharacter}
+          onRenameCharacter={onRenameCharacter}
+          addLabel="+ Add Folder"
+        />
       )}
 
+      <FormCategoryTabs
+        activeTab={activeCategory}
+        onChange={setActiveCategory}
+        tabs={[
+          { id: 'profile', label: isId ? 'Profil & Bio' : 'Profile & Bio', icon: <User className="w-3.5 h-3.5" /> },
+          {
+            id: 'grid',
+            label: isId ? 'Sorotan & Kisi' : 'Highlights & Grid',
+            icon: <Grid className="w-3.5 h-3.5" />,
+            count: (data.gridPosts?.length || 0) + (data.highlights?.length || 0) || undefined,
+          },
+          { id: 'theme', label: isId ? 'Tema & Privasi' : 'Theme & Privacy', icon: <Palette className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
       {/* 1. Theme Mode */}
+      {activeCategory === 'theme' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
           {isId ? 'Mode Tema (Theme Mode)' : 'Theme Mode'}
@@ -245,13 +259,13 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
             type="button"
             onClick={() => updateField('theme', 'light')}
             className={`flex-1 py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
-              data.theme === 'light'
+              data.theme !== 'dark'
                 ? 'bg-purple-600 border-purple-600 text-white shadow-xs'
                 : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
             }`}
           >
             <Sun className="w-4 h-4 text-amber-300" />
-            <span>Light Mode ({isId ? 'Default' : 'Default'})</span>
+            <span>Light</span>
           </button>
           <button
             type="button"
@@ -263,11 +277,14 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
             }`}
           >
             <Moon className="w-4 h-4 text-purple-200" />
-            <span>Dark Mode</span>
+            <span>Dark</span>
           </button>
         </div>
       </div>
+      )}
 
+      {activeCategory === 'profile' && (
+      <>
       {/* 2. Instagram Profile Header */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
@@ -282,7 +299,7 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
             type="text"
             value={data.username || ''}
             onChange={(e) => updateField('username', e.target.value)}
-            placeholder="janerubyjane"
+            placeholder="username"
             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold"
           />
         </div>
@@ -783,7 +800,11 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
           </span>
         </label>
       </div>
+      </>
+      )}
 
+      {activeCategory === 'grid' && (
+      <>
       {/* 8. Story Highlights (Sorotan) */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
@@ -1235,6 +1256,10 @@ export const InstagramOwnProfileForm: React.FC<Props> = ({
           )}
         </div>
       </div>
+      </>
+      )}
+
+      {onSaveProfile && <SaveProfileButton onSave={onSaveProfile} />}
 
       {/* Modal Crop & Adjust for Post Uploads */}
       {bulkCropSession && (

@@ -103,7 +103,7 @@ export const InstagramFeedPreview: React.FC<Props> = ({ data, previewRef }) => {
     theme,
     comments,
     showRepost = true,
-    repostCount = '6.135',
+    repostCount = '',
     showRepostCount = true,
     showRepostBubbleNotes = true,
     reposters = [],
@@ -119,13 +119,17 @@ export const InstagramFeedPreview: React.FC<Props> = ({ data, previewRef }) => {
   const isDark = theme === 'dark';
   const themeClasses = isDark ? 'bg-black text-white' : 'bg-white text-black';
   const subtextClass = isDark ? 'text-neutral-400' : 'text-neutral-500';
-  const headerTextColor = isDark ? 'text-white' : 'text-gray-900';
   const subtitleTextColor = isDark ? 'text-white' : 'text-gray-700';
 
   const activeLocation = locationText !== undefined ? locationText : (location || '');
   const activeMusic = musicText !== undefined ? musicText : (audioTrack || '');
-  const displayLikesCount = typeof likesCount === 'string' && likesCount.trim() !== '' ? likesCount.trim() : '2.000';
-  const displayCommentsCount = typeof commentsCount === 'string' && commentsCount.trim() !== '' ? commentsCount.trim() : '1.8K';
+  const displayLikesCount = typeof likesCount === 'string' && likesCount.trim() !== '' ? likesCount.trim() : '';
+  const displayCommentsCount = typeof commentsCount === 'string' && commentsCount.trim() !== '' ? commentsCount.trim() : '';
+  const displayRepostCount =
+    typeof repostCount === 'string' && repostCount.trim() !== '' && repostCount.trim() !== '6.135'
+      ? repostCount.trim()
+      : '';
+  const cleanLikedBy = typeof likedByUsername === 'string' ? likedByUsername.trim() : '';
 
   let activeSubtitle: 'none' | 'location' | 'music' = 'none';
   if (subtitleMode) {
@@ -327,22 +331,26 @@ export const InstagramFeedPreview: React.FC<Props> = ({ data, previewRef }) => {
               <button className="hover:opacity-75 transition-opacity cursor-pointer flex items-center justify-center">
                 <InstagramHeartIcon filled={isLikedByMe} className="w-[23px] h-[23px]" />
               </button>
-              <span className="text-[13px] font-semibold tracking-tight leading-none select-none">{renderFormattedTextWithAppleEmojis(displayLikesCount)}</span>
+              {displayLikesCount && (
+                <span className="text-[13px] font-semibold tracking-tight leading-none select-none">{renderFormattedTextWithAppleEmojis(displayLikesCount)}</span>
+              )}
             </div>
             <div className="flex items-center gap-1.5">
               <button className="hover:opacity-75 transition-opacity cursor-pointer flex items-center justify-center">
                 <InstagramCommentIcon className="w-[23px] h-[23px]" />
               </button>
-              <span className="text-[13px] font-semibold tracking-tight leading-none select-none">{renderFormattedTextWithAppleEmojis(displayCommentsCount)}</span>
+              {displayCommentsCount && (
+                <span className="text-[13px] font-semibold tracking-tight leading-none select-none">{renderFormattedTextWithAppleEmojis(displayCommentsCount)}</span>
+              )}
             </div>
             {showRepost && (
               <div className="flex items-center gap-1.5">
                 <button className="hover:opacity-75 transition-opacity cursor-pointer flex items-center justify-center text-inherit" aria-label="Repost">
                   <InstagramRepostIcon className="w-[23px] h-[23px]" strokeWidth={2} />
                 </button>
-                {showRepostCount && (
+                {showRepostCount && displayRepostCount && (
                   <span className="text-[13px] font-semibold tracking-tight leading-none select-none">
-                    {repostCount && repostCount.trim() !== '' ? repostCount : '6.135'}
+                    {displayRepostCount}
                   </span>
                 )}
               </div>
@@ -357,12 +365,24 @@ export const InstagramFeedPreview: React.FC<Props> = ({ data, previewRef }) => {
           </button>
         </div>
 
-        {/* Likes Count */}
-        <div className="px-3 text-[14px] font-semibold">
-          <span>
-            {isId ? 'Disukai oleh' : 'Liked by'} <span className="font-bold">{renderFormattedTextWithAppleEmojis(likedByUsername || 'Jungkook')}</span> {isId ? 'dan' : 'and'} <span className="font-bold">{renderFormattedTextWithAppleEmojis(displayLikesCount)} {isId ? 'lainnya' : 'others'}</span>
-          </span>
-        </div>
+        {/* Likes Count (only shown when filled manually) */}
+        {(cleanLikedBy || displayLikesCount) && (
+          <div className="px-3 text-[14px] font-semibold">
+            {cleanLikedBy && displayLikesCount ? (
+              <span>
+                {isId ? 'Disukai oleh' : 'Liked by'} <span className="font-bold">{renderFormattedTextWithAppleEmojis(cleanLikedBy)}</span> {isId ? 'dan' : 'and'} <span className="font-bold">{renderFormattedTextWithAppleEmojis(displayLikesCount)} {isId ? 'lainnya' : 'others'}</span>
+              </span>
+            ) : cleanLikedBy ? (
+              <span>
+                {isId ? 'Disukai oleh' : 'Liked by'} <span className="font-bold">{renderFormattedTextWithAppleEmojis(cleanLikedBy)}</span>
+              </span>
+            ) : (
+              <span className="font-bold">
+                {renderFormattedTextWithAppleEmojis(displayLikesCount)} {isId ? 'suka' : 'likes'}
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Caption */}
         {caption && (
@@ -372,10 +392,12 @@ export const InstagramFeedPreview: React.FC<Props> = ({ data, previewRef }) => {
           </div>
         )}
 
-        {/* View Comments Count */}
-        <div className={`px-3 pt-1 text-[13px] cursor-pointer ${subtextClass}`}>
-          {isId ? `Lihat semua ${displayCommentsCount} komentar` : `View all ${displayCommentsCount} comments`}
-        </div>
+        {/* View Comments Count (only shown when filled manually) */}
+        {displayCommentsCount && (
+          <div className={`px-3 pt-1 text-[13px] cursor-pointer ${subtextClass}`}>
+            {isId ? `Lihat semua ${displayCommentsCount} komentar` : `View all ${displayCommentsCount} comments`}
+          </div>
+        )}
 
         {/* Recent Fake Comments */}
         {comments && comments.length > 0 && (

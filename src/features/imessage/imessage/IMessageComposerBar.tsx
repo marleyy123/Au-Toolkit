@@ -95,8 +95,8 @@ export const IMessageComposerBar: React.FC<IMessageComposerBarProps> = ({
     showCameraIcon = true,
     showPlusButton = true,
     showSendButton = true,
-    messages = [],
-  } = data;
+  } = data || ({} as IMessageChatData);
+  const messages = Array.isArray(data?.messages) ? data.messages : [];
 
   return (
     <div
@@ -166,12 +166,17 @@ export const IMessageComposerBar: React.FC<IMessageComposerBarProps> = ({
           showPlusButton !== false && (
             <button
               type="button"
+              onPointerDown={onChange ? stopCanvasDrag : undefined}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 if (onChange) setIsAddSheetOpen(true);
               }}
               title={isId ? 'Tambah lampiran atau tipe pesan' : 'Add attachment or message type'}
-              className="w-[42px] h-[42px] rounded-full shrink-0 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+              className="no-drag w-[42px] h-[42px] rounded-full shrink-0 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
               style={{
                 backgroundColor: isDark ? 'rgba(44, 44, 46, 0.76)' : 'rgba(255, 255, 255, 0.86)',
                 border: isDark ? '1px solid rgba(255, 255, 255, 0.22)' : '1px solid rgba(0, 0, 0, 0.10)',
@@ -190,12 +195,17 @@ export const IMessageComposerBar: React.FC<IMessageComposerBarProps> = ({
           showCameraIcon !== false && (
             <button
               type="button"
+              onPointerDown={onChange ? stopCanvasDrag : undefined}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 if (onChange) setIsAddSheetOpen(true);
               }}
               title={isId ? 'Tambah lampiran atau tipe pesan' : 'Add attachment or message type'}
-              className="w-[28px] h-[28px] flex items-center justify-center shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+              className="no-drag w-[28px] h-[28px] flex items-center justify-center shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
             >
               <svg width="23" height="23" viewBox="0 0 24 24" fill="none" className="shrink-0 block">
                 <path
@@ -341,12 +351,13 @@ export const IMessageComposerBar: React.FC<IMessageComposerBarProps> = ({
           {/* Bottom Text Input + Right Action Button */}
           <div
             ref={composerRowRef}
+            onPointerDown={onChange ? stopCanvasDrag : undefined}
             onClick={(e) => {
               if (!onChange) return;
               e.stopPropagation();
               setIsComposerFocused(true);
               setIsSendChooserOpen(true);
-              requestAnimationFrame(() => composerInputRef.current?.focus());
+              composerInputRef.current?.focus();
             }}
             onDoubleClick={(e) => {
               if (!onChange) return;
@@ -374,7 +385,7 @@ export const IMessageComposerBar: React.FC<IMessageComposerBarProps> = ({
                 setDraftSendTime((cur) => formatChatTime(cur, '12.00'));
                 setIsSendChooserOpen(false);
                 setIsComposerFocused(true);
-                requestAnimationFrame(() => composerInputRef.current?.focus());
+                composerInputRef.current?.focus();
               }}
               theme={isDark ? 'dark' : 'light'}
               accentColor={currentAccent}
@@ -393,81 +404,60 @@ export const IMessageComposerBar: React.FC<IMessageComposerBarProps> = ({
                 e.stopPropagation();
                 setIsComposerFocused(true);
                 if (onChange) setIsSendChooserOpen(true);
-                requestAnimationFrame(() => composerInputRef.current?.focus());
+                composerInputRef.current?.focus();
               }}
             >
-              {isComposerFocused ? (
-                <input
-                  ref={composerInputRef}
-                  type="text"
-                  value={messageText || ''}
-                  placeholder={messagePlaceholder || 'iMessage'}
-                  onChange={(e) => onChange?.({ ...data, messageText: e.target.value })}
-                  onFocus={() => {
-                    if (onChange) setIsSendChooserOpen(true);
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (onChange) setIsSendChooserOpen(true);
-                  }}
-                  onBlur={() => setIsComposerFocused(false)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleTriggerSendChooser();
-                    } else if (e.key === 'Escape') {
-                      setIsSendChooserOpen(false);
-                    }
-                  }}
-                  className={`w-full bg-transparent outline-none leading-[1.3] tracking-[-0.2px] font-normal ${
-                    isLiquidGlass ? 'text-[15px]' : 'text-[13px]'
-                  }`}
-                  style={{
-                    color: isDark ? '#FFFFFF' : '#000000',
-                    caretColor: currentAccent,
-                  }}
-                />
-              ) : (
-                <div className="w-full flex items-center min-h-[18px] select-none">
-                  {hasComposerText ? (
-                    <span
-                      className={`${
-                        isLiquidGlass ? 'text-[15px]' : 'text-[13px]'
-                      } leading-[1.3] tracking-[-0.2px] font-normal break-words`}
-                      style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                    >
-                      {messageText}
-                    </span>
-                  ) : (
-                    <span
-                      className={`${
-                        isLiquidGlass ? 'text-[15px]' : 'text-[13px]'
-                      } leading-[1.3] tracking-[-0.2px] font-normal inline-flex items-center`}
-                      style={{
-                        color: isDark ? 'rgba(255, 255, 255, 0.56)' : 'rgba(0, 0, 0, 0.42)',
-                      }}
-                    >
-                      <span>{messagePlaceholder || 'iMessage'}</span>
-                    </span>
-                  )}
-                </div>
-              )}
+              <input
+                ref={composerInputRef}
+                type="text"
+                readOnly={!onChange}
+                value={messageText || ''}
+                placeholder={messagePlaceholder || 'iMessage'}
+                onChange={(e) => onChange?.({ ...data, messageText: e.target.value })}
+                onFocus={() => {
+                  setIsComposerFocused(true);
+                  if (onChange) setIsSendChooserOpen(true);
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsComposerFocused(true);
+                  if (onChange) setIsSendChooserOpen(true);
+                }}
+                onBlur={() => setIsComposerFocused(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleTriggerSendChooser();
+                  } else if (e.key === 'Escape') {
+                    setIsSendChooserOpen(false);
+                  }
+                }}
+                className={`no-drag w-full bg-transparent outline-none leading-[1.3] tracking-[-0.2px] font-normal ${
+                  isLiquidGlass ? 'text-[15px]' : 'text-[13px]'
+                } ${isDark ? 'placeholder:text-white/55' : 'placeholder:text-black/42'}`}
+                style={{
+                  color: isDark ? '#FFFFFF' : '#000000',
+                  caretColor: currentAccent,
+                }}
+              />
             </div>
 
             {showSendButton !== false &&
               (showRightMusicIcon ? (
                 <button
                   type="button"
+                  onPointerDown={onChange ? stopCanvasDrag : undefined}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={(e) => {
                     e.stopPropagation();
                     setIsComposerFocused(true);
                     if (onChange) setIsSendChooserOpen(true);
-                    requestAnimationFrame(() => composerInputRef.current?.focus());
+                    composerInputRef.current?.focus();
                   }}
                   title={isId ? 'Audio / gelombang musik (klik 2x untuk pilih Kamu / Saya & jam)' : 'Audio / Music waveform (double-click to set You / Me & time)'}
                   className={`${
                     isLiquidGlass ? 'w-[28px] h-[28px]' : 'w-[22px] h-[22px]'
-                  } rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-opacity hover:opacity-80`}
+                  } no-drag rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-opacity hover:opacity-80`}
                   style={{
                     color: isDark ? 'rgba(255, 255, 255, 0.72)' : 'rgba(0, 0, 0, 0.45)',
                   }}
@@ -491,7 +481,10 @@ export const IMessageComposerBar: React.FC<IMessageComposerBarProps> = ({
                 <button
                   type="button"
                   onPointerDown={onChange ? stopCanvasDrag : undefined}
-                  onMouseDown={onChange ? stopCanvasDrag : undefined}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (onChange) {
@@ -513,18 +506,23 @@ export const IMessageComposerBar: React.FC<IMessageComposerBarProps> = ({
                 <div className="relative shrink-0">
                   <button
                     type="button"
+                    onPointerDown={onChange ? stopCanvasDrag : undefined}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
                     onClick={handleSendButtonClick}
                     onDoubleClick={handleSendButtonDoubleClick}
                     title={
                       activeSendSide
                         ? isId
-                          ? `Kirim (${activeSendSide === 'outgoing' ? 'Saya' : 'Kamu'} • ${formatChatTime(draftSendTime, '12.00')}) — klik 2x untuk ganti`
-                          : `Send (${activeSendSide === 'outgoing' ? 'Me' : 'You'} • ${formatChatTime(draftSendTime, '12.00')}) — double-click to switch`
+                          ? `Kirim (${activeSendSide === 'outgoing' ? 'Saya' : 'Kamu'} • ${formatChatTime(draftSendTime, '12.00')})`
+                          : `Send (${activeSendSide === 'outgoing' ? 'Me' : 'You'} • ${formatChatTime(draftSendTime, '12.00')})`
                         : isId
-                        ? 'Klik 2x untuk pilih Kamu / Saya & jam'
-                        : 'Double-click to choose You / Me & time'
+                          ? 'Kirim pesan'
+                          : 'Send message'
                     }
-                    className={`${
+                    className={`no-drag ${
                       isLiquidGlass ? 'w-[34px] h-[28px]' : 'w-[22px] h-[22px]'
                     } rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-all ${
                       isLightAccent ? 'hover:brightness-95' : 'hover:brightness-110'

@@ -136,7 +136,7 @@ export const TikTokDMComposer: React.FC<TikTokDMComposerProps> = ({
       style={{
         background: customHdrBg,
       }}
-      className={`relative z-20 px-3 pb-3 pt-1.5 shrink-0 flex flex-col space-y-2 border-t ${
+      className={`no-drag relative z-20 px-3 pb-2 pt-2 shrink-0 flex flex-col space-y-2 border-t ${
         customHdrBg
           ? isDark
             ? 'border-white/10'
@@ -432,14 +432,10 @@ export const TikTokDMComposer: React.FC<TikTokDMComposerProps> = ({
               if (e.key === 'Enter') {
                 e.preventDefault();
                 if ((draftMessageText && draftMessageText.trim() !== '') || stagedMedia) {
-                  if (activeSendSide) {
-                    const side: 'me' | 'them' =
-                      activeSendSide === 'incoming' ? 'them' : 'me';
-                    onEmitData({ ...safeData, composerSender: side });
-                    onSendDraftOrStaged(side);
-                  } else {
-                    setIsSendChooserOpen(true);
-                  }
+                  const side: 'me' | 'them' =
+                    activeSendSide ? (activeSendSide === 'incoming' ? 'them' : 'me') : composerSender === 'them' ? 'them' : 'me';
+                  onEmitData({ ...safeData, composerSender: side });
+                  onSendDraftOrStaged(side);
                 }
               } else if (e.key === 'Escape') {
                 setIsSendChooserOpen(false);

@@ -486,6 +486,7 @@ export default function App() {
     notesData,
     pushNotificationData,
     spotifyData,
+    extraTabDataMap,
   });
   const {
     logoutReason,
@@ -787,8 +788,18 @@ export default function App() {
   } = useRegisteredPreviewHandlers({
     activeTab,
     handleTwitterDataChange,
-    handleInstagramDMDataChange,
+    handleInstagramFeedDataChange,
+    handleInstagramStoryDataChange,
     handleInstagramStoryReplyDataChange,
+    handleInstagramStoryViewersDataChange,
+    handleInstagramProfileDataChange,
+    handleInstagramOwnProfileDataChange,
+    handleInstagramLiveDataChange,
+    handleInstagramNotesDataChange,
+    handleInstagramActivityDataChange,
+    handleInstagramDMDataChange,
+    handleInstagramDMInboxDataChange,
+    handleInstagramFeedCommentsDataChange,
     handleUpdateInstagramDMMessageText,
     handleWhatsAppChatDataChange,
     handleWhatsAppCallDataChange,
@@ -796,7 +807,9 @@ export default function App() {
     handleWhatsAppViewersDataChange,
     handleUpdateWhatsAppMessageText,
     handleTikTokProfileDataChange,
+    handleTikTokFeedLiveDataChange,
     handleTikTokLiveDataChange,
+    handleTikTokFypDataChange,
     handleIosLockscreenDataChange,
     handleLineChatDataChange,
     handleUpdateLineMessageText,
@@ -950,7 +963,7 @@ export default function App() {
         setIsResetConfirmOpen={setIsResetConfirmOpen}
       />
 
-      <main className="flex-1 min-h-0 w-full max-w-7xl mx-auto px-4 lg:px-6 pt-4 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch overflow-y-auto lg:overflow-hidden">
+      <main className="flex-1 min-h-0 w-full max-w-7xl mx-auto px-4 lg:px-6 pt-4 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch lg:overflow-hidden">
         <WorkspaceFolderProvider value={{ onAddSubFolder: handleAddSubFolder }}>
         <EditorFormPanel
           uiTheme={uiTheme}

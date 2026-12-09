@@ -158,8 +158,8 @@ export const getBubbleStyle = ({
   return {
     borderTopLeftRadius: `${R}px`,
     borderTopRightRadius: `${R}px`,
-    borderBottomLeftRadius: (!isOutgoing && showTail) ? '2px' : `${R}px`,
-    borderBottomRightRadius: (isOutgoing && showTail) ? '2px' : `${R}px`,
+    borderBottomLeftRadius: `${R}px`,
+    borderBottomRightRadius: `${R}px`,
     backgroundColor: bg,
     color: textColor,
   };

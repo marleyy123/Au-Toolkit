@@ -1,6 +1,18 @@
-/**
- * Standardisasi format jam chat menjadi "HH.MM" (mengubah ":" menjadi ".").
- */
+export type AutoTimeMode = 'smart' | 'step_1' | 'same';
+
+const NON_TIMESTAMP_TYPES = new Set([
+  'unread_divider',
+  'date_divider',
+  'divider',
+  'system',
+  'date',
+  'timestamp',
+]);
+
+export function isDividerOrSystemMsg(msg: any): boolean {
+  return Boolean(msg && msg.type && NON_TIMESTAMP_TYPES.has(msg.type));
+}
+
 export function formatChatTime(rawTime?: string | null, fallback = '12.00'): string {
   if (!rawTime || typeof rawTime !== 'string' || rawTime.trim() === '') {
     return fallback;
@@ -8,147 +20,306 @@ export function formatChatTime(rawTime?: string | null, fallback = '12.00'): str
   return rawTime.trim().replace(/:/g, '.');
 }
 
-/**
- * Mengambil jam dari bubble chat terakhir yang valid.
- * Digunakan saat user klik tombol "Tambah Pesan" / "Add Bubble",
- * sehingga pesan baru otomatis memakai jam yang sama dengan pesan sebelumnya.
- */
-export function getLastMessageTime(messages?: any[] | null, fallback = '12.00'): string {
-  if (!messages || !Array.isArray(messages) || messages.length === 0) {
-    return fallback;
-  }
-  // Scan dari belakang untuk mendapatkan timestamp valid paling baru
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const m = messages[i];
-    if (
-      m &&
-      m.type !== 'unread_divider' &&
-      m.type !== 'date_divider' &&
-      m.type !== 'divider' &&
-      m.type !== 'system' &&
-      typeof m.time === 'string' &&
-      m.time.trim() !== ''
-    ) {
-      return formatChatTime(m.time, fallback);
-    }
-  }
-  return fallback;
-}
-
-/**
- * Cascading Auto-Time updater ("Auto Jam"):
- * - Memperbarui jam pesan pada `targetIndex`.
- * - Otomatis menurunkan (cascade) jam baru tersebut ke semua pesan di bawahnya (idx >= targetIndex).
- * - Melewati divider tanggal atau pemberitahuan sistem.
- * - Jika `forceAll` bernilai true, akan memperbarui seluruh pesan dalam obrolan.
- */
-export function cascadeMessageTime<T extends { type?: string; time?: string; [key: string]: any }>(
-  messages: T[],
-  targetIndex: number,
-  newTime: string,
-  forceAll: boolean = false
-): T[] {
-  if (!messages || !Array.isArray(messages) || targetIndex < 0 || targetIndex >= messages.length) {
-    return messages || [];
-  }
-  const cleanNewTime = formatChatTime(newTime, '12.00');
-  return messages.map((msg, idx) => {
-    // Abaikan pembatas tanggal / divider / unread
-    if (
-      msg.type === 'unread_divider' ||
-      msg.type === 'date_divider' ||
-      msg.type === 'divider' ||
-      msg.type === 'system'
-    ) {
-      return msg;
-    }
-    // Jika forceAll atau posisi pesan ada di bawah targetIndex (termasuk targetIndex)
-    if (forceAll || idx >= targetIndex) {
-      return { ...msg, time: cleanNewTime };
-    }
-    return msg;
-  });
-}
-
-export type AutoTimeMode = 'smart' | 'step_1' | 'same';
-
-export function getCurrentChatTime(separator = '.'): string {
+export function getCurrentChatTime(separator: string = '.'): string {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   return `${hh}${separator}${mm}`;
 }
 
-function parseMinutesFromChatTime(raw?: string | null): number | null {
-  if (!raw) return null;
-  const m = String(raw).match(/(\d{1,2})[.:](\d{2})/);
-  if (!m) return null;
-  const h = parseInt(m[1], 10);
-  const min = parseInt(m[2], 10);
-  if (Number.isNaN(h) || Number.isNaN(min)) return null;
-  return (h % 24) * 60 + (min % 60);
+export interface ParsedChatTime {
+  minutes: number;
+  separator: '.' | ':';
+  is12Hour: boolean;
 }
 
-function formatMinutesToChatTime(totalMinutes: number, separator = '.'): string {
-  const norm = ((totalMinutes % 1440) + 1440) % 1440;
-  const hh = String(Math.floor(norm / 60)).padStart(2, '0');
-  const mm = String(norm % 60).padStart(2, '0');
+export function parseChatTimeToMinutes(rawTime?: string | null): ParsedChatTime | null {
+  if (!rawTime || typeof rawTime !== 'string') return null;
+  const trimmed = rawTime.trim();
+  if (!trimmed) return null;
+
+  const amPmMatch = trimmed.match(/^(\d{1,2})([.:])(\d{2})\s*(AM|PM)$/i);
+  if (amPmMatch) {
+    let hours = parseInt(amPmMatch[1], 10);
+    const separator = amPmMatch[2] === ':' ? ':' : '.';
+    const mins = parseInt(amPmMatch[3], 10);
+    const period = amPmMatch[4].toUpperCase();
+    if (isNaN(hours) || isNaN(mins) || mins > 59 || hours < 1 || hours > 12) return null;
+    if (period === 'PM' && hours < 12) hours += 12;
+    if (period === 'AM' && hours === 12) hours = 0;
+    return { minutes: hours * 60 + mins, separator, is12Hour: true };
+  }
+
+  const match24 = trimmed.match(/(\d{1,2})([.:])(\d{2})/);
+  if (!match24) return null;
+
+  const hours = parseInt(match24[1], 10);
+  const separator = match24[2] === ':' ? ':' : '.';
+  const mins = parseInt(match24[3], 10);
+  if (isNaN(hours) || isNaN(mins) || hours < 0 || hours > 23 || mins < 0 || mins > 59) {
+    return null;
+  }
+
+  return { minutes: hours * 60 + mins, separator, is12Hour: false };
+}
+
+export function formatMinutesToChatTime(
+  totalMinutes: number,
+  separator: '.' | ':' = '.',
+  is12Hour = false
+): string {
+  const normalized = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
+  const hours24 = Math.floor(normalized / 60);
+  const mins = normalized % 60;
+  const mm = String(mins).padStart(2, '0');
+
+  if (is12Hour) {
+    const period = hours24 >= 12 ? 'PM' : 'AM';
+    const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+    return `${hours12}${separator}${mm} ${period}`;
+  }
+
+  const hh = String(hours24).padStart(2, '0');
   return `${hh}${separator}${mm}`;
 }
 
-export function getNextAutoMessageTime(
-  messages: Array<{ time?: string; type?: string }> = [],
-  _sender?: string,
-  mode: AutoTimeMode = 'smart',
-  fallbackTime = '12.00',
-  stepMinutes = 1
+export function addMinutesToChatTime(
+  rawTime?: string | null,
+  deltaMinutes = 1,
+  fallback = '12.00'
 ): string {
-  let lastMin: number | null = null;
-  let sep = fallbackTime.includes(':') ? ':' : '.';
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const t = messages[i]?.time;
-    if (t) {
-      if (t.includes(':')) sep = ':';
-      const parsed = parseMinutesFromChatTime(t);
-      if (parsed !== null) {
-        lastMin = parsed;
-        break;
-      }
-    }
+  const parsed = parseChatTimeToMinutes(rawTime);
+  if (!parsed) {
+    const parsedFallback = parseChatTimeToMinutes(fallback);
+    if (!parsedFallback) return fallback;
+    return formatMinutesToChatTime(
+      parsedFallback.minutes + deltaMinutes,
+      parsedFallback.separator,
+      parsedFallback.is12Hour
+    );
   }
-  if (lastMin === null) return fallbackTime || getCurrentChatTime(sep);
-  if (mode === 'same') return formatMinutesToChatTime(lastMin, sep);
-  const delta = mode === 'step_1' ? Math.max(1, stepMinutes || 1) : 1;
-  return formatMinutesToChatTime(lastMin + delta, sep);
+  return formatMinutesToChatTime(
+    parsed.minutes + deltaMinutes,
+    parsed.separator,
+    parsed.is12Hour
+  );
 }
 
-export function autoSequenceMessageTimes<T extends { type?: string; time?: string }>(
+export function getLastMessageTime(messages?: any[] | null, fallback = '12.00'): string {
+  if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    return fallback;
+  }
+
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (
+      m &&
+      !isDividerOrSystemMsg(m) &&
+      typeof m.time === 'string' &&
+      m.time.trim() !== ''
+    ) {
+      return formatChatTime(m.time, fallback);
+    }
+  }
+
+  const firstValid = messages.find(
+    (m) =>
+      m &&
+      !isDividerOrSystemMsg(m) &&
+      typeof m.time === 'string' &&
+      m.time.trim() !== ''
+  );
+  if (firstValid && firstValid.time) {
+    return formatChatTime(firstValid.time, fallback);
+  }
+
+  return fallback;
+}
+
+function normalizeSender(sender?: string): string {
+  if (!sender) return '';
+  if (sender === 'me' || sender === 'outgoing') return 'right';
+  if (sender === 'them' || sender === 'incoming') return 'left';
+  return sender;
+}
+
+export function getNextAutoMessageTime(
+  messages?: any[] | null,
+  nextSender?: string,
+  mode: AutoTimeMode = 'smart',
+  fallback = '12.00',
+  stepMinutes = 1
+): string {
+  if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    return fallback;
+  }
+
+  let lastValidIndex = -1;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m && !isDividerOrSystemMsg(m) && typeof m.time === 'string' && m.time.trim() !== '') {
+      lastValidIndex = i;
+      break;
+    }
+  }
+
+  if (lastValidIndex === -1) {
+    return fallback;
+  }
+
+  const lastMsg = messages[lastValidIndex];
+  const baseTime = lastMsg.time;
+
+  if (mode === 'same') {
+    return formatChatTime(baseTime, fallback);
+  }
+
+  if (mode === 'step_1') {
+    return addMinutesToChatTime(baseTime, stepMinutes, fallback);
+  }
+
+  const lastSender = normalizeSender(lastMsg.sender);
+  const incomingSender = normalizeSender(nextSender);
+
+  if (incomingSender && lastSender && incomingSender !== lastSender) {
+    return addMinutesToChatTime(baseTime, stepMinutes, fallback);
+  }
+
+  let consecutiveSameTimeCount = 0;
+  for (let i = lastValidIndex; i >= 0; i--) {
+    const m = messages[i];
+    if (isDividerOrSystemMsg(m)) continue;
+    if (
+      normalizeSender(m.sender) === lastSender &&
+      formatChatTime(m.time, fallback) === formatChatTime(baseTime, fallback)
+    ) {
+      consecutiveSameTimeCount++;
+    } else {
+      break;
+    }
+  }
+
+  if (consecutiveSameTimeCount >= 2) {
+    return addMinutesToChatTime(baseTime, stepMinutes, fallback);
+  }
+
+  return formatChatTime(baseTime, fallback);
+}
+
+export function updateIMessageDateTextTime(dateText: string, newTime: string): string {
+  if (!dateText || !dateText.trim()) return `Today ${newTime}`;
+  const timePattern = /(\d{1,2}[.:]\d{2}(?:\s*(?:AM|PM))?)$/i;
+  if (timePattern.test(dateText.trim())) {
+    return dateText.trim().replace(timePattern, newTime);
+  }
+  return `${dateText.trim()} ${newTime}`;
+}
+
+export function autoSequenceMessageTimes<
+  T extends { type?: string; time?: string; sender?: string; dateText?: string; [key: string]: any }
+>(
   messages: T[],
   startTime?: string,
   mode: AutoTimeMode = 'smart',
   stepMinutes = 1,
   startIndex = 0
 ): T[] {
-  if (!Array.isArray(messages) || messages.length === 0) return messages || [];
-  let curMin = parseMinutesFromChatTime(startTime || messages.find((m) => m.time)?.time) ?? 10 * 60;
-  const sep = (startTime || '').includes(':') ? ':' : '.';
-  const step = mode === 'same' ? 0 : Math.max(1, stepMinutes || 1);
+  if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    return messages || [];
+  }
+
+  const effectiveStart = startTime || messages.find((m) => m.time)?.time || '12.00';
+  const parsedStart = parseChatTimeToMinutes(effectiveStart);
+  const sep = parsedStart?.separator ?? (effectiveStart.includes(':') ? ':' : '.');
+  const is12h = parsedStart?.is12Hour ?? false;
+  let currentMinutes = parsedStart ? parsedStart.minutes : 12 * 60;
+  let lastSender = '';
+  let burstAtMinute = 0;
+  let isFirstMessage = true;
+
   return messages.map((msg, idx) => {
     if (idx < startIndex) return msg;
-    if (msg.type === 'date' || msg.type === 'date_divider' || msg.type === 'unread_divider' || msg.type === 'system' || msg.type === 'timestamp') {
+
+    if (isDividerOrSystemMsg(msg)) {
+      if (msg.type === 'date' && msg.dateText) {
+        const t = formatMinutesToChatTime(currentMinutes, sep, is12h);
+        return { ...msg, dateText: updateIMessageDateTextTime(msg.dateText, t) };
+      }
       return msg;
     }
-    const next = { ...msg, time: formatMinutesToChatTime(curMin, sep) };
-    curMin += step;
-    return next;
+
+    const senderNorm = normalizeSender(msg.sender);
+
+    if (isFirstMessage) {
+      isFirstMessage = false;
+      burstAtMinute = 1;
+      lastSender = senderNorm;
+    } else if (mode === 'same') {
+      // Keep currentMinutes unchanged
+    } else if (mode === 'step_1') {
+      currentMinutes += stepMinutes;
+    } else {
+      if (senderNorm && lastSender && senderNorm !== lastSender) {
+        currentMinutes += stepMinutes;
+        burstAtMinute = 1;
+      } else {
+        burstAtMinute += 1;
+        if (burstAtMinute > 2) {
+          currentMinutes += stepMinutes;
+          burstAtMinute = 1;
+        }
+      }
+      lastSender = senderNorm;
+    }
+
+    const formatted = formatMinutesToChatTime(currentMinutes, sep, is12h);
+    const nextMsg: T = { ...msg, time: formatted };
+    if (msg.showDateHeader && msg.dateText) {
+      nextMsg.dateText = updateIMessageDateTextTime(msg.dateText, formatted);
+    }
+    return nextMsg;
   });
 }
 
-export function updateIMessageDateTextTime(dateText: string, newTime: string): string {
-  const cleanTime = formatChatTime(newTime, '12:00').replace('.', ':');
-  if (!dateText || !dateText.trim()) return `Today ${cleanTime}`;
-  if (/\d{1,2}[.:]\d{2}/.test(dateText)) {
-    return dateText.replace(/\d{1,2}[.:]\d{2}/, cleanTime);
+export function cascadeMessageTime<
+  T extends { type?: string; time?: string; sender?: string; dateText?: string; [key: string]: any }
+>(
+  messages: T[],
+  targetIndex: number,
+  newTime: string,
+  forceAll: boolean = false,
+  mode: AutoTimeMode = 'same',
+  stepMinutes = 1
+): T[] {
+  if (!messages || !Array.isArray(messages) || targetIndex < 0 || targetIndex >= messages.length) {
+    return messages || [];
   }
-  return `${dateText.trim()} ${cleanTime}`;
+
+  const startIndex = forceAll ? 0 : targetIndex;
+
+  if (mode === 'same') {
+    const cleanNewTime = formatChatTime(newTime, '12.00');
+    return messages.map((msg, idx) => {
+      if (isDividerOrSystemMsg(msg)) return msg;
+      if (forceAll || idx >= targetIndex) {
+        return { ...msg, time: cleanNewTime };
+      }
+      return msg;
+    });
+  }
+
+  return autoSequenceMessageTimes(messages, newTime, mode, stepMinutes, startIndex);
+}
+
+export function applyTimeToDownstream<
+  T extends { type?: string; time?: string; sender?: string; dateText?: string; [key: string]: any }
+>(
+  messages: T[],
+  startIndex: number,
+  newTime: string,
+  mode: AutoTimeMode = 'same',
+  stepMinutes = 1
+): T[] {
+  if (!messages || !Array.isArray(messages)) return messages || [];
+  return autoSequenceMessageTimes(messages, newTime, mode, stepMinutes, startIndex);
 }

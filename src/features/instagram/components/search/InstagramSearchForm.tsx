@@ -14,10 +14,11 @@ export interface InstagramSearchAccountItem {
 
 export interface InstagramSearchData {
   query: string;
-  activeFilter: 'top' | 'accounts' | 'audio' | 'tags' | 'places';
+  activeFilter?: 'top' | 'accounts' | 'audio' | 'tags' | 'places';
   recentSearches: InstagramSearchAccountItem[];
   exploreImages: string[];
-  theme: InstagramTheme;
+  theme: 'light' | 'dark' | InstagramTheme;
+  textScale?: number;
 }
 
 interface Props {
@@ -52,7 +53,7 @@ export const InstagramSearchForm: React.FC<Props> = ({
   const addResult = () => {
     updateField('recentSearches', [
       ...results,
-      { id: 'sr-' + Date.now(), username: 'new_user', subtitle: 'Followed by friend', avatar: '', verified: false },
+      { id: 'sr-' + Date.now(), username: '', subtitle: '', avatar: '', verified: false },
     ]);
   };
   const updateResult = (idx: number, patch: Partial<InstagramSearchAccountItem>) => {
@@ -151,19 +152,22 @@ export const InstagramSearchForm: React.FC<Props> = ({
 
       {cat === 'theme' && (
         <FormCategoryCard title="Theme" icon={<Palette className="w-4 h-4 text-purple-600" />}>
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-            {(['light', 'dark', 'sunset-glow', 'matcha-latte', 'berry-rush'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => updateField('theme', t)}
-                className={`py-1.5 px-2 rounded-lg border text-[11px] font-bold capitalize cursor-pointer ${
-                  (data?.theme || 'light') === t ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200'
-                }`}
-              >
-                {t.replace('-', ' ')}
-              </button>
-            ))}
+          <div className="grid grid-cols-2 gap-2">
+            {(['light', 'dark'] as const).map((t) => {
+              const safeCurrent = data?.theme === 'dark' ? 'dark' : 'light';
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => updateField('theme', t)}
+                  className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize cursor-pointer ${
+                    safeCurrent === t ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200'
+                  }`}
+                >
+                  {t}
+                </button>
+              );
+            })}
           </div>
         </FormCategoryCard>
       )}

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { WhatsAppCallData, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
 import { Phone, Clock, Layout, Volume2, MicOff, Video, Moon, Sun } from 'lucide-react';
 import { useLanguage } from '../../../../context/LanguageContext';
 
@@ -29,6 +30,7 @@ export const WhatsAppCallForm: React.FC<Props> = ({
 }) => {
   const { language, t } = useLanguage();
   const isId = language === 'id';
+  const [activeTab, setActiveTab] = useState<'call' | 'controls'>('call');
 
   const updateField = <K extends keyof WhatsAppCallData>(key: K, value: WhatsAppCallData[K]) => {
     onChange({ ...data, [key]: value });
@@ -47,7 +49,17 @@ export const WhatsAppCallForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'call', label: isId ? 'Info Panggilan' : 'Call Info', icon: <Phone className="w-3.5 h-3.5" /> },
+          { id: 'controls', label: isId ? 'Tampilan & Kontrol' : 'Layout & Controls', icon: <Layout className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
       {/* 1. CALL HEADER & CONTACT INFO */}
+      {activeTab === 'call' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-400 flex items-center space-x-1.5">
           <Phone className="w-3.5 h-3.5 text-purple-600" />
@@ -115,8 +127,10 @@ export const WhatsAppCallForm: React.FC<Props> = ({
           aspectRatio="9:16"
         />
       </div>
+      )}
 
       {/* 2. LAYOUT & ACTION BAR STATES */}
+      {activeTab === 'controls' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-400 flex items-center space-x-1.5">
           <Layout className="w-3.5 h-3.5 text-purple-600" />
@@ -244,6 +258,7 @@ export const WhatsAppCallForm: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      )}
 
       {onSaveProfile && (
         <div className="pt-2">

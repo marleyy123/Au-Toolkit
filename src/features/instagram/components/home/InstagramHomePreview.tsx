@@ -12,13 +12,9 @@ interface Props {
 }
 
 export const InstagramHomePreview: React.FC<Props> = ({ data, previewRef, onChange }) => {
-  const igTheme = getInstagramThemeStyle(data?.theme);
-  const textSizeClass = {
-    sm: 'text-[12px]',
-    md: 'text-[13.5px]',
-    lg: 'text-[15px]',
-    xl: 'text-[17px]',
-  }[data?.previewTextSize || 'md'];
+  const safeTheme = data?.theme === 'dark' ? 'dark' : 'light';
+  const igTheme = getInstagramThemeStyle(safeTheme);
+  const textSizeClass = 'text-[13.5px]';
 
   const updateField = <K extends keyof InstagramHomeData>(key: K, value: InstagramHomeData[K]) => {
     if (onChange) onChange({ ...data, [key]: value });
@@ -28,10 +24,13 @@ export const InstagramHomePreview: React.FC<Props> = ({ data, previewRef, onChan
     ? data.stories
     : [
         { id: '1', username: 'Your story', avatar: data?.avatar || DEFAULT_AVATAR, isSeen: true },
-        { id: '2', username: 'alex_au', avatar: DEFAULT_AVATAR, isSeen: false },
-        { id: '3', username: 'mina.kim', avatar: DEFAULT_AVATAR, isSeen: false },
-        { id: '4', username: 'jaden.k', avatar: DEFAULT_AVATAR, isSeen: false },
+        { id: '2', username: 'story_1', avatar: DEFAULT_AVATAR, isSeen: false },
+        { id: '3', username: 'story_2', avatar: DEFAULT_AVATAR, isSeen: false },
+        { id: '4', username: 'story_3', avatar: DEFAULT_AVATAR, isSeen: false },
       ];
+
+  const hasLikes = Boolean(data?.likesCount && data.likesCount.trim() !== '');
+  const hasComments = Boolean(data?.commentsCount && data.commentsCount.trim() !== '');
 
   return (
     <div
@@ -65,12 +64,12 @@ export const InstagramHomePreview: React.FC<Props> = ({ data, previewRef, onChan
               <div className={`w-full h-full rounded-full p-[2px] ${igTheme.bgClass}`}>
                 <img
                   src={st.avatar || DEFAULT_AVATAR}
-                  alt={st.username}
+                  alt={st.username || 'story'}
                   className="w-full h-full rounded-full object-cover"
                 />
               </div>
             </div>
-            <span className="text-[11px] truncate w-full text-center">{st.username}</span>
+            <span className="text-[11px] truncate w-full text-center">{st.username || 'username'}</span>
           </div>
         ))}
       </div>
@@ -119,11 +118,15 @@ export const InstagramHomePreview: React.FC<Props> = ({ data, previewRef, onChan
             <button
               type="button"
               onClick={() => onChange && updateField('isLiked', !data?.isLiked)}
-              className="cursor-pointer"
+              className="cursor-pointer flex items-center gap-1.5"
             >
               <Heart className={`w-6 h-6 ${data?.isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
+              {hasLikes && <span className="text-[13px] font-semibold">{data.likesCount}</span>}
             </button>
-            <MessageCircle className="w-6 h-6" />
+            <div className="flex items-center gap-1.5">
+              <MessageCircle className="w-6 h-6" />
+              {hasComments && <span className="text-[13px] font-semibold">{data.commentsCount}</span>}
+            </div>
             <Send className="w-6 h-6" />
           </div>
           <button
@@ -135,15 +138,17 @@ export const InstagramHomePreview: React.FC<Props> = ({ data, previewRef, onChan
           </button>
         </div>
 
-        {/* Likes & Caption */}
+        {/* Caption & Time */}
         <div className={`px-3 pb-3 space-y-1 ${textSizeClass}`}>
-          <div className="font-bold">
-            <InlineEditableText
-              value={data?.likesCount || '1,240'}
-              onChange={onChange ? (v) => updateField('likesCount', v) : undefined}
-            />{' '}
-            likes
-          </div>
+          {hasLikes && (
+            <div className="font-bold">
+              <InlineEditableText
+                value={data.likesCount}
+                onChange={onChange ? (v) => updateField('likesCount', v) : undefined}
+              />{' '}
+              likes
+            </div>
+          )}
           <div>
             <span className="font-bold mr-1.5">{data?.username || 'username'}</span>
             <InlineEditableText

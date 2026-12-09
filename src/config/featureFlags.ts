@@ -127,6 +127,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, FeatureFlagDefinition> = {
     status: 'LIVE',
     type: 'category',
   },
+  'tab_twitter': { key: 'tab_twitter', name: 'X Tweet / Post', description: 'X / Twitter post and thread editor', category: 'x', status: 'LIVE', type: 'tab' },
   'tab_twitter-profile': { key: 'tab_twitter-profile', name: 'X Profile', description: 'X / Twitter Profile editor', category: 'x', status: 'LIVE', type: 'tab' },
   'tab_instagram-home': { key: 'tab_instagram-home', name: 'Instagram Home', description: 'Instagram Home feed & stories', category: 'instagram', status: 'LIVE', type: 'tab' },
   'tab_instagram-search': { key: 'tab_instagram-search', name: 'Instagram Search', description: 'Instagram Search results', category: 'instagram', status: 'LIVE', type: 'tab' },
@@ -416,12 +417,30 @@ export function isTabLive(tab: PlatformTab, category?: PlatformGroup): boolean {
   return true;
 }
 
+export const ALL_PLATFORM_CATEGORIES: PlatformGroup[] = [
+  'x',
+  'instagram',
+  'whatsapp',
+  'tiktok',
+  'ios',
+  'line',
+  'notes',
+  'notifications',
+  'spotify',
+  'imessage',
+  'youtube',
+  'bereal',
+];
+
+export function isValidPlatformCategory(category: unknown): category is PlatformGroup {
+  return typeof category === 'string' && (ALL_PLATFORM_CATEGORIES as string[]).includes(category);
+}
+
 /**
  * Get all LIVE categories
  */
 export function getLiveCategories(): PlatformGroup[] {
-  const allCategories: PlatformGroup[] = ['x', 'instagram', 'whatsapp', 'tiktok', 'ios', 'line', 'notes', 'notifications', 'spotify'];
-  return allCategories.filter((cat) => isCategoryLive(cat));
+  return ALL_PLATFORM_CATEGORIES.filter((cat) => isCategoryLive(cat));
 }
 
 /**
@@ -447,7 +466,7 @@ export const CATEGORY_TABS_MAP: Record<PlatformGroup, PlatformTab[]> = {
     'instagram-dm-inbox',
   ],
   whatsapp: ['whatsapp-chat', 'whatsapp-chat-list', 'whatsapp-status', 'whatsapp-viewers', 'whatsapp-call', 'whatsapp-video-call'],
-  tiktok: ['tiktok-profile', 'tiktok-feed-live', 'tiktok-live', 'tiktok-fyp', 'tiktok-comments'],
+  tiktok: ['tiktok-profile', 'tiktok-feed-live', 'tiktok-live', 'tiktok-fyp', 'tiktok-comments', 'tiktok-dm'],
   ios: ['ios-lockscreen'],
   line: ['line-chat'],
   notes: ['notes'],

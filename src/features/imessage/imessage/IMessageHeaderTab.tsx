@@ -92,6 +92,19 @@ export const IMessageHeaderTab: React.FC<IMessageHeaderTabProps> = ({
 
         {data.chatType === 'group' ? (
           <div className="space-y-3 pt-1">
+            <div>
+              <label className={FORM_LABEL_CLS}>
+                {isId ? 'Daftar Nama Anggota Grup (Pisahkan dengan koma)' : 'Group Member Names (Comma separated)'}
+              </label>
+              <input
+                type="text"
+                value={(data as any).groupMembers || ''}
+                onChange={(e) => onChange({ ...data, groupMembers: e.target.value } as IMessageChatData)}
+                placeholder={isId ? 'cth. Raka, Nadira, Sena' : 'e.g. Member 1, Member 2, Member 3'}
+                className={FORM_INPUT_CLS}
+              />
+            </div>
+
             <div className={`${FORM_SUBBOX_CLS} grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center`}>
               <div>
                 <label className="text-[11px] font-bold text-slate-700 dark:text-slate-200 block mb-0.5">

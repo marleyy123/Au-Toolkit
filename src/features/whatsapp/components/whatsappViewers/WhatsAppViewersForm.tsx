@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { WhatsAppViewersData, WhatsAppViewerItem, CharacterPreset } from '../../../../types';
 import { ImageUploader, SaveProfileButton, CharacterSelector } from '../../../../components/FormControls';
-import { Plus, Trash2, ArrowUp, ArrowDown, Layout, Sun, Moon, Image, Type, Palette } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { Plus, Trash2, ArrowUp, ArrowDown, Layout, Sun, Moon, Image, Type, Palette, Eye } from 'lucide-react';
 import { toHexForPicker } from '../../../../utils/colorUtils';
 import { FontSelectorDropdown } from '../../../../components/FontSelectorDropdown';
 import { useLanguage } from '../../../../context/LanguageContext';
@@ -44,6 +45,7 @@ export const WhatsAppViewersForm: React.FC<Props> = ({
 }) => {
   const { language, t } = useLanguage();
   const isId = language === 'id';
+  const [activeTab, setActiveTab] = useState<'viewers' | 'status' | 'display'>('viewers');
 
   const updateField = <K extends keyof WhatsAppViewersData>(key: K, value: WhatsAppViewersData[K]) => {
     onChange({ ...data, [key]: value });
@@ -54,7 +56,7 @@ export const WhatsAppViewersForm: React.FC<Props> = ({
       id: 'vw-' + Date.now(),
       name: '',
       avatar: '',
-      time: isId ? 'hari ini 1.43 AM' : 'Today 1.43 AM',
+      time: '',
       hasRing: false,
       isLiked: false,
     };
@@ -113,7 +115,18 @@ export const WhatsAppViewersForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'viewers', label: isId ? 'Penonton' : 'Viewers', icon: <Eye className="w-3.5 h-3.5" />, count: (data.viewers || []).length },
+          { id: 'status', label: isId ? 'Status & Media' : 'Status Media', icon: <Image className="w-3.5 h-3.5" /> },
+          { id: 'display', label: isId ? 'Tampilan' : 'Display', icon: <Layout className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
       {/* 1. STATUS HEADER & BACKGROUND MEDIA */}
+      {activeTab === 'status' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
           {isId ? 'Info Status & Media Latar' : 'Status Header & Background Media'}
@@ -357,8 +370,10 @@ export const WhatsAppViewersForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* 2. BOTTOM SHEET & VIEWERS SETTINGS */}
+      {activeTab === 'display' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
           {isId ? 'Pengaturan Penonton & Lembar Bawah' : 'Bottom Sheet & Viewer Settings'}
@@ -453,8 +468,10 @@ export const WhatsAppViewersForm: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* 3. VIEWERS LIST */}
+      {activeTab === 'viewers' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 gap-2">
           <div>
@@ -620,6 +637,7 @@ export const WhatsAppViewersForm: React.FC<Props> = ({
           )}
         </div>
       </div>
+      )}
 
       <SaveProfileButton onSave={onSaveProfile} />
     </div>

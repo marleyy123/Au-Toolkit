@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { InstagramFeedData, InstagramComment, InstagramReposter, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, MultiImageUploader, VerifiedSelector, SaveProfileButton } from '../../../../components/FormControls';
-import { Plus, Trash2, Heart, Moon, Sun, Lock, Music, MapPin, Repeat2, Users } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { Plus, Trash2, Heart, Moon, Sun, Lock, Music, MapPin, Repeat2, Users, Image as ImageIcon, MessageSquare, Palette } from 'lucide-react';
 import { useLanguage } from '../../../../context/LanguageContext';
 
 interface Props {
@@ -29,6 +30,7 @@ export const InstagramFeedForm: React.FC<Props> = ({
 }) => {
   const { language, t } = useLanguage();
   const isId = language === 'id';
+  const [activeTab, setActiveTab] = useState<'post' | 'engagement' | 'repost-theme'>('post');
 
   const updateField = <K extends keyof InstagramFeedData>(key: K, value: InstagramFeedData[K]) => {
     onChange({ ...data, [key]: value });
@@ -40,8 +42,8 @@ export const InstagramFeedForm: React.FC<Props> = ({
       username: '',
       avatar: '',
       content: '',
-      timestamp: '1h',
-      likes: '0',
+      timestamp: '',
+      likes: '',
       isLiked: false,
     };
     updateField('comments', [...(data.comments || []), newComment]);
@@ -90,6 +92,18 @@ export const InstagramFeedForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'post', label: isId ? 'Profil & Media' : 'Post & Media', icon: <ImageIcon className="w-3.5 h-3.5" /> },
+          { id: 'engagement', label: isId ? 'Interaksi & Komentar' : 'Engagement', icon: <MessageSquare className="w-3.5 h-3.5" />, count: (data.comments || []).length || undefined },
+          { id: 'repost-theme', label: isId ? 'Repost & Tema' : 'Repost & Theme', icon: <Palette className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
+      {activeTab === 'post' && (
+      <>
       {/* 1. Profile Info */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -302,7 +316,11 @@ export const InstagramFeedForm: React.FC<Props> = ({
           />
         </div>
       </div>
+      </>
+      )}
 
+      {activeTab === 'engagement' && (
+      <>
       {/* 3. Likes, Comments & Timestamp */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -318,7 +336,7 @@ export const InstagramFeedForm: React.FC<Props> = ({
               type="text"
               value={data.likedByUsername || ''}
               onChange={(e) => updateField('likedByUsername', e.target.value)}
-              placeholder="Jungkook"
+              placeholder="username"
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500 mt-1"
             />
           </div>
@@ -408,7 +426,11 @@ export const InstagramFeedForm: React.FC<Props> = ({
           </label>
         </div>
       </div>
+      </>
+      )}
 
+      {activeTab === 'repost-theme' && (
+      <>
       {/* 4. Instagram Repost Settings */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
@@ -554,8 +576,11 @@ export const InstagramFeedForm: React.FC<Props> = ({
           </button>
         </div>
       </div>
+      </>
+      )}
 
-      {/* 6. Fake Comments Section */}
+      {activeTab === 'engagement' && (
+      /* 6. Fake Comments Section */
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div>
@@ -619,6 +644,7 @@ export const InstagramFeedForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      )}
 
       <SaveProfileButton onSave={onSaveProfile} />
     </div>

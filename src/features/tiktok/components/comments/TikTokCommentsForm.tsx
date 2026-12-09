@@ -54,11 +54,11 @@ export const TikTokCommentsForm: React.FC<Props> = ({
         ...comments,
         {
           id: 'ttc-' + Date.now(),
-          username: `user_${comments.length + 1}`,
+          username: '',
           avatar: '',
-          text: 'OMG this is so good!!',
-          time: '2m',
-          likes: '124',
+          text: '',
+          time: '',
+          likes: '',
           isLiked: false,
         },
       ],
@@ -153,8 +153,9 @@ export const TikTokCommentsForm: React.FC<Props> = ({
             <label className="text-xs font-semibold block mb-1">Total Comments Label</label>
             <input
               type="text"
-              value={data?.totalComments || '1,248 comments'}
+              value={data?.totalComments ?? ''}
               onChange={(e) => onChange({ ...data, totalComments: e.target.value })}
+              placeholder="1,248 comments"
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
             />
           </div>

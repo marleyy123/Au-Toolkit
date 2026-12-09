@@ -1,5 +1,5 @@
 import { Select } from '../../../../components/ui/Select';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   InstagramActivityData,
   InstagramActivityNotification,
@@ -7,8 +7,9 @@ import {
   CharacterPreset,
 } from '../../../../types';
 import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
 import { useLanguage } from '../../../../context/LanguageContext';
-import { Plus, Trash2, ArrowUp, ArrowDown, User, Heart, Bell, Moon, Sun, Smartphone, Square, RectangleVertical } from 'lucide-react';
+import { Plus, Trash2, ArrowUp, ArrowDown, User, Bell, Moon, Sun, Smartphone, Square, RectangleVertical, Palette } from 'lucide-react';
 
 interface Props {
   data: InstagramActivityData;
@@ -34,6 +35,7 @@ export const InstagramActivityForm: React.FC<Props> = ({
   onRenameCharacter,
 }) => {
   const { t, isId } = useLanguage();
+  const [activeTab, setActiveTab] = useState<'notifications' | 'requests' | 'theme'>('notifications');
   const updateField = <K extends keyof InstagramActivityData>(key: K, value: InstagramActivityData[K]) => {
     onChange({ ...data, [key]: value });
   };
@@ -46,9 +48,9 @@ export const InstagramActivityForm: React.FC<Props> = ({
       avatarUrl: '',
       hasStory: false,
       actionText: '',
-      timestamp: '3m',
+      timestamp: '',
       section: 'Today',
-      buttonText: 'Follow back',
+      buttonText: '',
       isFollowing: false,
     };
     onChange({
@@ -94,7 +96,23 @@ export const InstagramActivityForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          {
+            id: 'notifications',
+            label: isId ? 'Daftar Notifikasi' : 'Notifications',
+            icon: <Bell className="w-3.5 h-3.5" />,
+            count: data.notifications?.length || undefined,
+          },
+          { id: 'requests', label: isId ? 'Permintaan Ikuti' : 'Follow Requests', icon: <User className="w-3.5 h-3.5" /> },
+          { id: 'theme', label: isId ? 'Tema & Rasio' : 'Theme & Ratio', icon: <Palette className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
       {/* Global Theme & Header Options */}
+      {activeTab === 'theme' && (
       <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-sm">
         <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-2">
           <Moon className="w-4 h-4 text-purple-600" />
@@ -176,8 +194,10 @@ export const InstagramActivityForm: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* Follow Requests Section Config */}
+      {activeTab === 'requests' && (
       <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-sm">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-2">
@@ -243,8 +263,10 @@ export const InstagramActivityForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* Notifications Builder */}
+      {activeTab === 'notifications' && (
       <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-sm">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-2">
@@ -495,6 +517,7 @@ export const InstagramActivityForm: React.FC<Props> = ({
           ))}
         </div>
       </div>
+      )}
 
       {/* Save Profile Button */}
       <SaveProfileButton onSave={onSaveProfile} />

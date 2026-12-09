@@ -40,8 +40,9 @@ export const InstagramProfilePreview: React.FC<Props> = ({ data, previewRef }) =
 
   const [activeTab, setActiveTab] = React.useState<'grid' | 'reels' | 'tagged'>('grid');
 
-  const igTheme = getInstagramThemeStyle(theme);
-  const isDark = theme === 'dark' || theme === 'sunset-glow' || theme === 'berry-rush';
+  const safeTheme = theme === 'dark' ? 'dark' : 'light';
+  const igTheme = getInstagramThemeStyle(safeTheme);
+  const isDark = safeTheme === 'dark';
 
   const themeClasses = `${igTheme.bgClass} ${igTheme.textClass}`;
   const subtextClass = isDark ? 'text-neutral-400' : 'text-neutral-500';

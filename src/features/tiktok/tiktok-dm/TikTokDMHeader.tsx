@@ -229,7 +229,7 @@ export const TikTokDMHeader: React.FC<TikTokDMHeaderProps> = ({
                 <InlineEditableText
                   value={groupMembers}
                   emptyDisplay={canEdit ? (isId ? 'Anggota grup...' : 'Group members...') : ''}
-                  placeholder="Raka, Nadya, Bima"
+                  placeholder={isId ? 'Anggota 1, Anggota 2' : 'Member 1, Member 2'}
                   onSave={canEdit ? (val) => onPatchConversation({ groupMembers: val }) : undefined}
                   className="inline-block truncate max-w-full"
                   inputClassName="text-[11px] max-w-[160px]"

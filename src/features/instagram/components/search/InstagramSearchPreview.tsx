@@ -12,12 +12,13 @@ interface Props {
 }
 
 export const InstagramSearchPreview: React.FC<Props> = ({ data, previewRef, onChange }) => {
-  const igTheme = getInstagramThemeStyle(data?.theme);
+  const safeTheme = data?.theme === 'dark' ? 'dark' : 'light';
+  const igTheme = getInstagramThemeStyle(safeTheme);
   const results = data?.recentSearches?.length
     ? data.recentSearches
     : [
-        { id: '1', username: 'alex_au', subtitle: 'Alex • Following', avatar: DEFAULT_AVATAR, verified: true },
-        { id: '2', username: 'mina.kim', subtitle: 'Mina Kim', avatar: DEFAULT_AVATAR, verified: false },
+        { id: '1', username: 'username', subtitle: 'Display Name • Following', avatar: DEFAULT_AVATAR, verified: true },
+        { id: '2', username: 'account_2', subtitle: 'Display Name', avatar: DEFAULT_AVATAR, verified: false },
       ];
 
   return (
@@ -28,7 +29,7 @@ export const InstagramSearchPreview: React.FC<Props> = ({ data, previewRef, onCh
       style={{ borderRadius: 'var(--preview-corner-radius, 0px)' }}
     >
       {/* Search Bar */}
-      <div className="px-3 py-3 flex items-center gap-2.5">
+      <div className={`px-3 py-3 flex items-center gap-2.5 border-b ${igTheme.borderClass}`}>
         <ArrowLeft className="w-5 h-5 shrink-0" />
         <div className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-xl ${igTheme.cardClass} border ${igTheme.borderClass}`}>
           <Search className={`w-4 h-4 shrink-0 ${igTheme.subtextClass}`} />
@@ -41,20 +42,6 @@ export const InstagramSearchPreview: React.FC<Props> = ({ data, previewRef, onCh
           </div>
           {data?.query && <X className={`w-4 h-4 shrink-0 ${igTheme.subtextClass}`} />}
         </div>
-      </div>
-
-      {/* Filter Tabs */}
-      <div className={`px-3 pb-2 flex items-center gap-2 border-b ${igTheme.borderClass} text-xs font-semibold`}>
-        {(['Top', 'Accounts', 'Audio', 'Tags', 'Places'] as const).map((tab, idx) => (
-          <span
-            key={tab}
-            className={`px-3 py-1 rounded-lg ${
-              idx === 0 ? 'bg-purple-600 text-white' : `${igTheme.cardClass} ${igTheme.subtextClass}`
-            }`}
-          >
-            {tab}
-          </span>
-        ))}
       </div>
 
       {/* Results List */}
@@ -71,6 +58,7 @@ export const InstagramSearchPreview: React.FC<Props> = ({ data, previewRef, onCh
                 <div className="flex items-center gap-1 text-[13.5px] font-bold truncate">
                   <InlineEditableText
                     value={item.username}
+                    placeholder="username"
                     onChange={
                       onChange
                         ? (v) => {
@@ -86,6 +74,7 @@ export const InstagramSearchPreview: React.FC<Props> = ({ data, previewRef, onCh
                 <div className={`text-[12px] truncate ${igTheme.subtextClass}`}>
                   <InlineEditableText
                     value={item.subtitle}
+                    placeholder="Display Name"
                     onChange={
                       onChange
                         ? (v) => {

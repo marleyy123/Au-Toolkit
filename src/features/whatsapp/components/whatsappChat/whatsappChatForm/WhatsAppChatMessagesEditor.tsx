@@ -1,8 +1,22 @@
 import React, { useState } from 'react';
 import { WhatsAppChatData, WhatsAppChatMessage } from '../../../../../types';
-import { Plus, Smile, Image as ImageIcon, Phone, Video, Calendar, Mail, ShieldAlert, Contact } from 'lucide-react';
+import {
+  Smile,
+  Image as ImageIcon,
+  Calendar,
+  Mail,
+  ShieldAlert,
+  User,
+  MessageSquare,
+  Mic,
+} from 'lucide-react';
 import { useLanguage } from '../../../../../context/LanguageContext';
-import { Mic } from 'lucide-react';
+import { useTheme } from '../../../../../context/ThemeContext';
+import {
+  ChatFormQuickAddBar,
+  QuickAddMissedCallIcon,
+  QuickAddMissedVideoIcon,
+} from '../../../../../components/ChatFormQuickAddBar';
 import { voiceNoteDefaults } from '../../../voiceNote';
 import { isWhatsAppMessageDivider, resolveWhatsAppGroupSenders } from '../../../messageSenders';
 import type { ChatSectionProps } from './whatsAppChatFormTypes';
@@ -14,12 +28,12 @@ import { SAMPLE_STICKERS } from './whatsAppChatFormConstants';
 import { getLastMessageTime, cascadeMessageTime } from '../../../../../utils/chatTimeUtils';
 export const WhatsAppChatMessagesEditor: React.FC<ChatSectionProps> = ({ data, onChange }) => {
   const { isId } = useLanguage();
+  const { isDark: isEditorDark } = useTheme();
   const [openSenderNameIds, setOpenSenderNameIds] = useState<Record<string, boolean>>({});
   const [openReplyBoxIds, setOpenReplyBoxIds] = useState<Record<string, boolean>>({});
   const updateField = <K extends keyof WhatsAppChatData>(key: K, value: WhatsAppChatData[K]) => {
     onChange({ ...data, [key]: value });
   };
-  const [activeActionBtn, setActiveActionBtn] = useState<'date_divider' | 'unread_divider' | null>(null);
   // Add Message
   const handleAddMessage = (sender: 'incoming' | 'outgoing', type: 'text' | 'image' | 'sticker' | 'voice_note' | 'contact' = 'text') => {
     const lastMessage = data.isGroupChat ? resolveWhatsAppGroupSenders(data.messages || []).at(-1) : undefined;
@@ -72,86 +86,25 @@ export const WhatsAppChatMessagesEditor: React.FC<ChatSectionProps> = ({ data, o
   };
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-4 shadow-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-2 gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => handleAddMessage('incoming', 'text')}
-            className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-purple-600 active:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 border border-slate-200 shadow-2xs cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            {/* <span>{isId ? 'Kamu (Kiri)' : 'You (Left)'}</span> */}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleAddMessage('outgoing', 'text')}
-            className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-purple-600 active:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 border border-slate-200 shadow-2xs cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{isId ? 'Aku (Kanan)' : 'Me (Right)'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleAddMessage('incoming', 'image')}
-            className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-purple-600 active:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 border border-slate-200 shadow-2xs cursor-pointer"
-          >
-            <ImageIcon className="w-3.5 h-3.5 text-blue-500" />
-            <span>{isId ? 'Foto (Kiri)' : 'Photo (Left)'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleAddMessage('outgoing', 'image')}
-            className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-purple-600 active:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 border border-slate-200 shadow-2xs cursor-pointer"
-          >
-            <ImageIcon className="w-3.5 h-3.5 text-emerald-500" />
-            <span>{isId ? 'Foto (Kanan)' : 'Photo (Right)'}</span>
-          </button>
-          {(['incoming', 'outgoing'] as const).map(sender => (
-            <button key={`contact-${sender}`} type="button" onClick={() => handleAddMessage(sender, 'contact')}
-              className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-purple-600 active:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 border border-slate-200 shadow-2xs cursor-pointer">
-              <Contact className="w-3.5 h-3.5 text-blue-500" />
-              <span>{isId ? `Kontak (${sender === 'incoming' ? 'Kiri' : 'Kanan'})` : `Contact (${sender === 'incoming' ? 'Left' : 'Right'})`}</span>
-            </button>
-          ))}
-          {(['incoming', 'outgoing'] as const).map(sender => (
-            <button key={`vn-${sender}`} type="button" onClick={() => handleAddMessage(sender, 'voice_note')}
-              className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-purple-600 active:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 border border-slate-200 shadow-2xs cursor-pointer">
-              <Mic className="w-3.5 h-3.5 text-emerald-500" />
-              <span>{isId ? `VN (${sender === 'incoming' ? 'Kiri' : 'Kanan'})` : `Voice Note (${sender === 'incoming' ? 'Left' : 'Right'})`}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              const newMessage: WhatsAppChatMessage = {
-                id: 'wa-sys-' + Date.now(),
-                sender: 'system',
-                type: 'system',
-                text: 'You blocked this contact.',
-                systemAction: 'blocked',
-                systemGap: 12,
-                time: '',
-              };
-              updateField('messages', [...(data.messages || []), newMessage]);
-            }}
-            className="px-2.5 py-1.5 bg-amber-700 hover:bg-amber-800 active:bg-purple-600 text-white text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 shadow-xs cursor-pointer"
-          >
-            <ShieldAlert className="w-3.5 h-3.5" />
-            <span>{isId ? 'Pesan Sistem (Blocked)' : 'System Notice'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleAddMessage('incoming', 'sticker')}
-            className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 active:bg-purple-600 active:text-white text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 border border-slate-200 shadow-2xs cursor-pointer"
-          >
-            <Smile className="w-3.5 h-3.5" />
-            <span>{isId ? 'Stiker' : 'Sticker'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveActionBtn('date_divider');
-              setTimeout(() => setActiveActionBtn(null), 1200);
+      <div className="border-b border-slate-100 pb-3">
+        <ChatFormQuickAddBar
+          isDark={isEditorDark}
+          leftLabel={isId ? 'Kiri (Mereka)' : 'You'}
+          rightLabel={isId ? 'Kanan (Saya)' : 'Me'}
+          items={[
+            { id: 'text', label: isId ? 'Pesan' : 'Message', bg: '#7c3aed', icon: <MessageSquare className="w-4.5 h-4.5" /> },
+            { id: 'image', label: isId ? 'Foto' : 'Photo', bg: '#2563eb', icon: <ImageIcon className="w-4.5 h-4.5" /> },
+            { id: 'voice_note', label: isId ? 'Suara' : 'Voice', bg: '#0d9488', icon: <Mic className="w-4.5 h-4.5" /> },
+            { id: 'contact', label: isId ? 'Kontak' : 'Contact', bg: '#0284c7', icon: <User className="w-4.5 h-4.5" /> },
+            { id: 'sticker', label: isId ? 'Stiker' : 'Sticker', bg: '#ec4899', icon: <Smile className="w-4.5 h-4.5" /> },
+            { id: 'missed_voice_call', label: isId ? 'Tak Terjawab' : 'Missed', bg: '#e11d48', icon: <QuickAddMissedCallIcon /> },
+            { id: 'missed_video_call', label: isId ? 'Vid Tak Terjawab' : 'Missed Vid', bg: '#dc2626', icon: <QuickAddMissedVideoIcon bg="#dc2626" /> },
+            { id: 'date_divider', label: isId ? 'Tanggal' : 'Date', bg: '#059669', icon: <Calendar className="w-4.5 h-4.5" />, requiresSide: false },
+            { id: 'unread_divider', label: isId ? 'Belum Dibaca' : 'Unread', bg: '#047857', icon: <Mail className="w-4.5 h-4.5" />, requiresSide: false },
+            { id: 'system', label: isId ? 'Sistem' : 'System', bg: '#d97706', icon: <ShieldAlert className="w-4.5 h-4.5" />, requiresSide: false },
+          ]}
+          onAdd={(id, side) => {
+            if (id === 'date_divider') {
               const newMessage: WhatsAppChatMessage = {
                 id: 'wa-date-' + Date.now(),
                 sender: 'system',
@@ -160,20 +113,9 @@ export const WhatsAppChatMessagesEditor: React.FC<ChatSectionProps> = ({ data, o
                 time: '',
               };
               updateField('messages', [...(data.messages || []), newMessage]);
-            }}
-            className={`px-2.5 py-1.5 text-white text-xs font-bold rounded-lg transition-all flex items-center space-x-1 shadow-xs cursor-pointer active:scale-95 ${activeActionBtn === 'date_divider'
-              ? 'bg-purple-600 ring-2 ring-purple-400 shadow-purple-200 dark:shadow-purple-950'
-              : 'bg-emerald-600 hover:bg-emerald-700 active:bg-purple-600'
-              }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>{isId ? 'Pemisah Tanggal' : 'Date Divider'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveActionBtn('unread_divider');
-              setTimeout(() => setActiveActionBtn(null), 1200);
+              return;
+            }
+            if (id === 'unread_divider') {
               const newMessage: WhatsAppChatMessage = {
                 id: 'wa-unread-' + Date.now(),
                 sender: 'system',
@@ -185,54 +127,50 @@ export const WhatsAppChatMessagesEditor: React.FC<ChatSectionProps> = ({ data, o
                 time: '',
               };
               updateField('messages', [...(data.messages || []), newMessage]);
-            }}
-            className={`px-2.5 py-1.5 text-white text-xs font-bold rounded-lg transition-all flex items-center space-x-1 shadow-xs cursor-pointer active:scale-95 ${activeActionBtn === 'unread_divider'
-              ? 'bg-purple-600 ring-2 ring-purple-400 shadow-purple-200 dark:shadow-purple-950'
-              : 'bg-emerald-600 hover:bg-emerald-700 active:bg-purple-600'
-              }`}
-          >
-            <Mail className="w-3.5 h-3.5" />
-            <span>{isId ? 'Pesan Belum Dibaca' : 'Unread Divider'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
+              return;
+            }
+            if (id === 'system') {
+              const newMessage: WhatsAppChatMessage = {
+                id: 'wa-sys-' + Date.now(),
+                sender: 'system',
+                type: 'system',
+                text: 'You blocked this contact.',
+                systemAction: 'blocked',
+                systemGap: 12,
+                time: '',
+              };
+              updateField('messages', [...(data.messages || []), newMessage]);
+              return;
+            }
+            if (id === 'missed_voice_call') {
               const newMessage: WhatsAppChatMessage = {
                 id: 'wa-msg-' + Date.now(),
-                sender: 'incoming',
+                sender: side,
                 type: 'missed_voice_call',
                 text: isId ? 'Panggilan suara tak terjawab' : 'Missed voice call',
                 time: '',
-                senderName: data.isGroupChat ? 'Siti' : undefined,
+                senderName: data.isGroupChat && side === 'incoming' ? 'Siti' : undefined,
                 senderColor: '#E542A3',
               };
               updateField('messages', [...(data.messages || []), newMessage]);
-            }}
-            className="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 shadow-xs cursor-pointer"
-          >
-            <Phone className="w-3.5 h-3.5" />
-            <span>{isId ? 'Panggilan Suara' : 'Missed Voice'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
+              return;
+            }
+            if (id === 'missed_video_call') {
               const newMessage: WhatsAppChatMessage = {
                 id: 'wa-msg-' + Date.now(),
-                sender: 'incoming',
+                sender: side,
                 type: 'missed_video_call',
                 text: isId ? 'Panggilan video tak terjawab' : 'Missed video call',
                 time: '',
-                senderName: data.isGroupChat ? 'Budi' : undefined,
+                senderName: data.isGroupChat && side === 'incoming' ? 'Budi' : undefined,
                 senderColor: '#2196F3',
               };
               updateField('messages', [...(data.messages || []), newMessage]);
-            }}
-            className="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center space-x-1 shadow-xs cursor-pointer"
-          >
-            <Video className="w-3.5 h-3.5" />
-            <span>{isId ? 'Panggilan Video' : 'Missed Video'}</span>
-          </button>
-        </div>
+              return;
+            }
+            handleAddMessage(side, id as 'text' | 'image' | 'sticker' | 'voice_note' | 'contact');
+          }}
+        />
       </div>
 
       {/* Message Items List */}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DEFAULT_AVATAR } from '../../../../data/defaultTemplates';
 import { TikTokCommentsData, TikTokCommentItem } from './TikTokCommentsForm';
 import { InlineEditableText } from '../../../../components/InlinePreviewControls';
+import { renderEmojiText } from '../../../../utils/emojiUtils';
 import { X, Heart, Send, Smile, AtSign } from 'lucide-react';
 
 interface Props {
@@ -16,8 +17,8 @@ export const TikTokCommentsPreview: React.FC<Props> = ({ data, previewRef, onCha
   const comments = data?.comments?.length
     ? data.comments
     : [
-        { id: '1', username: 'mina.kim', avatar: DEFAULT_AVATAR, text: 'Wait is this real?? 😭', time: '2m', likes: '412', isLiked: true },
-        { id: '2', username: 'alex_au', avatar: DEFAULT_AVATAR, text: 'Part 2 please!!', time: '10m', likes: '89', isLiked: false },
+        { id: '1', username: 'username_1', avatar: DEFAULT_AVATAR, text: 'Wait is this real?? 😭', time: '2m', likes: '412', isLiked: true },
+        { id: '2', username: 'username_2', avatar: DEFAULT_AVATAR, text: 'Part 2 please!!', time: '10m', likes: '89', isLiked: false },
       ];
 
   const handleAddInlineComment = () => {
@@ -49,7 +50,9 @@ export const TikTokCommentsPreview: React.FC<Props> = ({ data, previewRef, onCha
         <div className="w-5" />
         <span className="text-[13px] font-bold">
           <InlineEditableText
-            value={data?.totalComments || '1,248 comments'}
+            value={data?.totalComments ?? ''}
+            emptyDisplay="comments"
+            placeholder="comments"
             onChange={onChange ? (v) => onChange({ ...data, totalComments: v }) : undefined}
           />
         </span>
@@ -63,11 +66,13 @@ export const TikTokCommentsPreview: React.FC<Props> = ({ data, previewRef, onCha
             <img src={cm.avatar || DEFAULT_AVATAR} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
             <div className="flex-1 min-w-0">
               <div className={`text-[12px] font-semibold ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>
-                {cm.username}
+                {renderEmojiText(cm.username || 'username')}
               </div>
               <div className="text-[13.5px] leading-snug mt-0.5">
                 <InlineEditableText
                   value={cm.text}
+                  emptyDisplay="Comment text..."
+                  placeholder="Comment text..."
                   onChange={
                     onChange
                       ? (v) => {

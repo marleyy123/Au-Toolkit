@@ -114,7 +114,7 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
   };
 
   return (
-    <div className={`${isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'} border rounded-xl p-3.5 shadow-xs mb-4 relative z-10 transition-colors`}>
+    <div className={`${isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'} border rounded-xl p-3.5 shadow-xs mb-4 relative transition-colors`}>
       {/* Top Header: Title on Left, Standalone "+ Add Folder" Action Button on Right */}
       <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
         <span className={`text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-700'} uppercase tracking-wider flex items-center space-x-1.5`}>
@@ -124,7 +124,7 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
 
         <div className="flex items-center gap-1.5 flex-wrap">
           {onAddSubFolder && (
-            <div className="relative" ref={subMenuRef}>
+            <div ref={subMenuRef}>
               <button
                 type="button"
                 id="add-subfolder-button"
@@ -135,59 +135,17 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
                   setSubMenuOpen((prev) => !prev);
                 }}
                 className={`cursor-pointer text-xs font-semibold flex items-center space-x-1.5 transition-all border px-2.5 py-1.5 rounded-lg active:scale-95 shadow-xs shrink-0 select-none ${
-                  isDark
-                    ? 'bg-slate-800 hover:bg-slate-700 text-purple-300 border-slate-700'
-                    : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200'
+                  subMenuOpen
+                    ? 'bg-purple-600 text-white border-purple-500'
+                    : isDark
+                      ? 'bg-slate-800 hover:bg-slate-700 text-purple-300 border-slate-700'
+                      : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200'
                 }`}
               >
                 <FolderPlus className="w-3.5 h-3.5 shrink-0" />
-                <span>Add Sub Folder In</span>
-                <ChevronDown className="w-3 h-3 opacity-75" />
+                <span>{language === 'id' ? 'Tambah Sub-folder' : 'Add Sub-folder'}</span>
+                <ChevronDown className={`w-3 h-3 opacity-75 transition-transform ${subMenuOpen ? 'rotate-180' : ''}`} />
               </button>
-
-              {subMenuOpen && (
-                <div
-                  className={`absolute right-0 mt-1.5 w-56 rounded-xl border shadow-xl p-1.5 z-50 ${
-                    isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800'
-                  }`}
-                >
-                  <div className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    {language === 'id'
-                      ? `Di dalam ${activeParentFolder?.name || 'Folder 1'}`
-                      : `Inside ${activeParentFolder?.name || 'Folder 1'}`}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCreateSubFolder('copy')}
-                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${
-                      isDark ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-purple-50 text-slate-700'
-                    }`}
-                  >
-                    <Copy className="w-3.5 h-3.5 text-purple-500 shrink-0" />
-                    <div className="flex flex-col">
-                      <span>Copy Paste</span>
-                      <span className={`text-[10px] font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        {language === 'id' ? 'Salin isi folder induk' : 'Duplicate parent folder data'}
-                      </span>
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleCreateSubFolder('blank')}
-                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors ${
-                      isDark ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-purple-50 text-slate-700'
-                    }`}
-                  >
-                    <FilePlus2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <div className="flex flex-col">
-                      <span>From Streaks (Blank)</span>
-                      <span className={`text-[10px] font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        {language === 'id' ? 'Mulai dari template kosong' : 'Start with a blank template'}
-                      </span>
-                    </div>
-                  </button>
-                </div>
-              )}
             </div>
           )}
 
@@ -205,6 +163,62 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Inline Full-Width Sub-folder Mode Chooser (prevents horizontal overflow/cropping on narrow panels) */}
+      {onAddSubFolder && subMenuOpen && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={`mb-3 rounded-xl border p-2.5 text-xs ${
+            isDark
+              ? 'bg-slate-800/90 border-purple-700/70 text-slate-100'
+              : 'bg-purple-50/70 border-purple-200 text-slate-800'
+          }`}
+        >
+          <div className={`mb-2 px-0.5 text-[10.5px] font-bold uppercase tracking-wider flex items-center justify-between gap-2 ${isDark ? 'text-purple-300' : 'text-purple-700'}`}>
+            <span className="truncate">
+              {language === 'id'
+                ? `Tambah Sub-folder di "${activeParentFolder?.name || 'Folder 1'}"`
+                : `Add Sub-folder inside "${activeParentFolder?.name || 'Folder 1'}"`}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => handleCreateSubFolder('copy')}
+              className={`w-full text-left p-2.5 rounded-lg border text-xs font-semibold flex items-start gap-2 transition-all cursor-pointer ${
+                isDark
+                  ? 'bg-slate-900/90 hover:bg-purple-950/60 border-purple-600/60 hover:border-purple-400 text-slate-100'
+                  : 'bg-white hover:bg-purple-100/60 border-purple-300 hover:border-purple-500 text-slate-800 shadow-2xs'
+              }`}
+            >
+              <Copy className="w-4 h-4 mt-0.5 text-purple-500 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <div className="font-bold leading-snug break-words">Copy Paste</div>
+                <div className={`text-[10.5px] font-normal leading-snug mt-0.5 break-words ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {language === 'id' ? 'Salin isi data dari folder induk' : 'Duplicate parent folder data'}
+                </div>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCreateSubFolder('blank')}
+              className={`w-full text-left p-2.5 rounded-lg border text-xs font-semibold flex items-start gap-2 transition-all cursor-pointer ${
+                isDark
+                  ? 'bg-slate-900/80 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-200'
+                  : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-400 text-slate-700 shadow-2xs'
+              }`}
+            >
+              <FilePlus2 className="w-4 h-4 mt-0.5 text-emerald-500 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <div className="font-bold leading-snug break-words">Plain</div>
+                <div className={`text-[10.5px] font-normal leading-snug mt-0.5 break-words ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {language === 'id' ? 'Mulai dari template kosong (polos)' : 'Start with a clean blank template'}
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Navigation Folder Tabs */}
       <div className="flex flex-wrap items-center gap-2 pb-0.5" role="tablist" data-no-swipe="true">

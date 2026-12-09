@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Check, X } from 'lucide-react';
+import { renderEmojiText } from '../utils/emojiUtils';
 
 interface InlineEditableTextProps {
   value: string;
@@ -68,7 +69,7 @@ export const InlineEditableText: React.FC<InlineEditableTextProps> = ({
   if (!commitHandler || disabled) {
     return (
       <Tag className={className} style={style}>
-        {shownText ? (renderDisplay ? renderDisplay(shownText) : shownText) : placeholder}
+        {shownText ? (renderDisplay ? renderDisplay(shownText) : renderEmojiText(shownText)) : renderEmojiText(placeholder)}
       </Tag>
     );
   }
@@ -156,7 +157,7 @@ export const InlineEditableText: React.FC<InlineEditableTextProps> = ({
       className={`cursor-text rounded hover:outline hover:outline-1 hover:outline-purple-400/60 hover:bg-purple-500/5 transition-colors ${className}`}
       style={style}
     >
-      {shownText ? (renderDisplay ? renderDisplay(shownText) : shownText) : <span className="opacity-45 italic">{placeholder}</span>}
+      {shownText ? (renderDisplay ? renderDisplay(shownText) : renderEmojiText(shownText)) : <span className="opacity-45 italic">{renderEmojiText(placeholder)}</span>}
     </Tag>
   );
 };

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { InstagramStoryViewersData, InstagramStoryViewerItem, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
-import { Plus, Trash2, Heart, Users } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { Plus, Trash2, Heart, Users, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../../../../context/LanguageContext';
 
 interface Props {
@@ -29,6 +30,7 @@ export const InstagramStoryViewersForm: React.FC<Props> = ({
 }) => {
   const { language } = useLanguage();
   const isId = language === 'id';
+  const [activeTab, setActiveTab] = useState<'viewers' | 'slides'>('viewers');
 
   const updateField = <K extends keyof InstagramStoryViewersData>(key: K, value: InstagramStoryViewersData[K]) => {
     onChange({ ...data, [key]: value });
@@ -127,7 +129,26 @@ export const InstagramStoryViewersForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          {
+            id: 'viewers',
+            label: isId ? 'Daftar Penonton' : 'Viewers List',
+            icon: <Users className="w-3.5 h-3.5" />,
+            count: data.viewers?.length || undefined,
+          },
+          {
+            id: 'slides',
+            label: isId ? 'Slide & Tema' : 'Slides & Theme',
+            icon: <ImageIcon className="w-3.5 h-3.5" />,
+          },
+        ]}
+      />
+
       {/* 1. Main Story Settings & Theme */}
+      {activeTab === 'slides' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
           {isId ? 'Pengaturan Penonton Cerita' : 'Story Viewers Settings'}
@@ -243,8 +264,10 @@ export const InstagramStoryViewersForm: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* 2. Dynamic Viewers List */}
+      {activeTab === 'viewers' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center space-x-1.5">
@@ -338,6 +361,7 @@ export const InstagramStoryViewersForm: React.FC<Props> = ({
           )}
         </div>
       </div>
+      )}
 
       {/* Save Profile Button */}
       {onSaveProfile && <SaveProfileButton onSave={onSaveProfile} />}

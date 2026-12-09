@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TikTokFypData, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
 import { useLanguage } from '../../../../context/LanguageContext';
 import {
   Image as ImageIcon,
@@ -39,6 +40,7 @@ export const TikTokFypForm: React.FC<Props> = ({
   onRenameCharacter,
 }) => {
   const { isId } = useLanguage();
+  const [activeTab, setActiveTab] = useState<'media' | 'sound' | 'engage'>('media');
   const updateField = <K extends keyof TikTokFypData>(
     key: K,
     value: TikTokFypData[K]
@@ -59,7 +61,18 @@ export const TikTokFypForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'media', label: isId ? 'Media & Post' : 'Media & Post', icon: <ImageIcon className="w-3.5 h-3.5" /> },
+          { id: 'sound', label: isId ? 'Suara & Repost' : 'Sound & Repost', icon: <Music2 className="w-3.5 h-3.5" /> },
+          { id: 'engage', label: isId ? 'Interaksi & Nav' : 'Engagement & Nav', icon: <Heart className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
       {/* 1. Post Media & Creator Profile */}
+      {activeTab === 'media' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center space-x-1.5">
           <ImageIcon className="w-4 h-4 text-purple-500" />
@@ -175,7 +188,10 @@ export const TikTokFypForm: React.FC<Props> = ({
           />
         </div>
       </div>
+      )}
 
+      {activeTab === 'sound' && (
+      <>
       {/* 2. Sound / Music Details */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center space-x-1.5">
@@ -253,7 +269,11 @@ export const TikTokFypForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      </>
+      )}
 
+      {activeTab === 'engage' && (
+      <>
       {/* 4. Engagement Counters & Interactions */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center space-x-1.5">
@@ -412,6 +432,8 @@ export const TikTokFypForm: React.FC<Props> = ({
           </button>
         </div>
       </div>
+      </>
+      )}
 
       {/* Save Profile Button */}
       {onSaveProfile && (

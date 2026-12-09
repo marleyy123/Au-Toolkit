@@ -17,6 +17,7 @@ import { ChatBubbleShiftControls } from '../../../components/ChatBubbleShiftCont
 import {
   renderChatFormattedTextWithAppleEmojis,
   renderFormattedTextWithAppleEmojis,
+  renderIosEmojis,
 } from '../../../utils/emojiUtils';
 import {
   ChatCallCard,
@@ -201,7 +202,7 @@ export const TikTokDMMessageRow: React.FC<TikTokDMMessageRowProps> = ({
           style={{ color: customSecTextColor, fontSize: scaleFont(11.5) }}
           className={`font-medium tracking-tight ${!customSecTextColor ? mutedText : ''}`}
         >
-          {msg.text || (isId ? 'Cerita tidak tersedia.' : 'Story unavailable.')}
+          {renderIosEmojis(msg.text || (isId ? 'Cerita tidak tersedia.' : 'Story unavailable.'))}
         </span>
       </div>
     );
@@ -339,7 +340,7 @@ export const TikTokDMMessageRow: React.FC<TikTokDMMessageRowProps> = ({
         style={{ color: effectiveSenderColor, fontSize: scaleFont(11) }}
         className="font-medium leading-tight mb-0.5 ml-9 select-none"
       >
-        {msg.senderName?.trim() || (isId ? 'Pengirim' : 'Sender')}
+        {renderIosEmojis(msg.senderName?.trim() || (isId ? 'Pengirim' : 'Sender'))}
       </span>
     );
 
@@ -668,7 +669,7 @@ export const TikTokDMMessageRow: React.FC<TikTokDMMessageRowProps> = ({
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
                 {msg.videoCaption && (
                   <div className="absolute top-3 inset-x-3 text-center text-white text-[11.5px] font-medium drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] z-10 line-clamp-2">
-                    {msg.videoCaption}
+                    {renderIosEmojis(msg.videoCaption)}
                   </div>
                 )}
                 <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">

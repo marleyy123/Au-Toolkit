@@ -1,6 +1,7 @@
 import React from 'react';
 import { WhatsAppChatData } from '../../../../../types';
 import { DEFAULT_AVATAR } from '../../../../../data/defaultTemplates';
+import { InlineEditableText, stopCanvasDrag, triggerImageFilePicker } from '../../../../../components/InlinePreviewControls';
 import { renderIosEmojis } from './whatsAppPreviewHelpers';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   effectiveHeaderSecText: string;
   isAndroid: boolean;
   language: string;
+  onChange?: (updated: WhatsAppChatData) => void;
 }
 
 export const WhatsAppChatHeader: React.FC<Props> = ({
@@ -21,6 +23,7 @@ export const WhatsAppChatHeader: React.FC<Props> = ({
   effectiveHeaderSecText,
   isAndroid,
   language,
+  onChange,
 }) => {
   const {
     contactName = '',
@@ -28,6 +31,7 @@ export const WhatsAppChatHeader: React.FC<Props> = ({
     statusText = '',
     isGroupChat = false,
     groupParticipants = '',
+    showContactStatus = true,
   } = data;
 
   return (
@@ -45,7 +49,7 @@ export const WhatsAppChatHeader: React.FC<Props> = ({
           type="button"
           style={{ color: effectiveHeaderIconColor }}
           className="hover:opacity-80 transition-opacity p-1 flex items-center justify-center shrink-0 cursor-pointer"
-          title="Back"
+          title={language === 'id' ? 'Kembali' : 'Back'}
         >
           {isAndroid ? (
             <svg className="w-5.5 h-5.5 fill-current" viewBox="0 0 24 24">
@@ -59,7 +63,19 @@ export const WhatsAppChatHeader: React.FC<Props> = ({
         </button>
 
         <div className="flex items-center space-x-2 ml-0.5 min-w-0">
-          <div className="w-8.5 h-8.5 rounded-full overflow-hidden bg-slate-200 shrink-0">
+          <div
+            onPointerDown={onChange ? stopCanvasDrag : undefined}
+            onMouseDown={onChange ? stopCanvasDrag : undefined}
+            onClick={(e) => {
+              if (!onChange) return;
+              e.stopPropagation();
+              triggerImageFilePicker((url) => onChange({ ...data, contactAvatar: url }));
+            }}
+            title={onChange ? (language === 'id' ? 'Klik untuk ganti foto profil' : 'Click to change profile photo') : undefined}
+            className={`w-8.5 h-8.5 rounded-full overflow-hidden bg-slate-200 shrink-0 ${
+              onChange ? 'no-drag cursor-pointer hover:opacity-85 transition-opacity' : ''
+            }`}
+          >
             <img
               src={(contactAvatar && contactAvatar.trim() !== '') ? contactAvatar : DEFAULT_AVATAR}
               alt={contactName || 'Avatar'}
@@ -69,24 +85,48 @@ export const WhatsAppChatHeader: React.FC<Props> = ({
           <div className="flex flex-col min-w-0 justify-center">
             <h2
               style={{ color: effectiveHeaderTextColor }}
-              className="text-[14.5px] font-semibold tracking-tight leading-tight truncate max-w-[155px] block"
+              className={`text-[14.5px] font-semibold tracking-tight truncate max-w-[155px] block ${
+                showContactStatus === false ? 'leading-snug' : 'leading-tight'
+              }`}
             >
-              {renderIosEmojis(
-                (contactName && contactName.trim() !== '')
-                  ? contactName
-                  : (isGroupChat ? 'Group Name' : 'Name')
-              )}
+              <InlineEditableText
+                value={contactName}
+                emptyDisplay={isGroupChat ? (language === 'id' ? 'Nama Grup' : 'Group Name') : (language === 'id' ? 'Nama' : 'Name')}
+                placeholder={isGroupChat ? (language === 'id' ? 'Nama Grup' : 'Group Name') : (language === 'id' ? 'Nama' : 'Name')}
+                onSave={onChange ? (val) => onChange({ ...data, contactName: val }) : undefined}
+                renderDisplay={(txt) => renderIosEmojis(txt)}
+                className="inline-block truncate max-w-full"
+                inputClassName="text-[14px] font-semibold max-w-[150px]"
+              />
             </h2>
-            <span
-              style={{ color: effectiveHeaderSecText }}
-              className="text-[10.5px] font-normal leading-tight truncate max-w-[155px] -mt-0.5 opacity-90"
-            >
-              {renderIosEmojis(
-                isGroupChat
-                  ? ((groupParticipants || '').trim() !== '' ? groupParticipants : (language === 'id' ? 'Siti, Budi, Andi, Anda' : 'Siti, Budi, Andi, You'))
-                  : ((statusText || '').trim() !== '' ? statusText : (data.isOnline !== false ? 'online' : 'offline'))
-              )}
-            </span>
+            {showContactStatus !== false && (
+              <span
+                style={{ color: effectiveHeaderSecText }}
+                className="text-[10.5px] font-normal leading-tight truncate max-w-[155px] -mt-0.5 opacity-90"
+              >
+                {isGroupChat ? (
+                  <InlineEditableText
+                    value={groupParticipants || ''}
+                    emptyDisplay={language === 'id' ? 'Anggota 1, Anggota 2, Anda' : 'Member 1, Member 2, You'}
+                    placeholder={language === 'id' ? 'Anggota 1, Anggota 2, Anda' : 'Member 1, Member 2, You'}
+                    onSave={onChange ? (val) => onChange({ ...data, groupParticipants: val }) : undefined}
+                    renderDisplay={(txt) => renderIosEmojis(txt)}
+                    className="inline-block truncate max-w-full"
+                    inputClassName="text-[10.5px] font-normal max-w-[150px]"
+                  />
+                ) : (
+                  <InlineEditableText
+                    value={statusText || ''}
+                    emptyDisplay={data.isOnline !== false ? 'online' : 'offline'}
+                    placeholder={data.isOnline !== false ? 'online' : 'offline'}
+                    onSave={onChange ? (val) => onChange({ ...data, statusText: val }) : undefined}
+                    renderDisplay={(txt) => renderIosEmojis(txt)}
+                    className="inline-block truncate max-w-full"
+                    inputClassName="text-[10.5px] font-normal max-w-[150px]"
+                  />
+                )}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -96,7 +136,7 @@ export const WhatsAppChatHeader: React.FC<Props> = ({
         style={{ color: effectiveHeaderIconColor }}
         className="flex items-center space-x-3.5 pr-1.5"
       >
-        <button type="button" className="hover:opacity-80 transition-opacity cursor-pointer">
+        <button type="button" className="hover:opacity-80 transition-opacity cursor-pointer" title={language === 'id' ? 'Panggilan Video' : 'Video Call'}>
           {isAndroid ? (
             <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
               <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" />
@@ -108,7 +148,7 @@ export const WhatsAppChatHeader: React.FC<Props> = ({
             </svg>
           )}
         </button>
-        <button type="button" className="hover:opacity-80 transition-opacity cursor-pointer">
+        <button type="button" className="hover:opacity-80 transition-opacity cursor-pointer" title={language === 'id' ? 'Panggilan Suara' : 'Voice Call'}>
           {isAndroid ? (
             <svg className="w-4.5 h-4.5 fill-current" viewBox="0 0 24 24">
               <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.44-5.15-3.75-6.59-6.59l1.97-1.57c.27-.27.35-.65.24-1.01A11.36 11.36 0 0 1 8.5 4.31c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-.99-1.01z" />
@@ -119,15 +159,6 @@ export const WhatsAppChatHeader: React.FC<Props> = ({
             </svg>
           )}
         </button>
-        {isAndroid && (
-          <button type="button" className="hover:opacity-80 transition-opacity cursor-pointer">
-            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-              <circle cx="12" cy="5" r="1.8" />
-              <circle cx="12" cy="12" r="1.8" />
-              <circle cx="12" cy="19" r="1.8" />
-            </svg>
-          </button>
-        )}
       </div>
     </div>
   );

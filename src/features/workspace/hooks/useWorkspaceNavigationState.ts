@@ -6,6 +6,7 @@ import {
   getLiveCategories,
   isCategoryLive,
   isTabLive,
+  isValidPlatformCategory,
 } from '../../../config/featureFlags';
 import { ALL_PLATFORM_TABS } from '../workspaceStorage';
 
@@ -15,18 +16,12 @@ interface UseWorkspaceNavigationStateArgs {
 
 function getInitialCategory(activeTab: PlatformTab): PlatformGroup {
   try {
-    const savedCategory = localStorage.getItem('au_last_active_category') as PlatformGroup;
-    if (savedCategory) return savedCategory;
+    const savedCategory = localStorage.getItem('au_last_active_category');
+    if (isValidPlatformCategory(savedCategory) && isCategoryLive(savedCategory)) {
+      return savedCategory;
+    }
   } catch {}
-  if (activeTab === 'twitter') return 'x';
-  if (activeTab === 'whatsapp-chat' || activeTab === 'whatsapp-call' || activeTab === 'whatsapp-status' || activeTab === 'whatsapp-viewers') return 'whatsapp';
-  if (activeTab === 'tiktok-profile' || activeTab === 'tiktok-feed-live' || activeTab === 'tiktok-live' || activeTab === 'tiktok-fyp') return 'tiktok';
-  if (activeTab === 'ios-lockscreen') return 'ios';
-  if (activeTab === 'line-chat') return 'line';
-  if (activeTab === 'notes') return 'notes';
-  if (activeTab === 'push-notification') return 'notifications';
-  if (activeTab === 'spotify-card') return 'spotify';
-  return 'instagram';
+  return getCategoryForTab(activeTab);
 }
 
 export function useWorkspaceNavigationState({

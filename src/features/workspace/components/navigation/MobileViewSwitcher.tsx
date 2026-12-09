@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, PictureInPicture2 } from 'lucide-react';
+import { Eye, PictureInPicture2, SlidersHorizontal } from 'lucide-react';
 import type { AppLanguage } from '../../../../context/LanguageContext';
 import type { UiTheme } from '../../../../context/ThemeContext';
 
@@ -37,6 +37,7 @@ export const MobileViewSwitcher: React.FC<MobileViewSwitcherProps> = ({
       }`}
       title={language === 'id' ? 'Tampilkan Form Input (Geser layar ke kiri/kanan untuk beralih cepat)' : 'Show Form Input (Swipe screen left/right to toggle)'}
     >
+      <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
       <span>{language === 'id' ? 'Form Input' : 'Form Input'}</span>
     </button>
     <button

@@ -80,7 +80,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
       verified: 'none',
       content: inlineReplyText.trim(),
       timestamp: '1m',
-      likes: '0',
+      likes: '',
       isLiked: false,
       replyingTo: (handle || 'username').replace(/^@/, ''),
     };
@@ -92,12 +92,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
     setShowInlineReplyBox(false);
   };
 
-  const bodyTextSizeClass = {
-    sm: 'text-[14px]',
-    md: 'text-[16px] sm:text-[17px]',
-    lg: 'text-[19px]',
-    xl: 'text-[22px]',
-  }[previewTextSize] || 'text-[16px] sm:text-[17px]';
+  const bodyTextSizeClass = 'text-[16px] sm:text-[17px]';
 
   const isBookmarked = !!(isBookmarkedByMe || isSavedByMe);
 
@@ -266,6 +261,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               placeholder="Your text goes here..."
               multiline
               onChange={(val) => updateField('content', val)}
+              renderDisplay={(val) => renderFormattedText(val)}
               className="block w-full"
             />
           ) : (
@@ -381,15 +377,21 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
           )}
         </div>
 
-        {/* Stats Line */}
-        <div className={`py-3.5 border-t ${borderClass} text-[14px] sm:text-[15px] flex flex-wrap gap-x-6 gap-y-1`}>
-          <div>
-            <span className="font-bold text-inherit">{retweets || '6K'}</span> <span className={subtextClass}>{language === 'id' ? 'Posting Ulang' : 'Retweets'}</span>
+        {/* Stats Line (only shown when user enters interaction counts) */}
+        {((retweets && retweets.trim() !== '') || (likes && likes.trim() !== '')) && (
+          <div className={`py-3.5 border-t ${borderClass} text-[14px] sm:text-[15px] flex flex-wrap gap-x-6 gap-y-1`}>
+            {retweets && retweets.trim() !== '' && (
+              <div>
+                <span className="font-bold text-inherit">{retweets}</span> <span className={subtextClass}>{language === 'id' ? 'Posting Ulang' : 'Retweets'}</span>
+              </div>
+            )}
+            {likes && likes.trim() !== '' && (
+              <div>
+                <span className="font-bold text-inherit">{likes}</span> <span className={subtextClass}>{language === 'id' ? 'Suka' : 'Likes'}</span>
+              </div>
+            )}
           </div>
-          <div>
-            <span className="font-bold text-inherit">{likes || '40K'}</span> <span className={subtextClass}>{language === 'id' ? 'Suka' : 'Likes'}</span>
-          </div>
-        </div>
+        )}
 
         {/* Action Bar: 5 evenly distributed columns across the full width */}
         <div className={`grid grid-cols-5 items-center w-full py-2.5 px-0 border-t ${borderClass} text-[#6E7A89] bg-transparent`}>
@@ -599,9 +601,11 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
                     title="Repost"
                   >
                     <TwitterRetweetIcon className="w-4 h-4 shrink-0" />
-                    <span className="text-[12px] font-medium">
-                      {reply.retweets !== undefined && reply.retweets !== '' ? reply.retweets : '6K'}
-                    </span>
+                    {reply.retweets !== undefined && reply.retweets.trim() !== '' && (
+                      <span className="text-[12px] font-medium">
+                        {reply.retweets}
+                      </span>
+                    )}
                   </button>
 
                   {/* Like */}
@@ -614,9 +618,11 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
                     title="Like"
                   >
                     <TwitterHeartIcon filled={!!reply.isLiked} className="w-4 h-4 shrink-0" />
-                    <span className="text-[12px] font-medium">
-                      {reply.likes !== undefined && reply.likes !== '' ? reply.likes : '40K'}
-                    </span>
+                    {reply.likes !== undefined && reply.likes.trim() !== '' && (
+                      <span className="text-[12px] font-medium">
+                        {reply.likes}
+                      </span>
+                    )}
                   </button>
 
                   {/* Bookmark */}
@@ -629,9 +635,11 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
                     title="Bookmark"
                   >
                     <TwitterBookmarkIcon filled={!!reply.isBookmarked} className="w-4 h-4 shrink-0" />
-                    <span className="text-[12px] font-medium">
-                      {reply.bookmarks !== undefined && reply.bookmarks !== '' ? reply.bookmarks : '1K'}
-                    </span>
+                    {reply.bookmarks !== undefined && reply.bookmarks.trim() !== '' && (
+                      <span className="text-[12px] font-medium">
+                        {reply.bookmarks}
+                      </span>
+                    )}
                   </button>
 
                   {/* Share */}

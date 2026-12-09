@@ -1,8 +1,11 @@
 import React from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ChatDragSideIndicatorProps {
   side?: 'left' | 'right' | 'incoming' | 'outgoing' | 'me' | 'them' | null;
   visible?: boolean;
+  isId?: boolean;
   isDark?: boolean;
   [key: string]: any;
 }
@@ -10,17 +13,34 @@ interface ChatDragSideIndicatorProps {
 export const ChatDragSideIndicator: React.FC<ChatDragSideIndicatorProps> = ({
   side,
   visible,
+  isId,
 }) => {
-  if (!visible || !side) return null;
-  const isLeft = side === 'left' || side === 'incoming' || side === 'them';
+  const { isId: ctxIsId } = useLanguage();
+  if (visible === false || !side) return null;
+
+  const effectiveIsId = isId ?? ctxIsId;
+  const isOutgoing = side === 'outgoing' || side === 'right' || side === 'me';
+  const label = effectiveIsId
+    ? isOutgoing
+      ? 'Pindah ke Kanan'
+      : 'Pindah ke Kiri'
+    : isOutgoing
+      ? 'Move to Right'
+      : 'Move to Left';
+
   return (
     <div
       data-html2canvas-ignore="true"
-      className={`pointer-events-none fixed bottom-6 z-50 px-3 py-1.5 rounded-full bg-purple-600/90 text-white text-xs font-bold shadow-lg ${
-        isLeft ? 'left-6' : 'right-6'
+      data-export-ignore="true"
+      className={`pointer-events-none sticky top-2 z-40 flex w-full px-2 h-0 overflow-visible print:hidden ${
+        isOutgoing ? 'justify-end' : 'justify-start'
       }`}
     >
-      {isLeft ? '← Left (Incoming)' : 'Right (Me) →'}
+      <div className="h-6 px-2.5 rounded-full bg-purple-600/95 text-white text-[10.5px] font-semibold shadow-md backdrop-blur-xs inline-flex items-center gap-1 whitespace-nowrap">
+        {!isOutgoing && <ArrowLeft className="w-3 h-3 stroke-[2.5]" />}
+        <span>{label}</span>
+        {isOutgoing && <ArrowRight className="w-3 h-3 stroke-[2.5]" />}
+      </div>
     </div>
   );
 };

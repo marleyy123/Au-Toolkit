@@ -309,5 +309,7 @@ export const renderIosEmojis = renderEmojiText;
 export function getAppleEmojiImageUrl(emoji: string): string {
   const hex = emojiToHex(emoji);
   if (!hex) return '';
-  return `https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/${hex}.png`;
+  const localResolved = appleEmojiAssetSource.resolve(emoji, hex);
+  if (localResolved) return localResolved;
+  return `/emoji/apple/64/${hex.toLowerCase()}.png`;
 }

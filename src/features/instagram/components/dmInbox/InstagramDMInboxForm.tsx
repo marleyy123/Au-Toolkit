@@ -7,7 +7,8 @@ import {
   CharacterPreset,
   VerifiedType,
 } from '../../../../types';
-import { CharacterSelector, ImageUploader } from '../../../../components/FormControls';
+import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
 import {
   Plus,
   Trash2,
@@ -143,47 +144,26 @@ export const InstagramDMInboxForm: React.FC<InstagramDMInboxFormProps> = ({
         addLabel="+ Add Folder"
       />
 
-      {/* Sub-Navigation Section Tabs */}
-      <div className="flex flex-wrap border-b border-slate-200 dark:border-slate-800 pb-2 gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveTabSection('general')}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shrink-0 cursor-pointer ${
-            activeTabSection === 'general'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{isId ? 'Akun & Tata Letak' : 'Account & Layout'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTabSection('notes')}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shrink-0 cursor-pointer ${
-            activeTabSection === 'notes'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }`}
-        >
-          <Music className="w-3.5 h-3.5" />
-          <span>{isId ? `Baris Catatan (${data.notes?.length || 0})` : `Notes Row (${data.notes?.length || 0})`}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTabSection('conversations')}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shrink-0 cursor-pointer ${
-            activeTabSection === 'conversations'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }`}
-        >
-          <MessageCircle className="w-3.5 h-3.5" />
-          <span>{isId ? `Pesan Masuk (${data.conversations?.length || 0})` : `Inbox Messages (${data.conversations?.length || 0})`}</span>
-        </button>
-      </div>
+      {/* Sticky Sub-Navigation Section Tabs */}
+      <FormCategoryTabs
+        activeTab={activeTabSection}
+        onChange={setActiveTabSection}
+        tabs={[
+          { id: 'general', label: isId ? 'Akun & Tata Letak' : 'Account & Layout', icon: <Sparkles className="w-3.5 h-3.5" /> },
+          {
+            id: 'notes',
+            label: isId ? 'Baris Catatan' : 'Notes Row',
+            icon: <Music className="w-3.5 h-3.5" />,
+            count: data.notes?.length || undefined,
+          },
+          {
+            id: 'conversations',
+            label: isId ? 'Pesan Masuk' : 'Inbox Messages',
+            icon: <MessageCircle className="w-3.5 h-3.5" />,
+            count: data.conversations?.length || undefined,
+          },
+        ]}
+      />
 
       {/* 1. GENERAL TAB */}
       {activeTabSection === 'general' && (

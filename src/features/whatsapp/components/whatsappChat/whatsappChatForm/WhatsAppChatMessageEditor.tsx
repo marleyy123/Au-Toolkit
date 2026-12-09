@@ -307,7 +307,7 @@ export const WhatsAppChatMessageEditor: React.FC<Props> = ({ data, onChange, msg
                   type="text"
                   value={msg.senderName || ''}
                   onChange={(e) => handleUpdateMessage(index, { senderName: e.target.value })}
-                  placeholder="e.g. Siti / Budi"
+                  placeholder={isId ? 'Anggota 1' : 'Member 1'}
                   className={singleLineInputClass}
                 />
               </div>
@@ -361,6 +361,16 @@ export const WhatsAppChatMessageEditor: React.FC<Props> = ({ data, onChange, msg
                 ))}
               </div>
             </div>
+
+            {!isOutgoing && (
+              <ImageUploader
+                label={isId ? 'Foto Profil Pengirim Grup (Opsional)' : 'Group Sender Avatar (Optional)'}
+                value={msg.senderAvatar || ''}
+                onChange={(url) => handleUpdateMessage(index, { senderAvatar: url })}
+                onClear={() => handleUpdateMessage(index, { senderAvatar: '' })}
+                cropShape="round"
+              />
+            )}
           </div>
         )}
 
@@ -387,16 +397,24 @@ export const WhatsAppChatMessageEditor: React.FC<Props> = ({ data, onChange, msg
         )}
 
         {/* MISSED CALL TYPES */}
-        {(msgType === 'missed_voice_call' || msgType === 'missed_video_call') && (
+        {(msgType === 'missed_voice_call' || msgType === 'missed_video_call' || msgType === 'voice_call' || msgType === 'video_call') && (
           <div>
             <label className={`text-[11px] font-semibold block mb-0.5 ${labelColorClass}`}>
-              Missed Call Text Line
+              Call Text Line
             </label>
             <input
               type="text"
-              value={msg.text || (msgType === 'missed_video_call' ? 'Missed video call' : 'Missed voice call')}
+              value={msg.text || ''}
               onChange={(e) => handleUpdateMessage(index, { text: e.target.value })}
-              placeholder={msgType === 'missed_video_call' ? 'Missed video call' : 'Missed voice call'}
+              placeholder={
+                msgType === 'missed_video_call'
+                  ? 'Missed video call'
+                  : msgType === 'video_call'
+                  ? 'Video call'
+                  : msgType === 'voice_call'
+                  ? 'Voice call'
+                  : 'Missed voice call'
+              }
               className={singleLineInputClass}
             />
           </div>

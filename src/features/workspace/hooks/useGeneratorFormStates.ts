@@ -66,6 +66,7 @@ const EXTRA_TABS: PlatformTab[] = [
   'whatsapp-chat-list',
   'whatsapp-video-call',
   'tiktok-comments',
+  'tiktok-dm',
   'spotify-playlist',
   'imessage',
   'youtube-channel',

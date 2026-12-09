@@ -69,12 +69,44 @@ export function PreviewRegistry({
   const resolvedData = useResolvedMediaData(data);
 
   useLayoutEffect(() => {
-    if (previewRef.current) {
-      registerExportContext(previewRef.current, { previewKey, data, fontCss });
+    const el = previewRef.current;
+    if (el) {
+      registerExportContext(el, { previewKey, data, fontCss });
+
+      const isTextScalableTab =
+        previewKey === 'twitter' ||
+        previewKey === 'twitter-profile' ||
+        previewKey.startsWith('instagram-');
+
+      if (isTextScalableTab) {
+        const legacyScale =
+          data?.previewTextSize === 'sm'
+            ? 90
+            : data?.previewTextSize === 'lg'
+            ? 115
+            : data?.previewTextSize === 'xl'
+            ? 130
+            : 100;
+        const rawPct =
+          typeof data?.textScale === 'number' && Number.isFinite(data.textScale)
+            ? Math.min(150, Math.max(75, data.textScale))
+            : legacyScale;
+        if (rawPct !== 100) {
+          el.setAttribute('data-au-text-scale', 'true');
+          el.style.setProperty('--au-text-scale', (rawPct / 100).toFixed(3));
+        } else {
+          el.removeAttribute('data-au-text-scale');
+          el.style.removeProperty('--au-text-scale');
+        }
+      } else {
+        el.removeAttribute('data-au-text-scale');
+        el.style.removeProperty('--au-text-scale');
+      }
     }
   }, [data, fontCss, previewKey, previewRef]);
 
   const shared = { data: resolvedData, previewRef: previewRef as any };
+  const sharedWithChange: any = { ...shared, onChange: handlers.onChange };
   switch (previewKey) {
     case 'twitter':
       return <TwitterPreview {...shared} onChange={handlers.onChange} />;
@@ -87,29 +119,29 @@ export function PreviewRegistry({
     case 'instagram-reels':
       return <InstagramReelsPreview {...shared} onChange={handlers.onChange} />;
     case 'instagram-feed':
-      return <InstagramFeedPreview {...shared} />;
+      return <InstagramFeedPreview {...sharedWithChange} />;
     case 'instagram-story':
-      return <InstagramStoryPreview {...shared} />;
+      return <InstagramStoryPreview {...sharedWithChange} />;
     case 'instagram-story-reply':
       return <InstagramStoryReplyPreview ref={previewRef} data={resolvedData} onChange={handlers.onChange} />;
     case 'instagram-story-viewers':
-      return <InstagramStoryViewersPreview {...shared} />;
+      return <InstagramStoryViewersPreview {...sharedWithChange} />;
     case 'instagram-profile':
-      return <InstagramProfilePreview {...shared} />;
+      return <InstagramProfilePreview {...sharedWithChange} />;
     case 'instagram-own-profile':
-      return <InstagramOwnProfilePreview {...shared} />;
+      return <InstagramOwnProfilePreview {...sharedWithChange} />;
     case 'instagram-live':
-      return <InstagramLivePreview {...shared} />;
+      return <InstagramLivePreview {...sharedWithChange} />;
     case 'instagram-notes':
-      return <InstagramNotesPreview ref={previewRef as any} data={resolvedData} />;
+      return <InstagramNotesPreview {...({ ref: previewRef as any, data: resolvedData, onChange: handlers.onChange } as any)} />;
     case 'instagram-activity':
-      return <InstagramActivityPreview {...shared} />;
+      return <InstagramActivityPreview {...sharedWithChange} />;
     case 'instagram-dm':
       return <InstagramDMPreview {...shared} onUpdateMessageText={handlers.onUpdateMessageText} onChange={handlers.onChange} />;
     case 'instagram-dm-inbox':
-      return <InstagramDMInboxPreview {...shared} />;
+      return <InstagramDMInboxPreview {...sharedWithChange} />;
     case 'instagram-feed-comments':
-      return <InstagramFeedCommentsPreview {...shared} />;
+      return <InstagramFeedCommentsPreview {...sharedWithChange} />;
     case 'whatsapp-chat':
       return <WhatsAppChatPreview {...shared} onUpdateMessageText={handlers.onUpdateMessageText} onChange={handlers.onChange} />;
     case 'whatsapp-call':

@@ -1,8 +1,10 @@
 import React from 'react';
 import { TwitterProfileData } from '../../../../types';
 import { DEFAULT_AVATAR } from '../../../../data/defaultTemplates';
-import { ArrowLeft, Search, MoreHorizontal, MapPin, Link2, Calendar, Lock, BadgeCheck, Heart, Repeat2, MessageCircle, BarChart2 } from 'lucide-react';
-import { InlineEditableText } from '../../../../components/InlinePreviewControls';
+import { ArrowLeft, Search, MoreHorizontal, MapPin, Link2, Calendar, Lock, Heart, Repeat2, MessageCircle, BarChart2 } from 'lucide-react';
+import { InlineEditableText, stopCanvasDrag, triggerImageFilePicker } from '../../../../components/InlinePreviewControls';
+import { renderFormattedTextWithAppleEmojis } from '../../../../utils/emojiUtils';
+import { VerifiedBadgeBlue, VerifiedBadgeGold, VerifiedBadgeGray } from '../shared/TwitterIcons';
 
 interface Props {
   data: TwitterProfileData;
@@ -27,9 +29,22 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
     dim: 'border-[#38444d]',
     dark: 'border-[#2f3336]',
   }[safeTheme];
+  const avatarBorderClass =
+    safeTheme === 'light'
+      ? 'border-white bg-[#eff3f4]'
+      : safeTheme === 'dim'
+      ? 'border-[#15202b] bg-[#1e2732]'
+      : 'border-black bg-[#16181c]';
 
   const updateField = <K extends keyof TwitterProfileData>(key: K, value: TwitterProfileData[K]) => {
     if (onChange) onChange({ ...data, [key]: value });
+  };
+
+  const renderBadge = (type: TwitterProfileData['verified'], sizeClass = 'w-4 h-4') => {
+    if (type === 'blue' || type === 'ig-blue') return <VerifiedBadgeBlue className={`${sizeClass} shrink-0`} />;
+    if (type === 'gold') return <VerifiedBadgeGold className={`${sizeClass} shrink-0`} />;
+    if (type === 'gray') return <VerifiedBadgeGray className={`${sizeClass} shrink-0`} />;
+    return null;
   };
 
   const tabs: Array<{ id: TwitterProfileData['activeTab']; label: string }> = [
@@ -39,6 +54,9 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
     { id: 'media', label: 'Media' },
     { id: 'likes', label: 'Likes' },
   ];
+
+  const cleanAvatar = (data?.avatar || '').trim();
+  const cleanBanner = (data?.banner || '').trim();
 
   return (
     <div
@@ -55,42 +73,75 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
             <div className="flex items-center gap-1 font-bold text-[17px] leading-tight">
               <InlineEditableText
                 value={data?.name || ''}
-                placeholder="Display Name"
+                placeholder="Name"
                 onChange={onChange ? (v) => updateField('name', v) : undefined}
               />
               {data?.isLocked && <Lock className="w-4 h-4 shrink-0" />}
-              {data?.verified && data.verified !== 'none' && (
-                <BadgeCheck className="w-4 h-4 text-[#1d9bf0] shrink-0" />
-              )}
+              {renderBadge(data?.verified, 'w-4 h-4')}
             </div>
-            <div className={`text-xs ${subtextClass}`}>
-              <InlineEditableText
-                value={data?.postsCount || '1,248'}
-                onChange={onChange ? (v) => updateField('postsCount', v) : undefined}
-              />{' '}
-              posts
-            </div>
+            {(data?.postsCount?.trim() || onChange) && (
+              <div className={`text-xs ${subtextClass}`}>
+                <InlineEditableText
+                  value={data?.postsCount || ''}
+                  placeholder="0"
+                  onChange={onChange ? (v) => updateField('postsCount', v) : undefined}
+                />{' '}
+                posts
+              </div>
+            )}
           </div>
         </div>
         <Search className="w-5 h-5 shrink-0" />
       </div>
 
       {/* Header Banner */}
-      <div className="relative h-36 bg-slate-700 overflow-hidden">
-        {data?.banner ? (
-          <img src={data.banner} alt="Banner" className="w-full h-full object-cover" />
+      <div
+        onPointerDown={onChange ? stopCanvasDrag : undefined}
+        onClick={
+          onChange
+            ? (e) => {
+                e.stopPropagation();
+                triggerImageFilePicker((url) => updateField('banner', url));
+              }
+            : undefined
+        }
+        className={`w-full h-36 overflow-hidden ${
+          safeTheme === 'light' ? 'bg-[#cfd9de]' : 'bg-[#2f3336]'
+        } ${onChange ? 'no-drag cursor-pointer hover:opacity-90 transition-opacity' : ''}`}
+        title={onChange ? 'Click to change banner' : undefined}
+      >
+        {cleanBanner ? (
+          <img src={cleanBanner} alt="Banner" className="w-full h-full object-cover object-center block" />
         ) : (
           <div className="w-full h-full bg-gradient-to-r from-[#1d9bf0]/70 via-indigo-500/60 to-purple-600/70" />
         )}
       </div>
 
-      {/* Avatar & Action Row */}
+      {/* Avatar & Action Row — avatar overlaps banner cleanly with z-10 while action buttons stay below banner */}
       <div className="px-4 pb-3">
-        <div className="flex items-end justify-between -mt-12 mb-3">
-          <div className={`w-24 h-24 rounded-full border-4 overflow-hidden bg-slate-200 ${safeTheme === 'light' ? 'border-white' : safeTheme === 'dim' ? 'border-[#15202b]' : 'border-black'}`}>
-            <img src={data?.avatar || DEFAULT_AVATAR} alt={data?.name || 'Avatar'} className="w-full h-full object-cover" />
+        <div className="flex items-start justify-between mb-2.5">
+          <div
+            onPointerDown={onChange ? stopCanvasDrag : undefined}
+            onClick={
+              onChange
+                ? (e) => {
+                    e.stopPropagation();
+                    triggerImageFilePicker((url) => updateField('avatar', url));
+                  }
+                : undefined
+            }
+            className={`-mt-11 relative z-10 w-[88px] h-[88px] aspect-square rounded-full border-4 overflow-hidden shrink-0 flex items-center justify-center ${avatarBorderClass} ${
+              onChange ? 'no-drag cursor-pointer hover:opacity-90 transition-opacity' : ''
+            }`}
+            title={onChange ? 'Click to change profile photo' : undefined}
+          >
+            <img
+              src={cleanAvatar || DEFAULT_AVATAR}
+              alt={data?.name || 'Avatar'}
+              className="w-full h-full rounded-full object-cover object-center block"
+            />
           </div>
-          <div className="flex items-center gap-2 pb-1">
+          <div className="flex items-center gap-2 pt-3">
             <button type="button" className={`p-2 rounded-full border ${borderClass}`}>
               <MoreHorizontal className="w-4 h-4" />
             </button>
@@ -115,17 +166,15 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
           <div className="flex items-center gap-1 text-[20px] font-extrabold leading-tight">
             <InlineEditableText
               value={data?.name || ''}
-              placeholder="Display Name"
+              placeholder="Name"
               onChange={onChange ? (v) => updateField('name', v) : undefined}
             />
             {data?.isLocked && <Lock className="w-4 h-4 shrink-0" />}
-            {data?.verified && data.verified !== 'none' && (
-              <BadgeCheck className="w-5 h-5 text-[#1d9bf0] shrink-0" />
-            )}
+            {renderBadge(data?.verified, 'w-5 h-5')}
           </div>
           <div className={`text-[15px] ${subtextClass}`}>
             @<InlineEditableText
-              value={data?.handle || ''}
+              value={(data?.handle || '').replace(/^@/, '')}
               placeholder="username"
               onChange={onChange ? (v) => updateField('handle', v.replace(/^@/, '')) : undefined}
             />
@@ -133,18 +182,20 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
         </div>
 
         {/* Bio */}
-        <div className="text-[15px] leading-snug whitespace-pre-wrap mb-3">
-          <InlineEditableText
-            value={data?.bio || ''}
-            placeholder="Write your bio..."
-            multiline
-            onChange={onChange ? (v) => updateField('bio', v) : undefined}
-          />
-        </div>
+        {(data?.bio?.trim() || onChange) && (
+          <div className="text-[15px] leading-snug whitespace-pre-wrap mb-3">
+            <InlineEditableText
+              value={data?.bio || ''}
+              placeholder="Write your bio..."
+              multiline
+              onChange={onChange ? (v) => updateField('bio', v) : undefined}
+            />
+          </div>
+        )}
 
         {/* Meta Info */}
         <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] ${subtextClass} mb-3`}>
-          {(data?.location || onChange) && (
+          {(data?.location?.trim() || onChange) && (
             <span className="inline-flex items-center gap-1">
               <MapPin className="w-4 h-4 shrink-0" />
               <InlineEditableText
@@ -154,7 +205,7 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
               />
             </span>
           )}
-          {(data?.website || onChange) && (
+          {(data?.website?.trim() || onChange) && (
             <span className="inline-flex items-center gap-1 text-[#1d9bf0]">
               <Link2 className="w-4 h-4 shrink-0" />
               <InlineEditableText
@@ -164,14 +215,17 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
               />
             </span>
           )}
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="w-4 h-4 shrink-0" />
-            Joined{' '}
-            <InlineEditableText
-              value={data?.joinedDate || 'March 2021'}
-              onChange={onChange ? (v) => updateField('joinedDate', v) : undefined}
-            />
-          </span>
+          {(data?.joinedDate?.trim() || onChange) && (
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="w-4 h-4 shrink-0" />
+              Joined{' '}
+              <InlineEditableText
+                value={data?.joinedDate || ''}
+                placeholder="March 2026"
+                onChange={onChange ? (v) => updateField('joinedDate', v) : undefined}
+              />
+            </span>
+          )}
         </div>
 
         {/* Stats */}
@@ -179,7 +233,8 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
           <span>
             <strong className="font-bold">
               <InlineEditableText
-                value={data?.followingCount || '342'}
+                value={data?.followingCount || ''}
+                placeholder="0"
                 onChange={onChange ? (v) => updateField('followingCount', v) : undefined}
               />
             </strong>{' '}
@@ -188,7 +243,8 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
           <span>
             <strong className="font-bold">
               <InlineEditableText
-                value={data?.followersCount || '18.4K'}
+                value={data?.followersCount || ''}
+                placeholder="0"
                 onChange={onChange ? (v) => updateField('followersCount', v) : undefined}
               />
             </strong>{' '}
@@ -221,15 +277,25 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
 
       {/* Sample Pinned Post */}
       <div className={`p-4 border-b ${borderClass} flex gap-3`}>
-        <img src={data?.avatar || DEFAULT_AVATAR} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
+        <img
+          src={cleanAvatar || DEFAULT_AVATAR}
+          alt=""
+          className="w-10 h-10 aspect-square rounded-full object-cover object-center shrink-0"
+        />
         <div className="flex-1 min-w-0 space-y-1.5">
-          <div className="flex items-center gap-1 text-[14px]">
-            <span className="font-bold truncate">{data?.name || 'Display Name'}</span>
-            <span className={subtextClass}>@{data?.handle || 'username'} · 2h</span>
+          <div className="flex items-center gap-1 text-[14px] flex-wrap">
+            <span className="font-bold truncate">
+              {renderFormattedTextWithAppleEmojis(data?.name || 'Name')}
+            </span>
+            {renderBadge(data?.verified, 'w-3.5 h-3.5')}
+            <span className={subtextClass}>
+              @{(data?.handle || 'username').replace(/^@/, '')} · {data?.pinnedPost?.time || '2h'}
+            </span>
           </div>
           <div className="text-[15px] leading-snug">
             <InlineEditableText
-              value={data?.pinnedPost?.content || 'Pinned tweet or latest update goes here...'}
+              value={data?.pinnedPost?.content || ''}
+              placeholder="Pinned tweet or latest update goes here..."
               multiline
               onChange={
                 onChange
@@ -237,10 +303,10 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
                       updateField('pinnedPost', {
                         ...(data?.pinnedPost || {
                           time: '2h',
-                          likes: '1.2K',
-                          retweets: '240',
-                          replies: '45',
-                          views: '14K',
+                          likes: '',
+                          retweets: '',
+                          replies: '',
+                          views: '',
                         }),
                         content: v,
                       })
@@ -249,10 +315,22 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
             />
           </div>
           <div className={`flex items-center justify-between pt-2 max-w-[300px] text-xs ${subtextClass}`}>
-            <span className="inline-flex items-center gap-1"><MessageCircle className="w-4 h-4" /> {data?.pinnedPost?.replies || '45'}</span>
-            <span className="inline-flex items-center gap-1"><Repeat2 className="w-4 h-4" /> {data?.pinnedPost?.retweets || '240'}</span>
-            <span className="inline-flex items-center gap-1"><Heart className="w-4 h-4" /> {data?.pinnedPost?.likes || '1.2K'}</span>
-            <span className="inline-flex items-center gap-1"><BarChart2 className="w-4 h-4" /> {data?.pinnedPost?.views || '14K'}</span>
+            <span className="inline-flex items-center gap-1">
+              <MessageCircle className="w-4 h-4" />
+              {data?.pinnedPost?.replies?.trim() ? data.pinnedPost.replies : null}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Repeat2 className="w-4 h-4" />
+              {data?.pinnedPost?.retweets?.trim() ? data.pinnedPost.retweets : null}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Heart className="w-4 h-4" />
+              {data?.pinnedPost?.likes?.trim() ? data.pinnedPost.likes : null}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <BarChart2 className="w-4 h-4" />
+              {data?.pinnedPost?.views?.trim() ? data.pinnedPost.views : null}
+            </span>
           </div>
         </div>
       </div>

@@ -24,8 +24,9 @@ export interface InstagramHomeData {
   isLiked?: boolean;
   isSaved?: boolean;
   stories: InstagramHomeStoryItem[];
-  theme: InstagramTheme;
+  theme: 'light' | 'dark' | InstagramTheme;
   previewTextSize?: PreviewTextSize;
+  textScale?: number;
   showBottomNav?: boolean;
 }
 
@@ -63,7 +64,7 @@ export const InstagramHomeForm: React.FC<Props> = ({
   const addStory = () => {
     const next: InstagramHomeStoryItem = {
       id: 'st-' + Date.now(),
-      username: `user_${stories.length + 1}`,
+      username: '',
       avatar: '',
       isSeen: false,
     };
@@ -232,57 +233,74 @@ export const InstagramHomeForm: React.FC<Props> = ({
         <FormCategoryCard title="Display" icon={<Monitor className="w-4 h-4 text-purple-600" />}>
           <div>
             <label className="text-xs font-semibold block mb-1.5">Theme</label>
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {([
                 { id: 'light', label: 'Light' },
                 { id: 'dark', label: 'Dark' },
-                { id: 'sunset-glow', label: 'Sunset Glow' },
-                { id: 'matcha-latte', label: 'Matcha Latte' },
-                { id: 'berry-rush', label: 'Berry Rush' },
-              ] as const).map((tOpt) => (
-                <button
-                  key={tOpt.id}
-                  type="button"
-                  onClick={() => updateField('theme', tOpt.id)}
-                  className={`py-1.5 px-2 rounded-lg border text-[11px] font-bold cursor-pointer ${
-                    (data?.theme || 'light') === tOpt.id
-                      ? 'bg-purple-600 text-white border-purple-600'
-                      : 'bg-slate-50 text-slate-600 border-slate-200'
-                  }`}
-                >
-                  {tOpt.label}
-                </button>
-              ))}
+              ] as const).map((tOpt) => {
+                const safeCurrent = data?.theme === 'dark' ? 'dark' : 'light';
+                return (
+                  <button
+                    key={tOpt.id}
+                    type="button"
+                    onClick={() => updateField('theme', tOpt.id)}
+                    className={`py-2 px-3 rounded-lg border text-xs font-bold cursor-pointer ${
+                      safeCurrent === tOpt.id
+                        ? 'bg-purple-600 text-white border-purple-600'
+                        : 'bg-slate-50 text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    {tOpt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Preview Text Size in Display (Point #12) */}
-          <div className="pt-2 border-t border-slate-100">
-            <label className="text-xs font-semibold flex items-center gap-1.5 mb-1.5">
-              <Type className="w-3.5 h-3.5 text-purple-600" />
-              <span>Preview Text Size</span>
-            </label>
+          {/* Comprehensive Font Size Scale */}
+          <div className="pt-2 border-t border-slate-100 space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold flex items-center gap-1.5">
+                <Type className="w-3.5 h-3.5 text-purple-600" />
+                <span>Overall Font Size</span>
+              </label>
+              <span className="text-[11px] font-bold text-purple-600 tabular-nums">
+                {data?.textScale ?? (data?.previewTextSize === 'sm' ? 90 : data?.previewTextSize === 'lg' ? 115 : data?.previewTextSize === 'xl' ? 130 : 100)}%
+              </span>
+            </div>
             <div className="grid grid-cols-4 gap-1.5">
               {([
-                { value: 'sm', label: 'Small' },
-                { value: 'md', label: 'Normal' },
-                { value: 'lg', label: 'Large' },
-                { value: 'xl', label: 'XL' },
-              ] as { value: PreviewTextSize; label: string }[]).map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => updateField('previewTextSize', opt.value)}
-                  className={`py-1.5 px-2 rounded-lg border text-xs font-bold cursor-pointer ${
-                    (data?.previewTextSize || 'md') === opt.value
-                      ? 'bg-purple-600 text-white border-purple-600'
-                      : 'bg-slate-50 text-slate-600 border-slate-200'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+                { value: 'sm', scale: 90, label: 'Small' },
+                { value: 'md', scale: 100, label: 'Normal' },
+                { value: 'lg', scale: 115, label: 'Large' },
+                { value: 'xl', scale: 130, label: 'XL' },
+              ] as { value: PreviewTextSize; scale: number; label: string }[]).map((opt) => {
+                const currentScale = data?.textScale ?? (data?.previewTextSize === 'sm' ? 90 : data?.previewTextSize === 'lg' ? 115 : data?.previewTextSize === 'xl' ? 130 : 100);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => onChange({ ...data, previewTextSize: opt.value, textScale: opt.scale })}
+                    className={`py-1.5 px-2 rounded-lg border text-xs font-bold cursor-pointer ${
+                      currentScale === opt.scale
+                        ? 'bg-purple-600 text-white border-purple-600'
+                        : 'bg-slate-50 text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
+            <input
+              type="range"
+              min={85}
+              max={140}
+              step={5}
+              value={data?.textScale ?? (data?.previewTextSize === 'sm' ? 90 : data?.previewTextSize === 'lg' ? 115 : data?.previewTextSize === 'xl' ? 130 : 100)}
+              onChange={(e) => onChange({ ...data, textScale: Number(e.target.value) })}
+              className="w-full accent-purple-600 cursor-pointer"
+            />
           </div>
 
           <label className="flex items-center gap-2 pt-2 cursor-pointer text-xs font-semibold">

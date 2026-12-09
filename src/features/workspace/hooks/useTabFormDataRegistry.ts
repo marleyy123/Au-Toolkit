@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { PlatformTab } from '../../../types';
+import { getInitialTabData } from '../workspaceStorage';
 
 type Setter<T = any> = Dispatch<SetStateAction<T>>;
 
@@ -217,6 +218,20 @@ export function useTabFormDataRegistry(args: UseTabFormDataRegistryArgs) {
         contactName: name !== undefined ? name : prev.contactName,
         contactAvatar: avatar !== undefined ? avatar : prev.contactAvatar,
       }));
+    } else if (args.setExtraTabDataMap) {
+      args.setExtraTabDataMap((prev) => {
+        const cur = prev[tab] || getInitialTabData(tab);
+        const updated = { ...cur };
+        if ('name' in cur && name !== undefined) updated.name = name;
+        if ('handle' in cur && handle !== undefined) updated.handle = handle;
+        if ('username' in cur && (handle !== undefined || name !== undefined)) updated.username = handle ?? name;
+        if ('contactName' in cur && name !== undefined) updated.contactName = name;
+        if ('callerName' in cur && name !== undefined) updated.callerName = name;
+        if ('creatorName' in cur && (handle !== undefined || name !== undefined)) updated.creatorName = handle ?? name;
+        if ('avatar' in cur && avatar !== undefined) updated.avatar = avatar;
+        if ('contactAvatar' in cur && avatar !== undefined) updated.contactAvatar = avatar;
+        return { ...prev, [tab]: updated };
+      });
     }
   };
 
@@ -248,7 +263,7 @@ export function useTabFormDataRegistry(args: UseTabFormDataRegistryArgs) {
       case 'notes': return args.notesData;
       case 'push-notification': return args.pushNotificationData;
       case 'spotify-card': return args.spotifyData;
-      default: return args.extraTabDataMap?.[tab] ?? args.twitterData;
+      default: return args.extraTabDataMap?.[tab] ?? getInitialTabData(tab);
     }
   };
 

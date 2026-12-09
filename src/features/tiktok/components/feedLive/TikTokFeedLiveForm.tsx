@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TikTokFeedLiveData, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
 import { useLanguage } from '../../../../context/LanguageContext';
-import { Radio, MapPin, User, FileText, Repeat } from 'lucide-react';
+import { Radio, MapPin, FileText, Compass } from 'lucide-react';
 
 interface Props {
   data: TikTokFeedLiveData;
@@ -28,6 +29,7 @@ export const TikTokFeedLiveForm: React.FC<Props> = ({
   onRenameCharacter,
 }) => {
   const { isId } = useLanguage();
+  const [activeTab, setActiveTab] = useState<'broadcast' | 'nav'>('broadcast');
   const updateField = <K extends keyof TikTokFeedLiveData>(
     key: K,
     value: TikTokFeedLiveData[K]
@@ -48,7 +50,17 @@ export const TikTokFeedLiveForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'broadcast', label: isId ? 'Siaran & Info' : 'Broadcast & Info', icon: <Radio className="w-3.5 h-3.5" /> },
+          { id: 'nav', label: isId ? 'Tab Navigasi' : 'Navigation Tab', icon: <Compass className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
       {/* 1. Live Background & Broadcaster Details */}
+      {activeTab === 'broadcast' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center space-x-1.5">
           <Radio className="w-4 h-4 text-red-500" />
@@ -109,8 +121,10 @@ export const TikTokFeedLiveForm: React.FC<Props> = ({
           />
         </div>
       </div>
+      )}
 
       {/* 2. Navigation Settings */}
+      {activeTab === 'nav' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
           Active Feed Navigation Tab
@@ -166,6 +180,7 @@ export const TikTokFeedLiveForm: React.FC<Props> = ({
           </button>
         </div>
       </div>
+      )}
 
       {/* Save Profile Button */}
       {onSaveProfile && (

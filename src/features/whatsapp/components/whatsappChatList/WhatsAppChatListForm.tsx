@@ -1,27 +1,21 @@
 import React, { useState } from 'react';
-import { CharacterPreset } from '../../../../types';
-import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
-import { FormCategoryTabs, FormCategoryCard } from '../../../../components/FormSectionUI';
-import { MessageSquare, Palette, Plus, Trash2 } from 'lucide-react';
+import {
+  WhatsAppChatListData,
+  WhatsAppChatListItem,
+  CharacterPreset,
+} from '../../../../types';
+import {
+  CharacterSelector,
+  SaveProfileButton,
+} from '../../../../components/FormControls';
+import { useLanguage } from '../../../../context/LanguageContext';
+import { MessageSquare, Palette, Search } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { WhatsAppChatListChatsTab } from './WhatsAppChatListChatsTab';
+import { WhatsAppChatListHeaderTab } from './WhatsAppChatListHeaderTab';
+import { WhatsAppChatListThemeTab } from './WhatsAppChatListThemeTab';
 
-export interface WhatsAppChatListItem {
-  id: string;
-  name: string;
-  avatar: string;
-  lastMessage: string;
-  time: string;
-  unreadCount?: number;
-  isPinned?: boolean;
-  isMuted?: boolean;
-  isRead?: boolean;
-}
-
-export interface WhatsAppChatListData {
-  headerTitle: string;
-  searchPlaceholder?: string;
-  chats: WhatsAppChatListItem[];
-  theme: 'light' | 'dark';
-}
+export type { WhatsAppChatListData, WhatsAppChatListItem };
 
 interface Props {
   data: WhatsAppChatListData;
@@ -35,6 +29,8 @@ interface Props {
   onRenameCharacter?: (id: string, newName: string) => void;
 }
 
+type ChatListTab = 'chats' | 'header' | 'theme';
+
 export const WhatsAppChatListForm: React.FC<Props> = ({
   data,
   onChange,
@@ -46,145 +42,177 @@ export const WhatsAppChatListForm: React.FC<Props> = ({
   onDeleteCharacter,
   onRenameCharacter,
 }) => {
-  const [cat, setCat] = useState<'chats' | 'theme'>('chats');
-  const chats = data?.chats || [];
+  const { language } = useLanguage();
+  const isId = language === 'id';
 
-  const addChat = () => {
+  const safeData = data || ({} as WhatsAppChatListData);
+  const chats = Array.isArray(safeData.chats) ? safeData.chats : [];
+
+  const [activeTab, setActiveTab] = useState<ChatListTab>('chats');
+  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    chats.forEach((c, idx) => {
+      if (idx > 0) initial[c.id] = true;
+    });
+    return initial;
+  });
+
+  const updateField = <K extends keyof WhatsAppChatListData>(
+    key: K,
+    value: WhatsAppChatListData[K]
+  ) => {
+    const patch: Partial<WhatsAppChatListData> = { [key]: value };
+    if (key === 'pageTitle') {
+      patch.headerTitle = value as string;
+    }
     onChange({
-      ...data,
-      chats: [
-        ...chats,
-        {
-          id: 'wcl-' + Date.now(),
-          name: `Contact ${chats.length + 1}`,
-          avatar: '',
-          lastMessage: 'Hey! Are you free tonight?',
-          time: '10:42',
-          unreadCount: 1,
-        },
-      ],
+      ...safeData,
+      ...patch,
     });
   };
 
-  const updateChat = (idx: number, patch: Partial<WhatsAppChatListItem>) => {
-    const next = [...chats];
-    next[idx] = { ...next[idx], ...patch };
-    onChange({ ...data, chats: next });
+  const handleUpdateChat = (
+    chatId: string,
+    patch: Partial<WhatsAppChatListItem>
+  ) => {
+    const updatedChats = chats.map((c) =>
+      c.id === chatId ? { ...c, ...patch } : c
+    );
+    updateField('chats', updatedChats);
   };
 
-  const removeChat = (idx: number) => {
-    onChange({ ...data, chats: chats.filter((_, i) => i !== idx) });
+  const handleAddChat = (isGroup: boolean) => {
+    const newChat: WhatsAppChatListItem = {
+      id: `wacl-${Date.now()}`,
+      name: '',
+      avatar: '',
+      isGroup,
+      lastSenderName: '',
+      lastMessage: '',
+      messageStatus: isGroup ? 'none' : 'read',
+      isIncoming: isGroup,
+      timestamp: '',
+      unreadCount: undefined,
+      isPinned: false,
+      isFavorite: false,
+      isMuted: false,
+      isTyping: false,
+    };
+    const updated = [...chats, newChat];
+    onChange({
+      ...safeData,
+      chats: updated,
+    });
+    setCollapsedIds((prev) => ({ ...prev, [newChat.id]: false }));
+  };
+
+  const handleRemoveChat = (chatId: string) => {
+    const updated = chats.filter((c) => c.id !== chatId);
+    onChange({
+      ...safeData,
+      chats: updated,
+    });
+  };
+
+  const handleMoveChat = (index: number, direction: 'up' | 'down') => {
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= chats.length) return;
+    const updated = [...chats];
+    const [item] = updated.splice(index, 1);
+    updated.splice(targetIdx, 0, item);
+    updateField('chats', updated);
+  };
+
+  const handleReorderChats = (fromIndex: number, toIndex: number) => {
+    const updated = [...chats];
+    const [moved] = updated.splice(fromIndex, 1);
+    updated.splice(toIndex, 0, moved);
+    updateField('chats', updated);
+  };
+
+  const toggleAllCollapse = () => {
+    const allCollapsed = chats.length > 0 && chats.every((c) => collapsedIds[c.id]);
+    if (allCollapsed) {
+      setCollapsedIds({});
+    } else {
+      const next: Record<string, boolean> = {};
+      chats.forEach((c) => {
+        next[c.id] = true;
+      });
+      setCollapsedIds(next);
+    }
   };
 
   return (
-    <div className="space-y-4 text-slate-800">
+    <div className="space-y-4 text-slate-800 dark:text-slate-100">
       <CharacterSelector
         characters={characters}
         activeCharacterId={activeCharacterId}
-        onSelect={onSelectCharacter}
-        onSaveCurrent={onSaveCharacter}
+        onSaveCharacter={onSaveCharacter}
+        onSelectCharacter={onSelectCharacter}
         onDeleteCharacter={onDeleteCharacter}
         onRenameCharacter={onRenameCharacter}
         addLabel="+ Add Folder"
       />
 
-      <FormCategoryTabs
-        activeTab={cat}
-        onChange={(id) => setCat(id as 'chats' | 'theme')}
+      <FormCategoryTabs<ChatListTab>
+        activeTab={activeTab}
+        onChange={setActiveTab}
         tabs={[
-          { id: 'chats', label: 'Chat List', icon: <MessageSquare className="w-3.5 h-3.5" />, badge: chats.length || undefined },
-          { id: 'theme', label: 'Display', icon: <Palette className="w-3.5 h-3.5" /> },
+          {
+            id: 'chats',
+            label: isId ? 'Daftar Chat' : 'Chats',
+            icon: <MessageSquare className="w-3.5 h-3.5" />,
+            count: chats.length || undefined,
+          },
+          {
+            id: 'header',
+            label: 'Header & Nav',
+            icon: <Search className="w-3.5 h-3.5" />,
+          },
+          {
+            id: 'theme',
+            label: isId ? 'Tema & Warna' : 'Theme',
+            icon: <Palette className="w-3.5 h-3.5" />,
+          },
         ]}
       />
 
-      {cat === 'chats' && (
-        <FormCategoryCard
-          title="Conversations"
-          icon={<MessageSquare className="w-4 h-4 text-purple-600" />}
-          rightElement={
-            <button
-              type="button"
-              onClick={addChat}
-              className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Chat</span>
-            </button>
+      {activeTab === 'chats' && (
+        <WhatsAppChatListChatsTab
+          chats={chats}
+          isId={isId}
+          onAddChat={handleAddChat}
+          onUpdateChat={handleUpdateChat}
+          onRemoveChat={handleRemoveChat}
+          onMoveChat={handleMoveChat}
+          onReorderChats={handleReorderChats}
+          collapsedIds={collapsedIds}
+          onToggleCollapse={(chatId) =>
+            setCollapsedIds((prev) => ({ ...prev, [chatId]: !prev[chatId] }))
           }
-        >
-          <div className="space-y-2.5">
-            {chats.map((c, idx) => (
-              <div key={c.id} className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={c.name}
-                    onChange={(e) => updateChat(idx, { name: e.target.value })}
-                    placeholder="Contact Name"
-                    className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold"
-                  />
-                  <input
-                    type="text"
-                    value={c.time}
-                    onChange={(e) => updateChat(idx, { time: e.target.value })}
-                    placeholder="10:42"
-                    className="w-20 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs"
-                  />
-                  <input
-                    type="number"
-                    min={0}
-                    value={c.unreadCount ?? 0}
-                    onChange={(e) => updateChat(idx, { unreadCount: parseInt(e.target.value || '0', 10) })}
-                    className="w-14 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs"
-                    title="Unread count"
-                  />
-                  <button type="button" onClick={() => removeChat(idx)} className="p-1 text-rose-500 cursor-pointer">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  value={c.lastMessage}
-                  onChange={(e) => updateChat(idx, { lastMessage: e.target.value })}
-                  placeholder="Last message preview..."
-                  className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs"
-                />
-                <ImageUploader label="Avatar" value={c.avatar} onChange={(url) => updateChat(idx, { avatar: url })} cropShape="round" />
-              </div>
-            ))}
-          </div>
-        </FormCategoryCard>
+          onToggleAllCollapse={toggleAllCollapse}
+        />
       )}
 
-      {cat === 'theme' && (
-        <FormCategoryCard title="Theme & Header" icon={<Palette className="w-4 h-4 text-purple-600" />}>
-          <div>
-            <label className="text-xs font-semibold block mb-1">Header Title</label>
-            <input
-              type="text"
-              value={data?.headerTitle || 'Chats'}
-              onChange={(e) => onChange({ ...data, headerTitle: e.target.value })}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {(['light', 'dark'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => onChange({ ...data, theme: t })}
-                className={`py-2 rounded-lg border text-xs font-bold capitalize cursor-pointer ${
-                  (data?.theme || 'dark') === t ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200'
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        </FormCategoryCard>
+      {activeTab === 'header' && (
+        <WhatsAppChatListHeaderTab
+          data={safeData}
+          isId={isId}
+          onUpdateField={updateField}
+        />
       )}
 
-      <SaveProfileButton onSave={onSaveProfile} />
+      {activeTab === 'theme' && (
+        <WhatsAppChatListThemeTab
+          data={safeData}
+          isId={isId}
+          onChange={onChange}
+          onUpdateField={updateField}
+        />
+      )}
+
+      {onSaveProfile && <SaveProfileButton onSave={onSaveProfile} />}
     </div>
   );
 };

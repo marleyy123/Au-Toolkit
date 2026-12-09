@@ -970,3 +970,68 @@ button.btn-locked-amber svg {
 #customization-panel input[type="range"] {
   touch-action: none;
 }
+
+/* ==========================================================================
+   COMPREHENSIVE FONT SCALING (TWITTER / X & INSTAGRAM PREVIEWS)
+   Scales ALL text elements uniformly via --au-text-scale (e.g. 0.85 .. 1.40)
+   while respecting [data-no-text-scale="true"] exclusions (e.g. OS keyboards).
+   ========================================================================== */
+[data-au-text-scale="true"] {
+  --text-xs: calc(0.75rem * var(--au-text-scale, 1));
+  --text-sm: calc(0.875rem * var(--au-text-scale, 1));
+  --text-base: calc(1rem * var(--au-text-scale, 1));
+  --text-lg: calc(1.125rem * var(--au-text-scale, 1));
+  --text-xl: calc(1.25rem * var(--au-text-scale, 1));
+  --text-2xl: calc(1.5rem * var(--au-text-scale, 1));
+  --text-3xl: calc(1.875rem * var(--au-text-scale, 1));
+  font-size: calc(16px * var(--au-text-scale, 1));
+}
+
+[data-au-text-scale="true"] [data-no-text-scale="true"] {
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  font-size: 16px;
+}
+
+[data-au-text-scale="true"] :is(.text-\[8px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(8px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[8\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(8.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[9px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(9px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[9\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(9.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[10px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(10px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[10\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(10.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[11px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(11px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[11\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(11.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[12px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(12px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[12\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(12.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[13px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(13px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[13\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(13.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[14px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(14px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[14\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(14.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[15px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(15px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[15\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(15.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[16px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(16px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[16\.5px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(16.5px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[17px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(17px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[18px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(18px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[19px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(19px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[20px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(20px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[21px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(21px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[22px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(22px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[24px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(24px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[26px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(26px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[28px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(28px * var(--au-text-scale, 1)) !important; }
+[data-au-text-scale="true"] :is(.text-\[36px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(36px * var(--au-text-scale, 1)) !important; }
+
+@media (min-width: 640px) {
+  [data-au-text-scale="true"] :is(.sm\:text-\[13px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(13px * var(--au-text-scale, 1)) !important; }
+  [data-au-text-scale="true"] :is(.sm\:text-\[14px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(14px * var(--au-text-scale, 1)) !important; }
+  [data-au-text-scale="true"] :is(.sm\:text-\[15px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(15px * var(--au-text-scale, 1)) !important; }
+  [data-au-text-scale="true"] :is(.sm\:text-\[16px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(16px * var(--au-text-scale, 1)) !important; }
+  [data-au-text-scale="true"] :is(.sm\:text-\[17px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(17px * var(--au-text-scale, 1)) !important; }
+  [data-au-text-scale="true"] :is(.sm\:text-\[18px\]):not([data-no-text-scale="true"]):not([data-no-text-scale="true"] *) { font-size: calc(18px * var(--au-text-scale, 1)) !important; }
+}

@@ -14,6 +14,7 @@ interface FormCategoryTabsProps<T extends string = string> {
   activeTab: T;
   onChange: ((id: T) => void) | React.Dispatch<React.SetStateAction<T>>;
   className?: string;
+  sticky?: boolean;
 }
 
 export function FormCategoryTabs<T extends string = string>({
@@ -21,14 +22,17 @@ export function FormCategoryTabs<T extends string = string>({
   activeTab,
   onChange,
   className = '',
+  sticky = true,
 }: FormCategoryTabsProps<T>) {
   const { isDark } = useTheme();
   return (
     <div
-      className={`flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border ${
+      className={`flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border backdrop-blur-md transition-colors ${
+        sticky ? 'sticky top-[var(--au-header-height,0px)] lg:top-0 z-30 shadow-xs' : ''
+      } ${
         isDark
-          ? 'bg-slate-900/90 border-slate-800'
-          : 'bg-slate-100/80 border-slate-200'
+          ? 'bg-slate-900/95 border-slate-800'
+          : 'bg-slate-100/95 border-slate-200'
       } ${className}`}
       role="tablist"
     >
