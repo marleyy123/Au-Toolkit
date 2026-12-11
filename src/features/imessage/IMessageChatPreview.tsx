@@ -38,8 +38,8 @@ export const IMessageChatPreview: React.FC<Props> = ({
     aspectRatio = '4:5',
     chatBackground = '',
     chatWallpaperUrl = '',
-    wallpaperBlur = 22,
-    wallpaperDim = 45,
+    wallpaperBlur = 0,
+    wallpaperDim = 0,
     accentColor = '#007AFF',
     isGlassBubble = true,
     useCustomColors = false,
@@ -118,7 +118,7 @@ export const IMessageChatPreview: React.FC<Props> = ({
   } = useIMessageChatPreview({ data, isId, previewRef, onUpdateMessageText, onChange });
 
   const isDark = theme === 'dark';
-  const isLiquidGlass = uiStyle !== 'classic';
+  const isLiquidGlass = uiStyle !== 'classic' && !useCustomColors;
 
   const baseSolidBg =
     useCustomColors && chatBackground
@@ -164,8 +164,8 @@ export const IMessageChatPreview: React.FC<Props> = ({
   );
   const clampedRoundness = Math.min(26, Math.max(6, Number(bubbleRoundness ?? 20)));
   const clampedTightCorner = Math.max(4, Math.round(clampedRoundness * 0.35));
-  const clampedBlur = Math.min(48, Math.max(0, Number(wallpaperBlur ?? 22)));
-  const clampedDim = Math.min(90, Math.max(0, Number(wallpaperDim ?? 45)));
+  const clampedBlur = Math.min(48, Math.max(0, Number(wallpaperBlur ?? 0)));
+  const clampedDim = Math.min(90, Math.max(0, Number(wallpaperDim ?? 0)));
 
   const displayUsername = contactName && contactName.trim() ? contactName : (isId ? 'Nama' : 'Name');
   const hasComposerImage = stagedImages.length > 0;
@@ -193,7 +193,10 @@ export const IMessageChatPreview: React.FC<Props> = ({
           '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif',
       }}
     >
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+      <div
+        className="absolute inset-0 pointer-events-none overflow-hidden z-0 transition-[filter] duration-150"
+        style={menuState ? { filter: 'blur(7px)' } : undefined}
+      >
         {hasWallpaper ? (
           <>
             <img
@@ -245,18 +248,26 @@ export const IMessageChatPreview: React.FC<Props> = ({
       </div>
 
       {showHeader !== false && (
-        <IMessageHeader
-          data={data}
-          isLiquidGlass={isLiquidGlass}
-          isDark={isDark}
-          isId={isId}
-          currentAccent={currentAccent}
-          displayUsername={displayUsername}
-          onChange={onChange}
-        />
+        <div
+          className="transition-[filter] duration-150"
+          style={menuState ? { filter: 'blur(7px)' } : undefined}
+        >
+          <IMessageHeader
+            data={data}
+            isLiquidGlass={isLiquidGlass}
+            isDark={isDark}
+            isId={isId}
+            currentAccent={currentAccent}
+            displayUsername={displayUsername}
+            onChange={onChange}
+          />
+        </div>
       )}
 
-      <div className="relative flex-1 min-h-0 w-full flex flex-col">
+      <div
+        className="relative flex-1 min-h-0 w-full flex flex-col transition-[filter] duration-150"
+        style={menuState ? { filter: 'blur(7px)' } : undefined}
+      >
         <div
           ref={chatContainerRef}
           data-chat-scroll="true"
@@ -360,46 +371,51 @@ export const IMessageChatPreview: React.FC<Props> = ({
       )}
 
       {showInputBar !== false && (
-        <IMessageComposerBar
-          data={data}
-          isDark={isDark}
-          isId={isId}
-          isLiquidGlass={isLiquidGlass}
-          currentAccent={currentAccent}
-          sendButtonArrowColor={sendButtonArrowColor}
-          isLightAccent={isLightAccent}
-          stagedImages={stagedImages}
-          hasComposerImage={hasComposerImage}
-          hasComposerText={hasComposerText}
-          showRightMusicIcon={showRightMusicIcon}
-          showRightMicIcon={showRightMicIcon}
-          imageSize={imageSize}
-          groupMemberNames={groupMemberNames}
-          composerFileInputRef={composerFileInputRef}
-          composerInputRef={composerInputRef}
-          composerRowRef={composerRowRef}
-          isComposerFocused={isComposerFocused}
-          setIsComposerFocused={setIsComposerFocused}
-          isSendChooserOpen={isSendChooserOpen}
-          setIsSendChooserOpen={setIsSendChooserOpen}
-          activeSendSide={activeSendSide}
-          setActiveSendSide={setActiveSendSide}
-          activeSendMember={activeSendMember}
-          setActiveSendMember={setActiveSendMember}
-          draftSendTime={draftSendTime}
-          setDraftSendTime={setDraftSendTime}
-          isVoiceDrawerOpen={isVoiceDrawerOpen}
-          setIsVoiceDrawerOpen={setIsVoiceDrawerOpen}
-          setIsAddSheetOpen={setIsAddSheetOpen}
-          handleComposerFileChange={handleComposerFileChange}
-          handleAdjustComposerPhoto={handleAdjustComposerPhoto}
-          handleRemoveComposerImage={handleRemoveComposerImage}
-          handleSendWithSide={handleSendWithSide}
-          handleTriggerSendChooser={handleTriggerSendChooser}
-          handleSendButtonClick={handleSendButtonClick}
-          handleSendButtonDoubleClick={handleSendButtonDoubleClick}
-          onChange={onChange}
-        />
+        <div
+          className="transition-[filter] duration-150"
+          style={menuState ? { filter: 'blur(7px)' } : undefined}
+        >
+          <IMessageComposerBar
+            data={data}
+            isDark={isDark}
+            isId={isId}
+            isLiquidGlass={isLiquidGlass}
+            currentAccent={currentAccent}
+            sendButtonArrowColor={sendButtonArrowColor}
+            isLightAccent={isLightAccent}
+            stagedImages={stagedImages}
+            hasComposerImage={hasComposerImage}
+            hasComposerText={hasComposerText}
+            showRightMusicIcon={showRightMusicIcon}
+            showRightMicIcon={showRightMicIcon}
+            imageSize={imageSize}
+            groupMemberNames={groupMemberNames}
+            composerFileInputRef={composerFileInputRef}
+            composerInputRef={composerInputRef}
+            composerRowRef={composerRowRef}
+            isComposerFocused={isComposerFocused}
+            setIsComposerFocused={setIsComposerFocused}
+            isSendChooserOpen={isSendChooserOpen}
+            setIsSendChooserOpen={setIsSendChooserOpen}
+            activeSendSide={activeSendSide}
+            setActiveSendSide={setActiveSendSide}
+            activeSendMember={activeSendMember}
+            setActiveSendMember={setActiveSendMember}
+            draftSendTime={draftSendTime}
+            setDraftSendTime={setDraftSendTime}
+            isVoiceDrawerOpen={isVoiceDrawerOpen}
+            setIsVoiceDrawerOpen={setIsVoiceDrawerOpen}
+            setIsAddSheetOpen={setIsAddSheetOpen}
+            handleComposerFileChange={handleComposerFileChange}
+            handleAdjustComposerPhoto={handleAdjustComposerPhoto}
+            handleRemoveComposerImage={handleRemoveComposerImage}
+            handleSendWithSide={handleSendWithSide}
+            handleTriggerSendChooser={handleTriggerSendChooser}
+            handleSendButtonClick={handleSendButtonClick}
+            handleSendButtonDoubleClick={handleSendButtonDoubleClick}
+            onChange={onChange}
+          />
+        </div>
       )}
 
       {cropQueue.length > 0 &&

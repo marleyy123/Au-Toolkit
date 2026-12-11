@@ -82,6 +82,7 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
   } = data;
 
   const isDark = theme === 'dark';
+  const [focusedBubbleIdx, setFocusedBubbleIdx] = React.useState<number | null>(null);
   const isEffectiveDark = useCustomColors
     ? isHexDark(chatBgColor || headerBgColor || barBgColor)
     : isDark;
@@ -678,7 +679,10 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
         <div
           ref={chatScrollRef}
           data-chat-scroll="true"
-          onClick={() => dragControls.setActiveBubbleIndex(null)}
+          onClick={() => {
+            dragControls.setActiveBubbleIndex(null);
+            setFocusedBubbleIdx(null);
+          }}
           onDragOver={dragControls.handleContainerDragOver}
           onDrop={dragControls.handleContainerDrop}
           style={{
@@ -942,6 +946,9 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
                   style={{
                     marginTop: index === 0 ? undefined : `${marginTopVal}px`,
                     ...(dragControls.getTouchSlideStyle(realIndex) || {}),
+                    ...(focusedBubbleIdx !== null && focusedBubbleIdx !== realIndex
+                      ? { filter: 'blur(4px)', opacity: 0.65, transition: 'filter 150ms ease, opacity 150ms ease' }
+                      : {}),
                   }}
                   className={`flex w-full items-end transition-all ${
                     isOutgoing ? 'justify-end pr-2' : showGroupIncomingAvatarSlot ? 'justify-start pl-1 gap-2' : 'justify-start pl-2'
@@ -1025,6 +1032,7 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
                     handleSaveTimeEditing={handleSaveTimeEditing}
                     setEditingTimeValue={setEditingTimeValue}
                     setEditingTimeId={setEditingTimeId}
+                    onFocusMenuChange={(focused) => setFocusedBubbleIdx(focused ? realIndex : null)}
                   />
                 </div>
               );
@@ -1036,21 +1044,26 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
       </div>
 
       {showInputBar && (
-        <WhatsAppChatInputBar
-          data={data}
-          activeBarBg={activeBarBg}
-          activeMainText={mainTextColor}
-          activeIconColor={iconColor}
-          inputBarIconColor={useCustomColors ? (iconColor || '#007AFF') : '#007AFF'}
-          useCustomColors={useCustomColors}
-          isAndroid={isAndroid}
-          isDark={isDark}
-          isEffectiveDark={isEffectiveDark}
-          language={language}
-          groupMemberNames={groupMemberNames}
-          onOpenAddSheet={() => setIsAddSheetOpen(true)}
-          onChange={onChange}
-        />
+        <div
+          className="transition-[filter,opacity] duration-150"
+          style={focusedBubbleIdx !== null ? { filter: 'blur(4px)', opacity: 0.7 } : undefined}
+        >
+          <WhatsAppChatInputBar
+            data={data}
+            activeBarBg={activeBarBg}
+            activeMainText={mainTextColor}
+            activeIconColor={iconColor}
+            inputBarIconColor={useCustomColors ? (iconColor || '#007AFF') : '#007AFF'}
+            useCustomColors={useCustomColors}
+            isAndroid={isAndroid}
+            isDark={isDark}
+            isEffectiveDark={isEffectiveDark}
+            language={language}
+            groupMemberNames={groupMemberNames}
+            onOpenAddSheet={() => setIsAddSheetOpen(true)}
+            onChange={onChange}
+          />
+        </div>
       )}
 
       {onChange && (

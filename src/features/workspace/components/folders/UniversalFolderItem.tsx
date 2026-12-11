@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Folder, Edit2, Check, X } from 'lucide-react';
+import { Folder, FolderPlus, Copy, ChevronDown, ChevronRight, Edit2, Check, X } from 'lucide-react';
 
 export interface UniversalFolderItemProps {
   id: string;
@@ -9,6 +9,13 @@ export interface UniversalFolderItemProps {
   isDark: boolean;
   language?: string;
   totalFolders: number;
+  isSubfolder?: boolean;
+  canDelete?: boolean;
+  hasSubfolders?: boolean;
+  subfolderCount?: number;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
+  onOpenAddSubfolder?: () => void;
   onSelect: () => void;
   onRename?: (id: string, newName: string) => void;
   onDelete?: (id: string) => void;
@@ -22,14 +29,29 @@ export const UniversalFolderItem: React.FC<UniversalFolderItemProps> = ({
   isDark,
   language = 'en',
   totalFolders,
+  isSubfolder = false,
+  canDelete,
+  hasSubfolders = false,
+  subfolderCount = 0,
+  isExpanded = false,
+  onToggleExpand,
+  onOpenAddSubfolder,
   onSelect,
   onRename,
   onDelete,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const defaultLabel = name && name.trim() !== '' ? name.trim() : `Folder ${index + 1}`;
+  const defaultLabel =
+    name && name.trim() !== ''
+      ? name.trim()
+      : isSubfolder
+      ? `Sub Folder ${index + 1}`
+      : `Folder ${index + 1}`;
   const [editingName, setEditingName] = useState(defaultLabel);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const allowDelete = Boolean(
+    onDelete && (canDelete !== undefined ? canDelete : totalFolders > 1 && index !== 0)
+  );
 
   // Keep local editing name in sync when prop name changes externally while not editing
   useEffect(() => {
@@ -180,6 +202,40 @@ export const UniversalFolderItem: React.FC<UniversalFolderItemProps> = ({
       ) : (
         /* Normal Folder Display */
         <>
+          {!isSubfolder && hasSubfolders && onToggleExpand && (
+            <button
+              type="button"
+              id={`folder-tab-toggle-${id || index}`}
+              title={
+                isExpanded
+                  ? language === 'id'
+                    ? 'Sembunyikan sub-folder'
+                    : 'Hide sub-folders'
+                  : language === 'id'
+                  ? 'Tampilkan sub-folder'
+                  : 'Show sub-folders'
+              }
+              aria-label={isExpanded ? 'Collapse sub-folders' : 'Expand sub-folders'}
+              onPointerDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                onToggleExpand();
+              }}
+              className={`ml-1 p-0.5 rounded transition-colors cursor-pointer shrink-0 ${
+                isActive
+                  ? 'text-purple-100 hover:text-white hover:bg-purple-700/80'
+                  : isDark
+                  ? 'text-slate-400 hover:text-purple-300 hover:bg-slate-700'
+                  : 'text-slate-400 hover:text-purple-600 hover:bg-slate-200'
+              }`}
+            >
+              {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+            </button>
+          )}
+
           <button
             type="button"
             id={`folder-tab-btn-${id || index}`}
@@ -192,13 +248,55 @@ export const UniversalFolderItem: React.FC<UniversalFolderItemProps> = ({
               e.stopPropagation();
               onSelect();
             }}
-            className={`cursor-pointer px-2.5 py-1.5 text-xs tracking-tight whitespace-nowrap font-bold transition-opacity flex items-center space-x-1.5 ${
+            className={`cursor-pointer ${
+              !isSubfolder && hasSubfolders ? 'pl-1.5 pr-2' : 'px-2.5'
+            } ${isSubfolder ? 'py-1 text-[11px]' : 'py-1.5 text-xs'} tracking-tight whitespace-nowrap font-bold transition-opacity flex items-center space-x-1.5 ${
               isActive ? 'text-white' : 'opacity-90 hover:opacity-100'
             }`}
           >
-            <Folder className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white/90' : isDark ? 'text-purple-400' : 'text-purple-600'}`} />
+            <Folder className={`${isSubfolder ? 'w-3 h-3' : 'w-3.5 h-3.5'} shrink-0 ${isActive ? 'text-white/90' : isDark ? 'text-purple-400' : 'text-purple-600'}`} />
             <span>{defaultLabel}</span>
+            {!isSubfolder && hasSubfolders && subfolderCount > 0 && (
+              <span className={`text-[10px] font-semibold ${isActive ? 'text-purple-200' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                ({subfolderCount})
+              </span>
+            )}
           </button>
+
+          {/* Add Sub-folder / Copy Paste Button inside folder tab */}
+          {onOpenAddSubfolder && (
+            <button
+              type="button"
+              id={`folder-tab-add-sub-${id || index}`}
+              title={
+                isSubfolder
+                  ? language === 'id'
+                    ? `Tambah / copy sub-folder di ${defaultLabel}`
+                    : `Add / copy sub-folder in ${defaultLabel}`
+                  : language === 'id'
+                  ? `Tambah sub-folder di ${defaultLabel}`
+                  : `Add sub-folder in ${defaultLabel}`
+              }
+              aria-label={language === 'id' ? `Tambah sub-folder di ${defaultLabel}` : `Add sub-folder to ${defaultLabel}`}
+              onPointerDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                onOpenAddSubfolder();
+              }}
+              className={`p-1 rounded-md transition-colors cursor-pointer shrink-0 ${
+                isActive
+                  ? 'text-purple-200 hover:text-white hover:bg-purple-700/80'
+                  : isDark
+                  ? 'text-slate-400 hover:text-purple-300 hover:bg-slate-700'
+                  : 'text-slate-400 hover:text-purple-600 hover:bg-slate-200'
+              } ${onRename || allowDelete ? 'mr-0.5' : 'mr-1.5'}`}
+            >
+              {isSubfolder ? <Copy className="w-3 h-3" /> : <FolderPlus className="w-3.5 h-3.5" />}
+            </button>
+          )}
 
           {/* Edit/Pencil Button — Small, clean, visible on every folder item */}
           {onRename && (
@@ -220,14 +318,14 @@ export const UniversalFolderItem: React.FC<UniversalFolderItemProps> = ({
                   : isDark
                   ? 'text-slate-400 hover:text-purple-300 hover:bg-slate-700'
                   : 'text-slate-400 hover:text-purple-600 hover:bg-slate-200'
-              } ${onDelete && totalFolders > 1 && index !== 0 ? 'mr-0.5' : 'mr-1.5'}`}
+              } ${allowDelete ? 'mr-0.5' : 'mr-1.5'}`}
             >
               <Edit2 className="w-3 h-3" />
             </button>
           )}
 
           {/* Delete Button — Preserves first default folder */}
-          {onDelete && totalFolders > 1 && index !== 0 && (
+          {allowDelete && onDelete && (
             <button
               type="button"
               id={`folder-tab-delete-${id || index}`}

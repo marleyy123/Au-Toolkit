@@ -357,7 +357,7 @@ export const YouMeTimeFloatingBar: React.FC<YouMeTimeFloatingBarProps> = ({
               }
             }}
             placeholder="12.00"
-            className={`w-[34px] h-5 bg-transparent border-none outline-none text-[10.5px] font-medium tabular-nums text-center p-0 leading-none ${
+            className={`w-[28px] h-4 bg-transparent border-none outline-none text-[9.5px] font-medium tabular-nums text-center p-0 leading-none ${
               isDark
                 ? 'text-white/80 placeholder:text-white/35 focus:text-white'
                 : 'text-slate-700 placeholder:text-slate-400 focus:text-slate-950'

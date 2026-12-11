@@ -24,6 +24,7 @@ export const InstagramDMPreview = forwardRef<HTMLDivElement, Props>(
     const { language } = useLanguage();
     const targetRef = previewRef || ref;
     const isDark = data.theme !== 'light';
+    const [focusedBubbleIdx, setFocusedBubbleIdx] = React.useState<number | null>(null);
 
     const {
       messages,
@@ -142,13 +143,21 @@ export const InstagramDMPreview = forwardRef<HTMLDivElement, Props>(
         }}
         className={`w-[380px] min-w-[380px] max-w-[380px] shrink-0 ${getAspectRatioClass()} mx-auto overflow-hidden shadow-2xl border-none outline-none relative select-none flex flex-col justify-between transition-all duration-200 overflow-x-hidden`}
       >
-        <InstagramDMHeader data={data} isDark={isDark} onChange={onChange} />
+        <div
+          className="transition-[filter,opacity] duration-150"
+          style={focusedBubbleIdx !== null ? { filter: 'blur(4px)', opacity: 0.7 } : undefined}
+        >
+          <InstagramDMHeader data={data} isDark={isDark} onChange={onChange} />
+        </div>
 
         <div className="relative flex-1 min-h-0 w-full flex flex-col">
           <div
             ref={chatScrollRef}
             data-chat-scroll="true"
-            onClick={() => dragControls.setActiveBubbleIndex(null)}
+            onClick={() => {
+              dragControls.setActiveBubbleIndex(null);
+              setFocusedBubbleIdx(null);
+            }}
             onDragOver={dragControls.handleContainerDragOver}
             onDrop={dragControls.handleContainerDrop}
             className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar w-full px-3 py-2 flex flex-col justify-start z-10 touch-pan-y relative"
@@ -173,29 +182,39 @@ export const InstagramDMPreview = forwardRef<HTMLDivElement, Props>(
                     index < messages.length - 1 && isSameGroupSender(msg, messages[index + 1]);
 
                   return (
-                    <InstagramDMMessageBubble
+                    <div
                       key={msg.id || index}
-                      msg={msg}
-                      data={data}
-                      isDark={isDark}
-                      index={index}
-                      isPrevSame={isPrevSame}
-                      isNextSame={isNextSame}
-                      isLastOutgoing={index === lastOutgoingIndex}
-                      isEditing={editingId === msg.id}
-                      editingText={editingId === msg.id ? editingText : undefined}
-                      onStartEdit={handleStartEditing}
-                      onSaveEdit={handleSaveEditing}
-                      onCancelEdit={handleCancelEditing}
-                      onEditingTextChange={setEditingText}
-                      onMoveMessageUp={handleMoveMessageUp}
-                      onMoveMessageDown={handleMoveMessageDown}
-                      onToggleMessageSide={handleToggleMessageSide}
-                      renderInteractiveTimestamp={renderInteractiveTimestamp}
-                      dragControls={dragControls}
-                      isAnyEditing={editingId !== null || editingTimeId !== null}
-                      onChange={onChange}
-                    />
+                      className="transition-[filter,opacity] duration-150"
+                      style={
+                        focusedBubbleIdx !== null && focusedBubbleIdx !== index
+                          ? { filter: 'blur(4px)', opacity: 0.65 }
+                          : undefined
+                      }
+                    >
+                      <InstagramDMMessageBubble
+                        msg={msg}
+                        data={data}
+                        isDark={isDark}
+                        index={index}
+                        isPrevSame={isPrevSame}
+                        isNextSame={isNextSame}
+                        isLastOutgoing={index === lastOutgoingIndex}
+                        isEditing={editingId === msg.id}
+                        editingText={editingId === msg.id ? editingText : undefined}
+                        onStartEdit={handleStartEditing}
+                        onSaveEdit={handleSaveEditing}
+                        onCancelEdit={handleCancelEditing}
+                        onEditingTextChange={setEditingText}
+                        onMoveMessageUp={handleMoveMessageUp}
+                        onMoveMessageDown={handleMoveMessageDown}
+                        onToggleMessageSide={handleToggleMessageSide}
+                        renderInteractiveTimestamp={renderInteractiveTimestamp}
+                        dragControls={dragControls}
+                        isAnyEditing={editingId !== null || editingTimeId !== null}
+                        onFocusMenuChange={(focused) => setFocusedBubbleIdx(focused ? index : null)}
+                        onChange={onChange}
+                      />
+                    </div>
                   );
                 });
               })()}
@@ -205,7 +224,10 @@ export const InstagramDMPreview = forwardRef<HTMLDivElement, Props>(
           <ChatScrollNavigator scrollRef={chatScrollRef} isDark={isDark} />
         </div>
 
-        <div className="z-20 w-full relative">
+        <div
+          className="z-20 w-full relative transition-[filter,opacity] duration-150"
+          style={focusedBubbleIdx !== null ? { filter: 'blur(4px)', opacity: 0.7 } : undefined}
+        >
           {data.showMessageRequestPrompt ? (
             <InstagramDMRequestPrompt data={data} isDark={isDark} />
           ) : (

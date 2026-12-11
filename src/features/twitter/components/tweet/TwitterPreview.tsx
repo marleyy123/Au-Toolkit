@@ -405,7 +405,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               }`}
               title="Reply directly in live preview"
             >
-              <TwitterReplyIcon className="w-[22px] h-[22px] shrink-0 aspect-square" />
+              <TwitterReplyIcon className="w-[25px] h-[25px] shrink-0 aspect-square" />
             </button>
           </div>
 
@@ -419,7 +419,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               }`}
               title="Repost"
             >
-              <TwitterRetweetIcon className="w-[22px] h-[22px] shrink-0 aspect-square" />
+              <TwitterRetweetIcon className="w-[25px] h-[25px] shrink-0 aspect-square" />
             </button>
           </div>
 
@@ -433,7 +433,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               }`}
               title="Like"
             >
-              <TwitterHeartIcon filled={isLikedByMe} className="w-5 h-5 shrink-0 aspect-square" />
+              <TwitterHeartIcon filled={isLikedByMe} className="w-6 h-6 shrink-0 aspect-square" />
             </button>
           </div>
 
@@ -447,7 +447,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               }`}
               title="Bookmark"
             >
-              <TwitterBookmarkIcon filled={isBookmarked} className="w-5 h-5 shrink-0 aspect-square" />
+              <TwitterBookmarkIcon filled={isBookmarked} className="w-6 h-6 shrink-0 aspect-square" />
             </button>
           </div>
 
@@ -458,7 +458,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               className="p-2 cursor-pointer bg-transparent text-[#6E7A89] hover:text-[#1d9bf0] hover:bg-[#1d9bf0]/10 rounded-full transition-colors border-0 outline-none flex items-center justify-center"
               title="Share"
             >
-              <TwitterShareIcon className="w-[22px] h-[22px] shrink-0 aspect-square" />
+              <TwitterShareIcon className="w-[25px] h-[25px] shrink-0 aspect-square" />
             </button>
           </div>
         </div>

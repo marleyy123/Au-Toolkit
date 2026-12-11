@@ -1,10 +1,19 @@
 import React from 'react';
 import { TwitterProfileData } from '../../../../types';
 import { DEFAULT_AVATAR } from '../../../../data/defaultTemplates';
-import { ArrowLeft, Search, MoreHorizontal, MapPin, Link2, Calendar, Lock, Heart, Repeat2, MessageCircle, BarChart2 } from 'lucide-react';
+import { ArrowLeft, Search, MoreHorizontal, Calendar, Lock } from 'lucide-react';
 import { InlineEditableText, stopCanvasDrag, triggerImageFilePicker } from '../../../../components/InlinePreviewControls';
 import { renderFormattedTextWithAppleEmojis } from '../../../../utils/emojiUtils';
-import { VerifiedBadgeBlue, VerifiedBadgeGold, VerifiedBadgeGray } from '../shared/TwitterIcons';
+import {
+  VerifiedBadgeBlue,
+  VerifiedBadgeGold,
+  VerifiedBadgeGray,
+  TwitterReplyIcon,
+  TwitterRetweetIcon,
+  TwitterHeartIcon,
+  TwitterBookmarkIcon,
+  TwitterShareIcon,
+} from '../shared/TwitterIcons';
 
 interface Props {
   data: TwitterProfileData;
@@ -193,29 +202,9 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
           </div>
         )}
 
-        {/* Meta Info */}
-        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] ${subtextClass} mb-3`}>
-          {(data?.location?.trim() || onChange) && (
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="w-4 h-4 shrink-0" />
-              <InlineEditableText
-                value={data?.location || ''}
-                placeholder="Location"
-                onChange={onChange ? (v) => updateField('location', v) : undefined}
-              />
-            </span>
-          )}
-          {(data?.website?.trim() || onChange) && (
-            <span className="inline-flex items-center gap-1 text-[#1d9bf0]">
-              <Link2 className="w-4 h-4 shrink-0" />
-              <InlineEditableText
-                value={data?.website || ''}
-                placeholder="website.com"
-                onChange={onChange ? (v) => updateField('website', v) : undefined}
-              />
-            </span>
-          )}
-          {(data?.joinedDate?.trim() || onChange) && (
+        {/* Meta Info (Joined date only; Location & Website hidden) */}
+        {(data?.joinedDate?.trim() || onChange) && (
+          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] ${subtextClass} mb-3`}>
             <span className="inline-flex items-center gap-1">
               <Calendar className="w-4 h-4 shrink-0" />
               Joined{' '}
@@ -225,32 +214,39 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
                 onChange={onChange ? (v) => updateField('joinedDate', v) : undefined}
               />
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* Stats */}
-        <div className="flex items-center gap-4 text-[14px]">
-          <span>
-            <strong className="font-bold">
-              <InlineEditableText
-                value={data?.followingCount || ''}
-                placeholder="0"
-                onChange={onChange ? (v) => updateField('followingCount', v) : undefined}
-              />
-            </strong>{' '}
-            <span className={subtextClass}>Following</span>
-          </span>
-          <span>
-            <strong className="font-bold">
-              <InlineEditableText
-                value={data?.followersCount || ''}
-                placeholder="0"
-                onChange={onChange ? (v) => updateField('followersCount', v) : undefined}
-              />
-            </strong>{' '}
-            <span className={subtextClass}>Followers</span>
-          </span>
-        </div>
+        {/* Stats — only shown when user enters a non-empty, non-zero value */}
+        {((data?.followingCount?.trim() && data.followingCount.trim() !== '0') ||
+          (data?.followersCount?.trim() && data.followersCount.trim() !== '0')) && (
+          <div className="flex items-center gap-4 text-[14px]">
+            {data?.followingCount?.trim() && data.followingCount.trim() !== '0' && (
+              <span>
+                <strong className="font-bold">
+                  <InlineEditableText
+                    value={data.followingCount}
+                    placeholder=""
+                    onChange={onChange ? (v) => updateField('followingCount', v) : undefined}
+                  />
+                </strong>{' '}
+                <span className={subtextClass}>Following</span>
+              </span>
+            )}
+            {data?.followersCount?.trim() && data.followersCount.trim() !== '0' && (
+              <span>
+                <strong className="font-bold">
+                  <InlineEditableText
+                    value={data.followersCount}
+                    placeholder=""
+                    onChange={onChange ? (v) => updateField('followersCount', v) : undefined}
+                  />
+                </strong>{' '}
+                <span className={subtextClass}>Followers</span>
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Tabs */}
@@ -314,22 +310,24 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
               }
             />
           </div>
-          <div className={`flex items-center justify-between pt-2 max-w-[300px] text-xs ${subtextClass}`}>
-            <span className="inline-flex items-center gap-1">
-              <MessageCircle className="w-4 h-4" />
+          <div className={`grid grid-cols-5 items-center pt-2 text-xs text-[#6E7A89]`}>
+            <span className="inline-flex items-center gap-1.5 justify-start">
+              <TwitterReplyIcon className="w-[19px] h-[19px] shrink-0" />
               {data?.pinnedPost?.replies?.trim() ? data.pinnedPost.replies : null}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <Repeat2 className="w-4 h-4" />
+            <span className="inline-flex items-center gap-1.5 justify-center">
+              <TwitterRetweetIcon className="w-[19px] h-[19px] shrink-0" />
               {data?.pinnedPost?.retweets?.trim() ? data.pinnedPost.retweets : null}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <Heart className="w-4 h-4" />
+            <span className="inline-flex items-center gap-1.5 justify-center">
+              <TwitterHeartIcon className="w-[18px] h-[18px] shrink-0" />
               {data?.pinnedPost?.likes?.trim() ? data.pinnedPost.likes : null}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <BarChart2 className="w-4 h-4" />
-              {data?.pinnedPost?.views?.trim() ? data.pinnedPost.views : null}
+            <span className="inline-flex items-center gap-1.5 justify-center">
+              <TwitterBookmarkIcon className="w-[18px] h-[18px] shrink-0" />
+            </span>
+            <span className="inline-flex items-center gap-1.5 justify-end">
+              <TwitterShareIcon className="w-[19px] h-[19px] shrink-0" />
             </span>
           </div>
         </div>

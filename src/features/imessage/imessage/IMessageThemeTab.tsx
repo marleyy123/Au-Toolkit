@@ -316,14 +316,14 @@ export const IMessageThemeTab: React.FC<IMessageThemeTabProps> = ({
                   <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                     {isId ? 'Blur Foto Latar' : 'Wallpaper Blur'}
                   </label>
-                  <span className="text-[11px] font-bold text-purple-600 tabular-nums">{data.wallpaperBlur ?? 22}px</span>
+                  <span className="text-[11px] font-bold text-purple-600 tabular-nums">{data.wallpaperBlur ?? 0}px</span>
                 </div>
                 <input
                   type="range"
                   min={0}
                   max={48}
                   step={1}
-                  value={data.wallpaperBlur ?? 22}
+                  value={data.wallpaperBlur ?? 0}
                   onChange={(e) => updateField('wallpaperBlur', Number(e.target.value))}
                   className="w-full accent-purple-600 cursor-pointer"
                 />
@@ -333,14 +333,14 @@ export const IMessageThemeTab: React.FC<IMessageThemeTabProps> = ({
                   <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                     {isId ? 'Gelap / Scrim Latar' : 'Wallpaper Dim'}
                   </label>
-                  <span className="text-[11px] font-bold text-purple-600 tabular-nums">{data.wallpaperDim ?? 45}%</span>
+                  <span className="text-[11px] font-bold text-purple-600 tabular-nums">{data.wallpaperDim ?? 0}%</span>
                 </div>
                 <input
                   type="range"
                   min={0}
                   max={90}
                   step={1}
-                  value={data.wallpaperDim ?? 45}
+                  value={data.wallpaperDim ?? 0}
                   onChange={(e) => updateField('wallpaperDim', Number(e.target.value))}
                   className="w-full accent-purple-600 cursor-pointer"
                 />

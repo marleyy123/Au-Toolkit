@@ -62,6 +62,7 @@ interface Props {
   handleSaveTimeEditing?: (msgId: string, applyToAll?: boolean) => void;
   setEditingTimeValue?: (val: string) => void;
   setEditingTimeId?: (val: string | null) => void;
+  onFocusMenuChange?: (focused: boolean) => void;
 }
 
 const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
@@ -101,6 +102,7 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
   handleSaveTimeEditing,
   setEditingTimeValue,
   setEditingTimeId,
+  onFocusMenuChange,
 }) => {
   const [bubbleMenuMode, setBubbleMenuMode] = React.useState<'click' | 'dblclick' | null>(null);
   // Render elemen timestamp interaktif di bubble chat
@@ -209,7 +211,7 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
     const activeReaction = msg.reactionEmoji || msg.reaction;
 
     return (
-      <div className={`relative group flex max-w-[85%] items-end ${activeReaction ? 'mb-2.5' : ''}`}>
+      <div className={`relative group flex max-w-[85%] items-end ${activeReaction ? 'mb-3.5' : ''}`}>
         <ChatBubbleShiftControls
           isOutgoing={isOutgoing}
           canMoveUp={index > 0}
@@ -312,17 +314,26 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
     ? (msg.isForwardedManyTimes ? (language === 'id' ? 180 : 170) : 120)
     : undefined;
 
+  const hasReaction = Boolean(msg.reactionEmoji || msg.reaction);
+
   return (
     <div
       onClick={(e) => {
         e.stopPropagation();
-        setBubbleMenuMode((prev) => (prev ? null : 'click'));
+        setBubbleMenuMode((prev) => {
+          if (prev) {
+            onFocusMenuChange?.(false);
+            return null;
+          }
+          return 'click';
+        });
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();
         setBubbleMenuMode('dblclick');
+        onFocusMenuChange?.(true);
       }}
-      className="relative group flex items-end max-w-[358px]"
+      className={`relative group flex items-end max-w-[358px] ${hasReaction ? 'mb-3.5' : ''}`}
       style={{ maxWidth: `${bubbleWidthPercent}%` }}
     >
       <ChatBubbleContextMenu
@@ -334,7 +345,10 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
         isRead={msg.isRead !== false}
         canMoveUp={index > 0}
         canMoveDown={index < (data.messages?.length || 0) - 1}
-        onClose={() => setBubbleMenuMode(null)}
+        onClose={() => {
+          setBubbleMenuMode(null);
+          onFocusMenuChange?.(false);
+        }}
         onMoveUp={() => onMoveMessageUp?.(index)}
         onMoveDown={() => onMoveMessageDown?.(index)}
         onSetSide={(nextOutgoing) => {
@@ -364,11 +378,13 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
           next[index] = { ...next[index], reaction: emoji, reactionEmoji: emoji };
           onChange({ ...data, messages: next });
           setBubbleMenuMode(null);
+          onFocusMenuChange?.(false);
         }}
         onDelete={() => {
           if (!onChange) return;
           onChange({ ...data, messages: (data.messages || []).filter((_, i) => i !== index) });
           setBubbleMenuMode(null);
+          onFocusMenuChange?.(false);
         }}
       />
       <ChatBubbleShiftControls

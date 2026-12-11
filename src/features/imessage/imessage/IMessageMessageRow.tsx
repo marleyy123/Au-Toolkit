@@ -225,7 +225,7 @@ export const IMessageMessageRow: React.FC<IMessageMessageRowProps> = ({
 
   const currentBg = isMe ? senderBubbleColor : receiverBubbleColor;
   const currentText = isMe ? senderTextColor : receiverTextColor;
-  const useIncomingGlassRim = !isMe && (isLiquidGlass || isGlassBubble) && isDark;
+  const useIncomingGlassRim = !isMe && isGlassBubble && !isLiquidGlass && isDark;
   const useOutgoingGlassRim = isMe && isGlassBubble && !isLiquidGlass;
   const hasGlassBorder = useIncomingGlassRim || useOutgoingGlassRim;
 
@@ -242,10 +242,6 @@ export const IMessageMessageRow: React.FC<IMessageMessageRowProps> = ({
           WebkitBackdropFilter: 'blur(14px)',
           border: '1px solid rgba(255, 255, 255, 0.16)',
           boxShadow: '0 2px 10px rgba(0, 0, 0, 0.18)',
-        }
-      : !isMe && isLiquidGlass && !isDark
-      ? {
-          border: '1px solid rgba(0, 0, 0, 0.05)',
         }
       : {}),
   };

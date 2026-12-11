@@ -26,14 +26,13 @@ export const QuickAddViewOnceIcon: React.FC = () => (
 export const QuickAddCallIcon: React.FC = () => (
   <svg viewBox="0 0 24 24" className="w-4.5 h-4.5" fill="none">
     <path
-      d="M17.8 14.5l-2.1-.25a1.6 1.6 0 0 0-1.32.46l-1.48 1.48a12.1 12.1 0 0 1-5.3-5.3l1.48-1.48c.35-.35.52-.83.46-1.32l-.25-2.1A1.6 1.6 0 0 0 7.7 4.4H5.5A1.6 1.6 0 0 0 3.9 6.1 15.2 15.2 0 0 0 17.9 20.1a1.6 1.6 0 0 0 1.7-1.6v-2.2a1.6 1.6 0 0 0-1.8-1.8z"
-      transform="matrix(1.12 0 0 1.12 -1.2 -1.2)"
+      d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.44-5.15-3.75-6.59-6.59l1.97-1.57c.27-.27.35-.65.24-1.01A11.36 11.36 0 0 1 8.5 4.31c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-.99-1.01z"
       fill="#FFFFFF"
     />
     <path
-      d="M13.5 9.5L19 4M19 4H15M19 4V8"
+      d="M11 12.5L17.5 6M13.5 6H17.5V10"
       stroke="#FFFFFF"
-      strokeWidth="2"
+      strokeWidth="2.1"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -43,14 +42,13 @@ export const QuickAddCallIcon: React.FC = () => (
 export const QuickAddMissedCallIcon: React.FC = () => (
   <svg viewBox="0 0 24 24" className="w-4.5 h-4.5" fill="none">
     <path
-      d="M17.8 14.5l-2.1-.25a1.6 1.6 0 0 0-1.32.46l-1.48 1.48a12.1 12.1 0 0 1-5.3-5.3l1.48-1.48c.35-.35.52-.83.46-1.32l-.25-2.1A1.6 1.6 0 0 0 7.7 4.4H5.5A1.6 1.6 0 0 0 3.9 6.1 15.2 15.2 0 0 0 17.9 20.1a1.6 1.6 0 0 0 1.7-1.6v-2.2a1.6 1.6 0 0 0-1.8-1.8z"
-      transform="matrix(1.12 0 0 1.12 -1.2 -1.2)"
+      d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.44-5.15-3.75-6.59-6.59l1.97-1.57c.27-.27.35-.65.24-1.01A11.36 11.36 0 0 1 8.5 4.31c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-.99-1.01z"
       fill="#FFFFFF"
     />
     <path
-      d="M19 4L13.5 9.5M13.5 9.5H17.5M13.5 9.5V5.5"
+      d="M17.5 12.5L11 6M11 10V6H15"
       stroke="#FFFFFF"
-      strokeWidth="2"
+      strokeWidth="2.1"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -65,9 +63,9 @@ export const QuickAddVideoCallIcon: React.FC<{ bg?: string }> = ({ bg = '#64748b
       fill="#FFFFFF"
     />
     <path
-      d="M6 14L11 9M11 9H7.2M11 9V12.8"
+      d="M4.5 15.5L12 8M8.2 8H12V11.8"
       stroke={bg}
-      strokeWidth="1.9"
+      strokeWidth="2.1"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -82,9 +80,9 @@ export const QuickAddMissedVideoIcon: React.FC<{ bg?: string }> = ({ bg = '#e11d
       fill="#FFFFFF"
     />
     <path
-      d="M11 9L6 14M6 14H9.8M6 14V10.2"
+      d="M12 15.5L4.5 8M4.5 11.8V8H8.3"
       stroke={bg}
-      strokeWidth="1.9"
+      strokeWidth="2.1"
       strokeLinecap="round"
       strokeLinejoin="round"
     />

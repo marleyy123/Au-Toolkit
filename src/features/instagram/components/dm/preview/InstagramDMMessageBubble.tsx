@@ -76,6 +76,7 @@ export const InstagramDMMessageBubble: React.FC<{
   renderInteractiveTimestamp?: (msg: InstagramDMMessage, index: number) => React.ReactNode;
   dragControls?: DragBubbleState;
   isAnyEditing?: boolean;
+  onFocusMenuChange?: (focused: boolean) => void;
   onChange?: (data: InstagramDMData) => void;
 }> = ({
   msg,
@@ -97,6 +98,7 @@ export const InstagramDMMessageBubble: React.FC<{
   renderInteractiveTimestamp,
   dragControls,
   isAnyEditing = false,
+  onFocusMenuChange,
   onChange,
 }) => {
   const { language } = useLanguage();
@@ -400,11 +402,18 @@ export const InstagramDMMessageBubble: React.FC<{
           <div
             onClick={(e) => {
               e.stopPropagation();
-              setBubbleMenuMode((prev) => (prev ? null : 'click'));
+              setBubbleMenuMode((prev) => {
+                if (prev) {
+                  onFocusMenuChange?.(false);
+                  return null;
+                }
+                return 'click';
+              });
             }}
             onDoubleClick={(e) => {
               e.stopPropagation();
               setBubbleMenuMode('dblclick');
+              onFocusMenuChange?.(true);
             }}
             className={`relative group w-fit max-w-full flex flex-col ${isOutgoing ? 'items-end' : 'items-start'}`}
           >
@@ -417,7 +426,10 @@ export const InstagramDMMessageBubble: React.FC<{
               isRead={msg.showSeen}
               canMoveUp={index > 0}
               canMoveDown={index < (data.messages?.length || 0) - 1}
-              onClose={() => setBubbleMenuMode(null)}
+              onClose={() => {
+                setBubbleMenuMode(null);
+                onFocusMenuChange?.(false);
+              }}
               onMoveUp={() => onMoveMessageUp?.(index)}
               onMoveDown={() => onMoveMessageDown?.(index)}
               onSetSide={(nextOutgoing) => {
@@ -452,6 +464,7 @@ export const InstagramDMMessageBubble: React.FC<{
                 };
                 onChange({ ...data, messages: next });
                 setBubbleMenuMode(null);
+                onFocusMenuChange?.(false);
               }}
               onDelete={() => {
                 if (!onChange) return;

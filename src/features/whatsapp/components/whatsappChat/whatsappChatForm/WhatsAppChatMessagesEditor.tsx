@@ -14,8 +14,10 @@ import { useLanguage } from '../../../../../context/LanguageContext';
 import { useTheme } from '../../../../../context/ThemeContext';
 import {
   ChatFormQuickAddBar,
+  QuickAddCallIcon,
   QuickAddMissedCallIcon,
   QuickAddMissedVideoIcon,
+  QuickAddVideoCallIcon,
 } from '../../../../../components/ChatFormQuickAddBar';
 import { voiceNoteDefaults } from '../../../voiceNote';
 import { isWhatsAppMessageDivider, resolveWhatsAppGroupSenders } from '../../../messageSenders';
@@ -97,6 +99,8 @@ export const WhatsAppChatMessagesEditor: React.FC<ChatSectionProps> = ({ data, o
             { id: 'voice_note', label: isId ? 'Suara' : 'Voice', bg: '#0d9488', icon: <Mic className="w-4.5 h-4.5" /> },
             { id: 'contact', label: isId ? 'Kontak' : 'Contact', bg: '#0284c7', icon: <User className="w-4.5 h-4.5" /> },
             { id: 'sticker', label: isId ? 'Stiker' : 'Sticker', bg: '#ec4899', icon: <Smile className="w-4.5 h-4.5" /> },
+            { id: 'voice_call', label: isId ? 'Panggilan' : 'Call', bg: '#059669', icon: <QuickAddCallIcon /> },
+            { id: 'video_call', label: isId ? 'Video Call' : 'Video Call', bg: '#64748b', icon: <QuickAddVideoCallIcon bg="#64748b" /> },
             { id: 'missed_voice_call', label: isId ? 'Tak Terjawab' : 'Missed', bg: '#e11d48', icon: <QuickAddMissedCallIcon /> },
             { id: 'missed_video_call', label: isId ? 'Vid Tak Terjawab' : 'Missed Vid', bg: '#dc2626', icon: <QuickAddMissedVideoIcon bg="#dc2626" /> },
             { id: 'date_divider', label: isId ? 'Tanggal' : 'Date', bg: '#059669', icon: <Calendar className="w-4.5 h-4.5" />, requiresSide: false },
@@ -138,6 +142,36 @@ export const WhatsAppChatMessagesEditor: React.FC<ChatSectionProps> = ({ data, o
                 systemAction: 'blocked',
                 systemGap: 12,
                 time: '',
+              };
+              updateField('messages', [...(data.messages || []), newMessage]);
+              return;
+            }
+            if (id === 'voice_call') {
+              const newMessage: WhatsAppChatMessage = {
+                id: 'wa-msg-' + Date.now(),
+                sender: side,
+                type: 'voice_call',
+                text: isId ? 'Panggilan suara' : 'Voice call',
+                voiceDuration: '0:42',
+                time: getLastMessageTime(data.messages, '12.00'),
+                isRead: true,
+                senderName: data.isGroupChat && side === 'incoming' ? 'Siti' : undefined,
+                senderColor: '#E542A3',
+              };
+              updateField('messages', [...(data.messages || []), newMessage]);
+              return;
+            }
+            if (id === 'video_call') {
+              const newMessage: WhatsAppChatMessage = {
+                id: 'wa-msg-' + Date.now(),
+                sender: side,
+                type: 'video_call',
+                text: isId ? 'Panggilan video' : 'Video call',
+                voiceDuration: '1:15',
+                time: getLastMessageTime(data.messages, '12.00'),
+                isRead: true,
+                senderName: data.isGroupChat && side === 'incoming' ? 'Budi' : undefined,
+                senderColor: '#2196F3',
               };
               updateField('messages', [...(data.messages || []), newMessage]);
               return;
