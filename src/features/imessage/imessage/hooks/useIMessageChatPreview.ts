@@ -526,7 +526,16 @@ export function useIMessageChatPreview({
         newMsg = { id: baseId, sender, type: 'missed_video_call', text: payload.text || (isId ? 'Panggilan video tak terjawab' : 'Missed video call') };
         break;
       case 'deleted':
-        newMsg = { id: baseId, sender, type: 'deleted', text: payload.text || (isId ? 'Pesan ini ditarik' : 'This message was unsent') };
+        newMsg = {
+          id: baseId,
+          sender,
+          type: 'deleted',
+          text:
+            payload.text ||
+            (sender === 'me'
+              ? 'You unsent a message'
+              : `${data.contactName?.trim() || 'User'} unsent a message`),
+        };
         break;
       case 'view_once':
         newMsg = {

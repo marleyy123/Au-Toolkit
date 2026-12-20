@@ -419,6 +419,56 @@ export const IMessageHeaderTab: React.FC<IMessageHeaderTabProps> = ({
             <span>{isId ? 'Ikon Kamera Fill' : 'Filled Camera Icon'}</span>
           </label>
         )}
+
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <div className="flex items-center justify-between">
+            <label className={FORM_LABEL_CLS}>{isId ? 'Show Seen Status' : 'Show Seen Status'}</label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={data.showSeenStatusPreview !== false}
+                onChange={(e) => updateField('showSeenStatusPreview', e.target.checked)}
+                className="rounded text-purple-600 accent-purple-600 w-3.5 h-3.5 cursor-pointer"
+              />
+              <span>Preview</span>
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {([
+              { id: 'none', label: isId ? 'Tidak Tampil' : 'None' },
+              { id: 'read', label: 'Read' },
+              { id: 'delivered', label: 'Delivered' },
+            ] as const).map((opt) => (
+              <label
+                key={opt.id}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                  (data.seenStatus || 'none') === opt.id
+                    ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-500 text-purple-700 dark:text-purple-300'
+                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="imessage-seen-status"
+                  value={opt.id}
+                  checked={(data.seenStatus || 'none') === opt.id}
+                  onChange={() => updateField('seenStatus', opt.id)}
+                  className="accent-purple-600 cursor-pointer"
+                />
+                <span>{opt.label}</span>
+              </label>
+            ))}
+            {(data.seenStatus || 'none') === 'read' && (
+              <input
+                type="text"
+                value={data.seenTime ?? '15.08'}
+                onChange={(e) => updateField('seenTime', e.target.value)}
+                placeholder="15.08"
+                className="w-20 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            )}
+          </div>
+        </div>
       </FormSectionCard>
     </div>
   );

@@ -929,7 +929,7 @@ export const WhatsAppChatPreview: React.FC<Props> = ({
                 isDark,
               });
 
-              const showGroupIncomingAvatarSlot = isGroupChat && !isOutgoing;
+              const showGroupIncomingAvatarSlot = false;
 
               return (
                 <div

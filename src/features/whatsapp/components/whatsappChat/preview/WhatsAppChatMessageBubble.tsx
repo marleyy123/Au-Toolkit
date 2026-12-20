@@ -629,7 +629,7 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
                     </div>
                     <div
                       style={{ color: getMessageTimestampColor(isOutgoing) }}
-                      className={`absolute bottom-0.5 ${hasWhatsAppReplyQuote(msg) ? 'right-2' : 'right-1'} inline-flex items-center gap-1 text-[10px] leading-none select-none pointer-events-auto whitespace-nowrap`}
+                      className={`absolute bottom-0 translate-y-[1px] ${hasWhatsAppReplyQuote(msg) ? 'right-2' : 'right-1'} inline-flex items-center gap-1 text-[10px] leading-none select-none pointer-events-auto whitespace-nowrap`}
                     >
                       {renderInteractiveTimestamp(msg, index, isOutgoing, getMessageTimestampColor(isOutgoing))}
                       {isOutgoing && renderTicks(msg, isDark, false, isSenderBubbleDark)}
@@ -914,7 +914,7 @@ const WhatsAppChatMessageBubbleComponent: React.FC<Props> = ({
               )}
               <div
                 style={{ color: getMessageTimestampColor(isOutgoing) }}
-                className={`absolute bottom-1 ${hasWhatsAppReplyQuote(msg) ? 'right-1' : 'right-0'} inline-flex items-center gap-1 text-[10px] leading-none select-none pointer-events-auto whitespace-nowrap`}
+                className={`absolute bottom-0 translate-y-[1px] ${hasWhatsAppReplyQuote(msg) ? 'right-1' : 'right-0'} inline-flex items-center gap-1 text-[10px] leading-none select-none pointer-events-auto whitespace-nowrap`}
               >
                 {renderInteractiveTimestamp(msg, index, isOutgoing, getMessageTimestampColor(isOutgoing))}
                 {isOutgoing && renderTicks(msg, isDark, false, isSenderBubbleDark)}

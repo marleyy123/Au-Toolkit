@@ -118,7 +118,17 @@ export const IMessageChatPreview: React.FC<Props> = ({
   } = useIMessageChatPreview({ data, isId, previewRef, onUpdateMessageText, onChange });
 
   const isDark = theme === 'dark';
-  const isLiquidGlass = uiStyle !== 'classic' && !useCustomColors;
+  const isLiquidGlass = uiStyle !== 'classic';
+
+  const lastOutgoingMsgIndex = React.useMemo(() => {
+    for (let i = (messages?.length || 0) - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m && m.sender === 'me' && m.type !== 'date' && m.type !== 'system' && m.type !== 'deleted') {
+        return i;
+      }
+    }
+    return -1;
+  }, [messages]);
 
   const baseSolidBg =
     useCustomColors && chatBackground
@@ -322,6 +332,7 @@ export const IMessageChatPreview: React.FC<Props> = ({
                   onDeleteMessage={handleDeleteMessage}
                   onChangePhotoLayout={handleChangePhotoLayout}
                   onAdjustMessageImageSize={handleAdjustMessageImageSize}
+                  isLastOutgoing={idx === lastOutgoingMsgIndex}
                   onChange={onChange}
                 />
               ))

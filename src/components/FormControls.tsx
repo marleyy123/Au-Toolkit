@@ -396,6 +396,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
     const allowedTypes = new Set([
       'image/jpeg',
+      'image/jpg',
       'image/png',
       'image/webp',
       'image/gif',
@@ -405,7 +406,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       '' // allow empty/unspecified type on mobile so cropper/canvas can decode it
     ]);
 
-    if (type && !allowedTypes.has(type)) {
+    if (type && !type.startsWith('image/') && !allowedTypes.has(type)) {
       return language === 'id'
         ? 'Format gambar tidak didukung. Gunakan JPG, PNG, WebP, atau GIF.'
         : 'Unsupported image format. Use JPG, PNG, WebP, or GIF.';
@@ -413,10 +414,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     if (image.size <= 0) {
       return language === 'id' ? 'File gambar kosong.' : 'The image file is empty.';
     }
-    if (image.size > 25 * 1024 * 1024) {
+    if (image.size > 30 * 1024 * 1024) {
       return language === 'id'
-        ? 'Ukuran gambar maksimal 25 MB.'
-        : 'The maximum image size is 25 MB.';
+        ? 'Ukuran gambar maksimal 30 MB.'
+        : 'The maximum image size is 30 MB.';
     }
     return null;
   };

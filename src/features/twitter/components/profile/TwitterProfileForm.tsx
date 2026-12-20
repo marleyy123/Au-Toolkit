@@ -210,6 +210,41 @@ export const TwitterProfileForm: React.FC<Props> = ({
               ))}
             </div>
           </div>
+
+          <div className="pt-2 border-t border-slate-100 space-y-2">
+            <span className="text-xs font-semibold text-slate-700 block">
+              {isId ? 'Tampilkan Elemen Profil & Post' : 'Show Profile & Post Elements'}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <label className="flex items-center space-x-2 cursor-pointer bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={data.showTopBar !== false}
+                  onChange={(e) => updateField('showTopBar', e.target.checked)}
+                  className="accent-purple-600"
+                />
+                <span>{isId ? 'Bar Atas (Nama & Search)' : 'Top Bar (Name & Search)'}</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={data.showProfileTabs !== false}
+                  onChange={(e) => updateField('showProfileTabs', e.target.checked)}
+                  className="accent-purple-600"
+                />
+                <span>{isId ? 'Tab Navigasi (Posts, Replies, Media, Likes)' : 'Navigation Tabs'}</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={data.showPinnedPostName !== false}
+                  onChange={(e) => updateField('showPinnedPostName', e.target.checked)}
+                  className="accent-purple-600"
+                />
+                <span>{isId ? 'Nama di Postingan' : 'Post Author Name'}</span>
+              </label>
+            </div>
+          </div>
         </FormCategoryCard>
       )}
 

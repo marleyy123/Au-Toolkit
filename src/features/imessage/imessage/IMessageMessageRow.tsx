@@ -66,6 +66,7 @@ interface IMessageMessageRowProps {
   onDeleteMessage: (index: number) => void;
   onChangePhotoLayout: (index: number, layout: IMessagePhotoLayout) => void;
   onAdjustMessageImageSize: (index: number, delta: number) => void;
+  isLastOutgoing?: boolean;
   onChange?: (updated: IMessageChatData) => void;
 }
 
@@ -108,6 +109,7 @@ export const IMessageMessageRow: React.FC<IMessageMessageRowProps> = ({
   onDeleteMessage,
   onChangePhotoLayout,
   onAdjustMessageImageSize,
+  isLastOutgoing = false,
   onChange,
 }) => {
   const { chatType = 'direct', contactName = '', contactAvatar = '' } = data;
@@ -418,8 +420,8 @@ export const IMessageMessageRow: React.FC<IMessageMessageRowProps> = ({
         })()}
 
         {/* Bubble Row with optional Group Avatar */}
-        <div className={`flex items-end ${isMe ? 'justify-end' : 'justify-start'}`}>
-          {chatType === 'group' && !isMe && (() => {
+        <div className={`flex items-end ${msg.type === 'deleted' ? 'justify-center w-full' : isMe ? 'justify-end' : 'justify-start'}`}>
+          {msg.type !== 'deleted' && chatType === 'group' && !isMe && (() => {
             const targetNameKey = (msg.senderName || '').trim().toLowerCase();
             const resolvedMemberAvatar =
               (msg.senderAvatar && msg.senderAvatar.trim() !== ''
@@ -635,12 +637,45 @@ export const IMessageMessageRow: React.FC<IMessageMessageRowProps> = ({
                 isDark={isDark}
               />
             ) : msg.type === 'deleted' ? (
-              <div
-                style={bubbleInlineStyle}
-                className="px-3.5 py-[7px] italic opacity-75 flex items-center gap-1.5 text-[13px]"
-              >
-                <Ban className="w-3.5 h-3.5 shrink-0 opacity-75" />
-                <span>{msg.text || (isId ? 'Pesan ini ditarik' : 'This message was unsent')}</span>
+              <div className="w-full flex justify-center py-0.5">
+                {editingId === msg.id ? (
+                  <input
+                    autoFocus
+                    type="text"
+                    value={editingText}
+                    onChange={(e) => setEditingText(e.target.value)}
+                    onBlur={() => handleSaveEdit(msg.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSaveEdit(msg.id);
+                      } else if (e.key === 'Escape') {
+                        setEditingId(null);
+                      }
+                    }}
+                    className={`text-center text-[11.5px] px-2 py-0.5 rounded border outline-none ${
+                      isDark
+                        ? 'bg-[#1C1C1E] text-white border-neutral-600'
+                        : 'bg-white text-black border-purple-400'
+                    }`}
+                  />
+                ) : (
+                  <span
+                    onClick={(e) => {
+                      if (!onChange || editingId !== null || menuOpen) return;
+                      e.stopPropagation();
+                      handleStartEdit(msg);
+                    }}
+                    className="text-[11.5px] font-medium tracking-[-0.1px] text-center cursor-pointer select-none"
+                    style={{ color: isDark ? 'rgba(255, 255, 255, 0.5)' : '#8E8E93' }}
+                  >
+                    {msg.text && msg.text.trim() !== ''
+                      ? msg.text
+                      : isMe
+                      ? 'You unsent a message'
+                      : `${msg.senderName || contactName || 'User'} unsent a message`}
+                  </span>
+                )}
               </div>
             ) : (
               <>
@@ -756,6 +791,20 @@ export const IMessageMessageRow: React.FC<IMessageMessageRowProps> = ({
             <span>{isId ? 'Putar Ulang' : 'Replay'}</span>
           </div>
         )}
+
+        {/* Show Seen Status (Read HH.MM / Delivered) */}
+        {isLastOutgoing &&
+          data.showSeenStatusPreview !== false &&
+          (data.seenStatus === 'read' || data.seenStatus === 'delivered') && (
+            <div
+              className="w-full text-right text-[11px] font-medium tracking-[-0.1px] mt-[3px] pr-0.5 select-none"
+              style={{ color: isDark ? 'rgba(255, 255, 255, 0.55)' : '#8E8E93' }}
+            >
+              {data.seenStatus === 'read'
+                ? `Read ${data.seenTime?.trim() || '15.08'}`
+                : 'Delivered'}
+            </div>
+          )}
       </div>
     </div>
   );

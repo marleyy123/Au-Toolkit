@@ -75,6 +75,7 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
       style={{ borderRadius: 'var(--preview-corner-radius, 0px)' }}
     >
       {/* Top Bar */}
+      {data?.showTopBar !== false && (
       <div className={`px-4 py-2.5 flex items-center justify-between border-b ${borderClass}`}>
         <div className="flex items-center gap-5 min-w-0">
           <ArrowLeft className="w-5 h-5 shrink-0" />
@@ -102,6 +103,7 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
         </div>
         <Search className="w-5 h-5 shrink-0" />
       </div>
+      )}
 
       {/* Header Banner */}
       <div
@@ -250,6 +252,7 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
       </div>
 
       {/* Tabs */}
+      {data?.showProfileTabs !== false && (
       <div className={`grid grid-cols-5 border-b ${borderClass} text-[14px] font-bold`}>
         {tabs.map((tab) => {
           const isActive = (data?.activeTab || 'posts') === tab.id;
@@ -270,6 +273,7 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
           );
         })}
       </div>
+      )}
 
       {/* Sample Pinned Post */}
       <div className={`p-4 border-b ${borderClass} flex gap-3`}>
@@ -280,10 +284,14 @@ export const TwitterProfilePreview: React.FC<Props> = ({ data, previewRef, onCha
         />
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center gap-1 text-[14px] flex-wrap">
-            <span className="font-bold truncate">
-              {renderFormattedTextWithAppleEmojis(data?.name || 'Name')}
-            </span>
-            {renderBadge(data?.verified, 'w-3.5 h-3.5')}
+            {data?.showPinnedPostName !== false && (
+              <>
+                <span className="font-bold truncate">
+                  {renderFormattedTextWithAppleEmojis(data?.name || 'Name')}
+                </span>
+                {renderBadge(data?.verified, 'w-3.5 h-3.5')}
+              </>
+            )}
             <span className={subtextClass}>
               @{(data?.handle || 'username').replace(/^@/, '')} · {data?.pinnedPost?.time || '2h'}
             </span>

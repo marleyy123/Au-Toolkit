@@ -85,8 +85,12 @@ export const InstagramProfilePreview: React.FC<Props> = ({ data, previewRef }) =
         <div className="flex items-center justify-between px-4 py-3 border-b border-transparent">
           <div className="flex items-center space-x-3 min-w-0">
             <ArrowLeft className="w-5 h-5 cursor-pointer opacity-80 shrink-0" />
-            <div className="flex items-center gap-1 font-bold text-[16px] truncate">
-              {isPrivate && <Lock className="w-3.5 h-3.5 shrink-0" />}
+            <div className="flex items-center gap-1.5 font-bold text-[16px] truncate">
+              {isPrivate && (
+                <svg className="w-3.5 h-3.5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z" />
+                </svg>
+              )}
               <span id="preview-username" className="truncate">{renderFormattedTextWithAppleEmojis(username || 'username')}</span>
               {(verified === 'ig-blue' || verified === 'blue') && <InstagramVerifiedBadge className="w-[14px] h-[14px] shrink-0" />}
             </div>
@@ -240,6 +244,27 @@ export const InstagramProfilePreview: React.FC<Props> = ({ data, previewRef }) =
           </button>
         </div>
 
+        {isPrivate ? (
+          <div
+            id="preview-private-account-notice"
+            className={`border-t ${isDark ? 'border-neutral-800' : 'border-neutral-200'} mt-4 pt-9 pb-10 px-6 flex flex-col items-center text-center`}
+          >
+            <div
+              className={`w-16 h-16 rounded-full border-[1.5px] ${
+                isDark ? 'border-neutral-600 text-white' : 'border-neutral-800 text-neutral-900'
+              } flex items-center justify-center mb-3.5`}
+            >
+              <Lock className="w-7 h-7 stroke-[1.75]" />
+            </div>
+            <div className={`text-[14px] font-bold leading-tight ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+              This account is private
+            </div>
+            <div className={`text-[12px] ${subtextClass} mt-1 max-w-[230px] leading-snug`}>
+              Follow this account to see their photos and videos.
+            </div>
+          </div>
+        ) : (
+          <>
         {/* Highlights Row (Sorotan) */}
         {shouldShowHighlights && <div className="px-4 pt-4 pb-2 overflow-x-auto no-scrollbar">
           <div id="preview-highlights-container" className="flex items-center space-x-4 min-w-max">
@@ -389,6 +414,8 @@ export const InstagramProfilePreview: React.FC<Props> = ({ data, previewRef }) =
             </div>
           );
         })()}
+          </>
+        )}
       </div>
     </div>
   </div>

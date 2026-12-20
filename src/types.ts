@@ -142,6 +142,9 @@ export interface TwitterProfileData {
   activeTab: 'posts' | 'replies' | 'highlights' | 'media' | 'likes';
   theme: TwitterTheme;
   textScale?: number;
+  showTopBar?: boolean;
+  showProfileTabs?: boolean;
+  showPinnedPostName?: boolean;
   pinnedPost?: {
     content: string;
     time: string;
@@ -2058,5 +2061,8 @@ export interface IMessageChatData {
   showHomeIndicator?: boolean;
   autoTimeMode?: 'smart' | 'step_1' | 'same';
   autoTimeStep?: number;
+  seenStatus?: 'none' | 'read' | 'delivered';
+  seenTime?: string;
+  showSeenStatusPreview?: boolean;
   messages: IMessageItem[];
 }
