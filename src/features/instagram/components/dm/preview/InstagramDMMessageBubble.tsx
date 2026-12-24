@@ -259,7 +259,7 @@ export const InstagramDMMessageBubble: React.FC<{
       }}
       className={`flex flex-col ${isOutgoing ? 'items-end' : 'items-start'} w-full transition-all ${dragControls?.getDropIndicatorClass(index) || ''}`}
     >
-      {msg.time && data.showTimestamps !== false && (
+      {msg.time?.trim() && data.showTimestamps !== false && (
         <div className="text-center my-2 select-none w-full flex justify-center">
           <span
             className={`text-[10.5px] font-semibold tracking-wider uppercase ${

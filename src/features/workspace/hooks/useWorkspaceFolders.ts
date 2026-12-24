@@ -303,7 +303,7 @@ export function useWorkspaceFolders({
 
     const currentActiveId = activeFolderIdsRef.current[currentTab] || activeFolderIds[currentTab];
     let nextActiveId: string;
-    if (currentActiveId === charId) {
+    if (deletedIds.has(currentActiveId)) {
       const fallbackIdx = Math.max(0, targetIdx - 1);
       nextActiveId = remainingFolders[fallbackIdx]?.id || remainingFolders[0].id;
     } else {
@@ -324,7 +324,9 @@ export function useWorkspaceFolders({
       localStorage.setItem(getModuleFoldersKey(userAccountKey, currentTab), JSON.stringify(remainingFolders));
       localStorage.setItem(getModuleActiveFolderKey(userAccountKey, currentTab), nextActiveId);
       localStorage.setItem(getFormStorageKey(userAccountKey, currentTab), JSON.stringify(clonedActiveData));
-      localStorage.removeItem(getModuleFolderItemKey(userAccountKey, currentTab, charId));
+      deletedIds.forEach((idToDelete) => {
+        localStorage.removeItem(getModuleFolderItemKey(userAccountKey, currentTab, idToDelete));
+      });
       remainingFolders.forEach((f) => {
         localStorage.setItem(getModuleFolderItemKey(userAccountKey, currentTab, f.id), JSON.stringify(f));
       });
@@ -334,7 +336,11 @@ export function useWorkspaceFolders({
     loadTabFormData(currentTab, clonedActiveData);
 
     if (authUserUid) {
-      await deleteFolderFromFirestore(charId, authUserUid, currentTab).catch(() => {});
+      await Promise.all(
+        Array.from(deletedIds).map((idToDelete) =>
+          deleteFolderFromFirestore(idToDelete, authUserUid, currentTab).catch(() => {})
+        )
+      );
     }
 
     await forceCloudWorkspaceSyncNow();

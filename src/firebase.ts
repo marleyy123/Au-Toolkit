@@ -994,6 +994,8 @@ function getFolderComparable(
     name: folder?.name || `Folder ${fallbackOrder}`,
     data: folder?.data || folder?.profileData || null,
     order: typeof folder?.order === "number" ? folder.order : fallbackOrder,
+    parentId: typeof folder?.parentId === "string" && folder.parentId ? folder.parentId : undefined,
+    isSubFolder: typeof folder?.isSubFolder === "boolean" ? folder.isSubFolder : undefined,
     tabKey,
   });
 }
@@ -1578,6 +1580,12 @@ export function subscribeUserWorkspaceFromFirestore(
           name: fDoc.name || existing.name,
           data: fDoc.data || existing.data,
           order: typeof fDoc.order === "number" ? fDoc.order : existing.order,
+          ...(typeof fDoc.parentId === "string" && fDoc.parentId
+            ? { parentId: fDoc.parentId }
+            : {}),
+          ...(typeof fDoc.isSubFolder === "boolean"
+            ? { isSubFolder: fDoc.isSubFolder }
+            : {}),
           updatedAt: fDoc.updatedAt || existing.updatedAt,
         };
       } else {
@@ -1590,6 +1598,12 @@ export function subscribeUserWorkspaceFromFirestore(
             typeof fDoc.order === "number"
               ? fDoc.order
               : composite.moduleFolders[tabKey].length,
+          ...(typeof fDoc.parentId === "string" && fDoc.parentId
+            ? { parentId: fDoc.parentId }
+            : {}),
+          ...(typeof fDoc.isSubFolder === "boolean"
+            ? { isSubFolder: fDoc.isSubFolder }
+            : {}),
           updatedAt: fDoc.updatedAt || null,
         });
       }

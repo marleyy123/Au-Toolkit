@@ -129,7 +129,7 @@ export function useInstagramDMPreview({
 
   const handleStartTimeEditing = (msgId: string, currentTime?: string) => {
     setEditingTimeId(msgId);
-    setEditingTimeValue(currentTime || '12.00');
+    setEditingTimeValue(currentTime?.trim() || '');
   };
 
   const handleSaveTimeEditing = (msgId: string, applyToAll = false) => {
@@ -140,12 +140,17 @@ export function useInstagramDMPreview({
     const targetIdx = (data.messages || []).findIndex((m, idx) => m.id === msgId || String(idx) === msgId);
     if (targetIdx !== -1) {
       const targetMsg = data.messages[targetIdx];
+      const trimmed = editingTimeValue.trim();
       if (targetMsg.type === 'system' || targetMsg.sender === 'system') {
         const next = [...data.messages];
-        next[targetIdx] = { ...targetMsg, text: editingTimeValue, time: editingTimeValue };
+        next[targetIdx] = { ...targetMsg, text: trimmed, time: trimmed };
+        onChange({ ...data, messages: next });
+      } else if (!trimmed) {
+        const next = [...data.messages];
+        next[targetIdx] = { ...targetMsg, time: '' };
         onChange({ ...data, messages: next });
       } else {
-        const cleanTime = formatChatTime(editingTimeValue, '12.00');
+        const cleanTime = formatChatTime(trimmed, trimmed);
         const updated = cascadeMessageTime(data.messages, targetIdx, cleanTime, applyToAll);
         onChange({ ...data, messages: updated });
       }
