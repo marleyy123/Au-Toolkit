@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { VerifiedType, CharacterPreset } from '../types';
-import { User, Upload, Plus, Trash2, Image as ImageIcon, X, Crop, Loader2, Folder, Edit2, Check } from 'lucide-react';
+import { User, Upload, Plus, Trash2, Image as ImageIcon, X, Crop, Loader2, Folder, CornerDownRight, Copy, FilePlus2, Edit2, Check } from 'lucide-react';
 import { DEFAULT_AVATAR } from '../data/defaultTemplates';
 import { ImageCropperModal } from './ImageCropperModal';
 import { UniversalFolderItem } from '../features/workspace/components/folders/UniversalFolderItem';
@@ -25,17 +25,19 @@ import {
 import { registerOriginalImage } from '../utils/imageRegistry';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useWorkspaceFolderContext, SubFolderCreateMode } from '../context/WorkspaceFolderContext';
 import { auth, getStoredAuthUser } from '../firebase';
 
 // Quick AU Characters / Folder Preset Selector Component
 export interface CharacterSelectorProps {
-  characters?: Array<{ id: string; name?: string;[key: string]: any }>;
+  characters?: Array<{ id: string; name?: string; parentId?: string; isSubFolder?: boolean; [key: string]: any }>;
   activeCharacterId?: string;
   onSelect?: (folder: any) => void;
   onSelectCharacter?: (folder: any) => void;
   onSaveCurrent?: () => void;
   onSaveCharacter?: () => void;
   onAddFolder?: () => void;
+  onAddSubFolder?: (parentId: string, mode: SubFolderCreateMode) => void;
   onDeleteCharacter?: (id: string) => void;
   onRenameCharacter?: (id: string, newName: string) => void;
   addLabel?: string;
@@ -49,12 +51,17 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
   onSaveCurrent,
   onSaveCharacter,
   onAddFolder,
+  onAddSubFolder: propOnAddSubFolder,
   onDeleteCharacter,
   onRenameCharacter,
   addLabel,
 }) => {
   const { language } = useLanguage();
   const { isDark } = useTheme();
+  const { onAddSubFolder: ctxOnAddSubFolder } = useWorkspaceFolderContext();
+  const onAddSubFolder = propOnAddSubFolder || ctxOnAddSubFolder;
+  const [chooserTarget, setChooserTarget] = useState<{ parentId: string; parentLabel: string } | null>(null);
+  const [collapsedParents, setCollapsedParents] = useState<Record<string, boolean>>({});
 
   const labelText = addLabel ? addLabel.replace(/^\+\s*/, '') : 'Add Folder';
 
@@ -63,7 +70,26 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
     ? characters
     : [{ id: 'folder-1', name: 'Folder 1' }];
 
+  const topLevelFolders = folders.filter((f) => !f.parentId && !f.isSubFolder);
+  const rootFolders = topLevelFolders.length > 0 ? topLevelFolders : [folders[0]];
+
+  const subfoldersByParent: Record<string, Array<{ id: string; name?: string; parentId?: string; [key: string]: any }>> = {};
+  folders.forEach((f) => {
+    if ((f.parentId || f.isSubFolder) && f.parentId) {
+      if (!subfoldersByParent[f.parentId]) {
+        subfoldersByParent[f.parentId] = [];
+      }
+      subfoldersByParent[f.parentId].push(f);
+    }
+  });
+
   const activeId = activeCharacterId || folders[0]?.id || 'folder-1';
+  const activeFolderObj = folders.find((f) => f.id === activeId) || rootFolders[0];
+  const activeParentId = activeFolderObj?.parentId || activeFolderObj?.id || rootFolders[0]?.id || 'folder-1';
+  const activeParentFolder = rootFolders.find((f) => f.id === activeParentId) || rootFolders[0];
+  const activeSubFolders = subfoldersByParent[activeParentId] || [];
+  const isFocusedExpanded =
+    activeSubFolders.length > 0 && !collapsedParents[activeParentId];
 
   const handleAddFolder = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -81,8 +107,24 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
     }
   };
 
+  const handleOpenSubfolderChooser = (parentId: string, parentLabel: string) => {
+    setCollapsedParents((prev) => ({ ...prev, [parentId]: false }));
+    setChooserTarget((prev) =>
+      prev && prev.parentId === parentId ? null : { parentId, parentLabel }
+    );
+  };
+
+  const handleCreateSubFolder = (mode: SubFolderCreateMode) => {
+    const targetParentId = chooserTarget?.parentId || activeParentId;
+    setChooserTarget(null);
+    if (onAddSubFolder && targetParentId) {
+      setCollapsedParents((prev) => ({ ...prev, [targetParentId]: false }));
+      onAddSubFolder(targetParentId, mode);
+    }
+  };
+
   return (
-    <div className={`${isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'} border rounded-xl p-3.5 shadow-xs mb-4 relative z-0 transition-colors`}>
+    <div className={`${isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'} border rounded-xl p-3.5 shadow-xs mb-4 relative transition-colors`}>
       {/* Top Header: Title on Left, Standalone "+ Add Folder" Action Button on Right */}
       <div className="flex items-center justify-between mb-3 gap-2">
         <span className={`text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-700'} uppercase tracking-wider flex items-center space-x-1.5`}>
@@ -90,7 +132,6 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
           <span>{language === 'id' ? 'Preset Karakter AU' : 'Quick AU Characters'}</span>
         </span>
 
-        {/* Clean "+ Add Folder" Button */}
         <button
           type="button"
           id="add-folder-button"
@@ -106,22 +147,154 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
 
       {/* Navigation Folder Tabs */}
       <div className="flex flex-wrap items-center gap-2 pb-0.5" role="tablist" data-no-swipe="true">
-        {folders.map((char, charIdx) => (
-          <UniversalFolderItem
-            key={char.id || `folder-${charIdx}`}
-            id={char.id || `folder-${charIdx}`}
-            name={char.name}
-            index={charIdx}
-            isActive={char.id === activeId}
-            isDark={isDark}
-            language={language}
-            totalFolders={folders.length}
-            onSelect={() => handleItemSelect(char)}
-            onRename={onRenameCharacter}
-            onDelete={onDeleteCharacter}
-          />
-        ))}
+        {rootFolders.map((char, charIdx) => {
+          const parentId = char.id || `folder-${charIdx + 1}`;
+          const parentLabel = char.name && char.name.trim() !== '' ? char.name.trim() : `Folder ${charIdx + 1}`;
+          const childSubs = subfoldersByParent[parentId] || [];
+          const hasSubfolders = childSubs.length > 0;
+          const isFocusedParent = parentId === activeParentId;
+          const isParentExpanded =
+            isFocusedParent && ((hasSubfolders && !collapsedParents[parentId]) || chooserTarget?.parentId === parentId);
+          const isParentSelectedOrHasActiveChild = parentId === activeId || parentId === activeParentId;
+
+          return (
+            <div key={parentId} className="inline-flex items-center gap-1">
+              <UniversalFolderItem
+                id={parentId}
+                name={char.name}
+                index={charIdx}
+                isActive={isParentSelectedOrHasActiveChild}
+                isDark={isDark}
+                language={language}
+                totalFolders={rootFolders.length}
+                hasSubfolders={hasSubfolders}
+                subfolderCount={childSubs.length}
+                isExpanded={isParentExpanded}
+                onToggleExpand={() => {
+                  if (parentId !== activeParentId) {
+                    setCollapsedParents((prev) => ({ ...prev, [parentId]: false }));
+                    handleItemSelect(char);
+                  } else {
+                    setCollapsedParents((prev) => ({ ...prev, [parentId]: !prev[parentId] }));
+                  }
+                }}
+                onOpenAddSubfolder={
+                  onAddSubFolder ? () => handleOpenSubfolderChooser(parentId, parentLabel) : undefined
+                }
+                onSelect={() => handleItemSelect(char)}
+                onRename={onRenameCharacter}
+                onDelete={onDeleteCharacter}
+              />
+            </div>
+          );
+        })}
       </div>
+
+      {/* Sub Folders Row & Inline Full-Width Mode Chooser */}
+      {(isFocusedExpanded || chooserTarget) && (
+        <div
+          data-no-swipe="true"
+          className={`mt-2.5 pt-2.5 border-t space-y-2.5 ${isDark ? 'border-slate-800' : 'border-slate-100'}`}
+        >
+          {isFocusedExpanded && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`inline-flex items-center gap-1 text-[11px] font-semibold mr-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <CornerDownRight className="w-3.5 h-3.5 text-purple-500" />
+                <span className="max-w-[120px] truncate">{activeParentFolder?.name || 'Folder'}:</span>
+              </span>
+              {activeSubFolders.map((sub, subIdx) => (
+                <UniversalFolderItem
+                  key={sub.id}
+                  id={sub.id}
+                  name={sub.name || `Sub Folder ${subIdx + 1}`}
+                  index={subIdx}
+                  isActive={sub.id === activeId}
+                  isDark={isDark}
+                  language={language}
+                  totalFolders={activeSubFolders.length}
+                  isSubfolder={true}
+                  canDelete={true}
+                  onOpenAddSubfolder={
+                    onAddSubFolder
+                      ? () =>
+                          handleOpenSubfolderChooser(
+                            activeParentId,
+                            activeParentFolder?.name || 'Folder'
+                          )
+                      : undefined
+                  }
+                  onSelect={() => handleItemSelect(sub)}
+                  onRename={onRenameCharacter}
+                  onDelete={onDeleteCharacter}
+                />
+              ))}
+            </div>
+          )}
+
+          {onAddSubFolder && chooserTarget && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className={`rounded-xl border p-2.5 text-xs ${
+                isDark
+                  ? 'bg-slate-800/90 border-purple-700/70 text-slate-100'
+                  : 'bg-purple-50/70 border-purple-200 text-slate-800'
+              }`}
+            >
+              <div className={`mb-2 px-0.5 text-[10.5px] font-bold uppercase tracking-wider flex items-center justify-between gap-2 ${isDark ? 'text-purple-300' : 'text-purple-700'}`}>
+                <span className="truncate">
+                  {language === 'id'
+                    ? `Tambah Sub-folder di "${chooserTarget.parentLabel}"`
+                    : `Add Sub-folder inside "${chooserTarget.parentLabel}"`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setChooserTarget(null)}
+                  className={`p-0.5 rounded cursor-pointer transition-colors ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-800'}`}
+                  aria-label={language === 'id' ? 'Tutup' : 'Close'}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCreateSubFolder('copy')}
+                  className={`w-full text-left p-2.5 rounded-lg border text-xs font-semibold flex items-start gap-2 transition-all cursor-pointer ${
+                    isDark
+                      ? 'bg-slate-900/90 hover:bg-purple-950/60 border-purple-600/60 hover:border-purple-400 text-slate-100'
+                      : 'bg-white hover:bg-purple-100/60 border-purple-300 hover:border-purple-500 text-slate-800 shadow-2xs'
+                  }`}
+                >
+                  <Copy className="w-4 h-4 mt-0.5 text-purple-500 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold leading-snug break-words">Copy Paste</div>
+                    <div className={`text-[10.5px] font-normal leading-snug mt-0.5 break-words ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {language === 'id' ? 'Salin isi data dari folder induk' : 'Duplicate parent folder data'}
+                    </div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCreateSubFolder('blank')}
+                  className={`w-full text-left p-2.5 rounded-lg border text-xs font-semibold flex items-start gap-2 transition-all cursor-pointer ${
+                    isDark
+                      ? 'bg-slate-900/80 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-200'
+                      : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-400 text-slate-700 shadow-2xs'
+                  }`}
+                >
+                  <FilePlus2 className="w-4 h-4 mt-0.5 text-emerald-500 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold leading-snug break-words">Plain</div>
+                    <div className={`text-[10.5px] font-normal leading-snug mt-0.5 break-words ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {language === 'id' ? 'Mulai dari template kosong (polos)' : 'Start with a clean blank template'}
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -223,6 +396,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
     const allowedTypes = new Set([
       'image/jpeg',
+      'image/jpg',
       'image/png',
       'image/webp',
       'image/gif',
@@ -232,7 +406,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       '' // allow empty/unspecified type on mobile so cropper/canvas can decode it
     ]);
 
-    if (type && !allowedTypes.has(type)) {
+    if (type && !type.startsWith('image/') && !allowedTypes.has(type)) {
       return language === 'id'
         ? 'Format gambar tidak didukung. Gunakan JPG, PNG, WebP, atau GIF.'
         : 'Unsupported image format. Use JPG, PNG, WebP, or GIF.';
@@ -240,10 +414,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     if (image.size <= 0) {
       return language === 'id' ? 'File gambar kosong.' : 'The image file is empty.';
     }
-    if (image.size > 25 * 1024 * 1024) {
+    if (image.size > 30 * 1024 * 1024) {
       return language === 'id'
-        ? 'Ukuran gambar maksimal 25 MB.'
-        : 'The maximum image size is 25 MB.';
+        ? 'Ukuran gambar maksimal 30 MB.'
+        : 'The maximum image size is 30 MB.';
     }
     return null;
   };
@@ -1133,6 +1307,29 @@ export const VerifiedSelector: React.FC<VerifiedSelectorProps> = ({
 };
 
 // Global "Save This Folder" Primary Button (Hidden: real-time automatic cloud/local sync active)
+export const InstagramTextSizeControl: React.FC<{
+  value?: number;
+  onChange: (val: number) => void;
+  label?: string;
+  min?: number;
+  max?: number;
+}> = ({ value = 15, onChange, label = 'Text Size', min = 11, max = 22 }) => (
+  <div>
+    <div className="flex justify-between text-[11px] mb-1">
+      <span className="font-semibold text-slate-700 dark:text-slate-200">{label}</span>
+      <span className="font-mono font-bold tabular-nums">{value}px</span>
+    </div>
+    <input
+      type="range"
+      min={min}
+      max={max}
+      value={value}
+      onChange={(e) => onChange(parseInt(e.target.value, 10))}
+      className="w-full accent-purple-600 cursor-pointer"
+    />
+  </div>
+);
+
 export const SaveProfileButton: React.FC<{ onSave?: () => void; onSaveProfile?: () => void; label?: string }> = () => {
   return null;
 };

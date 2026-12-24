@@ -68,6 +68,39 @@ export const EditorFormPanel: React.FC<EditorFormPanelProps> = ({
       onSelectFont={onSelectFont}
       customFontName={customFontName}
       onCustomFontUploaded={onCustomFontUploaded}
+      textScale={
+        activeTab === 'twitter' || activeTab === 'twitter-profile' || activeTab.startsWith('instagram-')
+          ? typeof formData?.textScale === 'number'
+            ? formData.textScale
+            : formData?.previewTextSize === 'sm'
+            ? 90
+            : formData?.previewTextSize === 'lg'
+            ? 115
+            : formData?.previewTextSize === 'xl'
+            ? 130
+            : 100
+          : undefined
+      }
+      onTextScaleChange={
+        activeTab === 'twitter' || activeTab === 'twitter-profile' || activeTab.startsWith('instagram-')
+          ? (nextScale) => {
+              if (!formData) return;
+              const mappedSize =
+                nextScale <= 92
+                  ? 'sm'
+                  : nextScale >= 125
+                  ? 'xl'
+                  : nextScale >= 110
+                  ? 'lg'
+                  : 'md';
+              onFormChange({
+                ...formData,
+                textScale: nextScale,
+                ...('previewTextSize' in formData ? { previewTextSize: mappedSize } : {}),
+              });
+            }
+          : undefined
+      }
     />
 
     <FormRegistry

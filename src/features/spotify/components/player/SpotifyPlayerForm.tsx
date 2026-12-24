@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { auth } from '../../../../firebase';
 import { SpotifyData, SpotifyTheme, CharacterPreset } from '../../../../types';
 import { ImageUploader, CharacterSelector, SaveProfileButton } from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { useTheme } from '../../../../context/ThemeContext';
 import {
@@ -51,6 +52,7 @@ export const SpotifyPlayerForm: React.FC<Props> = ({
   const isId = language === 'id';
 
   const [inputUrl, setInputUrl] = useState(data?.spotifyUrl || '');
+  const [activeTab, setActiveTab] = useState<'track' | 'playback' | 'theme'>('track');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateStatus, setGenerateStatus] = useState<{
     type: 'success' | 'error' | 'idle';
@@ -265,6 +267,18 @@ export const SpotifyPlayerForm: React.FC<Props> = ({
         <SaveProfileButton onSaveProfile={onSaveProfile} />
       )}
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'track', label: isId ? 'Lagu & Link' : 'Track & Link', icon: <Music2 className="w-3.5 h-3.5" /> },
+          { id: 'playback', label: isId ? 'Pemutaran' : 'Playback', icon: <Sliders className="w-3.5 h-3.5" /> },
+          { id: 'theme', label: isId ? 'Tema' : 'Theme', icon: <Palette className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
+      {activeTab === 'track' && (
+      <>
       {/* 1. SPOTIFY LINK INPUT & GENERATE */}
       <div className={`p-4 rounded-2xl border transition-all ${
         isDark ? 'bg-slate-900/90 border-slate-800 shadow-md' : 'bg-white border-slate-200 shadow-xs'
@@ -344,8 +358,11 @@ export const SpotifyPlayerForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      </>
+      )}
 
       {/* 2. CARD THEME SELECTION: DARK, PINK, BLUE */}
+      {activeTab === 'theme' && (
       <div className="space-y-3">
         <h3 className={sectionHeaderClass}>
           <Palette className="w-3.5 h-3.5 text-purple-500" />
@@ -400,7 +417,10 @@ export const SpotifyPlayerForm: React.FC<Props> = ({
           />
         </div>
       </div>
+      )}
 
+      {activeTab === 'track' && (
+      <>
       {/* 3. ALBUM COVER ART UPLOAD (With URL placeholder) */}
       <div className="space-y-3">
         <h3 className={sectionHeaderClass}>
@@ -482,7 +502,11 @@ export const SpotifyPlayerForm: React.FC<Props> = ({
           {/* Note: Album Name input has been completely removed from the form as requested */}
         </div>
       </div>
+      </>
+      )}
 
+      {activeTab === 'playback' && (
+      <>
       {/* 5. PROGRESS BAR & DURATION CONTROLS */}
       <div className="space-y-3">
         <h3 className={sectionHeaderClass}>
@@ -600,6 +624,8 @@ export const SpotifyPlayerForm: React.FC<Props> = ({
           </button>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

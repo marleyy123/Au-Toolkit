@@ -1,5 +1,9 @@
 export type PlatformTab =
   | 'twitter'
+  | 'twitter-profile'
+  | 'instagram-home'
+  | 'instagram-search'
+  | 'instagram-reels'
   | 'instagram-feed'
   | 'instagram-feed-comments'
   | 'instagram-story'
@@ -13,27 +17,38 @@ export type PlatformTab =
   | 'instagram-dm-inbox'
   | 'instagram-dm'
   | 'whatsapp-chat'
+  | 'whatsapp-chat-list'
   | 'whatsapp-status'
   | 'whatsapp-viewers'
   | 'whatsapp-call'
+  | 'whatsapp-video-call'
   | 'tiktok-profile'
   | 'tiktok-feed-live'
   | 'tiktok-live'
   | 'tiktok-fyp'
+  | 'tiktok-comments'
+  | 'tiktok-dm'
   | 'ios-lockscreen'
   | 'ios-notification'
   | 'push-notification'
   | 'notifications'
   | 'notes'
   | 'line-chat'
-  | 'spotify-card';
+  | 'spotify-card'
+  | 'spotify-playlist'
+  | 'imessage'
+  | 'youtube-channel'
+  | 'youtube-watch'
+  | 'youtube-shorts'
+  | 'bereal';
 
-export type PlatformGroup = 'x' | 'instagram' | 'whatsapp' | 'tiktok' | 'ios' | 'line' | 'notes' | 'notifications' | 'spotify';
+export type PlatformGroup = 'x' | 'instagram' | 'whatsapp' | 'tiktok' | 'ios' | 'line' | 'notes' | 'notifications' | 'spotify' | 'imessage' | 'youtube' | 'bereal';
 
 export type VerifiedType = 'none' | 'blue' | 'gold' | 'gray' | 'ig-blue';
 
 export type TwitterTheme = 'light' | 'dim' | 'dark';
-export type InstagramTheme = 'light' | 'dark';
+export type InstagramTheme = 'light' | 'dark' | 'sunset-glow' | 'matcha-latte' | 'berry-rush';
+export type PreviewTextSize = 'sm' | 'md' | 'lg' | 'xl';
 
 export interface ReplyItem {
   isLocked?: boolean;
@@ -105,6 +120,40 @@ export interface TwitterPostData {
   replies: ReplyItem[];
   aspectRatio?: '1:1' | '4:5' | '9:16' | 'auto';
   showReplyThreadLine?: boolean;
+  previewTextSize?: PreviewTextSize;
+  textScale?: number;
+}
+
+export interface TwitterProfileData {
+  name: string;
+  handle: string;
+  avatar: string;
+  banner: string;
+  verified: VerifiedType;
+  isLocked?: boolean;
+  bio: string;
+  location: string;
+  website: string;
+  joinedDate: string;
+  followingCount: string;
+  followersCount: string;
+  postsCount: string;
+  isFollowing: boolean;
+  activeTab: 'posts' | 'replies' | 'highlights' | 'media' | 'likes';
+  theme: TwitterTheme;
+  textScale?: number;
+  showTopBar?: boolean;
+  showProfileTabs?: boolean;
+  showPinnedPostName?: boolean;
+  pinnedPost?: {
+    content: string;
+    time: string;
+    likes: string;
+    retweets: string;
+    replies: string;
+    views: string;
+    image?: string;
+  };
 }
 
 export interface InstagramFeedData {
@@ -136,6 +185,8 @@ export interface InstagramFeedData {
   showRepostCount?: boolean;
   showRepostBubbleNotes?: boolean;
   reposters?: InstagramReposter[];
+  previewTextSize?: PreviewTextSize;
+  textScale?: number;
 }
 
 export interface InstagramFeedCommentReply {
@@ -184,6 +235,7 @@ export interface InstagramFeedCommentsData {
   inputPlaceholder?: string;
   quickReactions?: string[];
   aspectRatio?: '9:16' | '4:5' | '1:1';
+  textScale?: number;
 }
 
 export interface InstagramStorySticker {
@@ -213,6 +265,15 @@ export interface InstagramStoryData {
   isCloseFriends?: boolean;
   musicTitle?: string;
   musicArtist?: string;
+  musicStyle?: 'pill' | 'card' | 'lyrics' | 'minimal';
+  musicCover?: string;
+  musicLyrics?: string;
+  showMusicSticker?: boolean;
+  musicCardBg?: string;
+  musicPosX?: number;
+  musicPosY?: number;
+  musicScale?: number;
+  textScale?: number;
   showCommentOverlay?: boolean;
   commentOverlayText?: string;
   commentOverlayAvatars?: string[];
@@ -301,6 +362,10 @@ export interface InstagramOwnProfileData {
   showMusic?: boolean;
   musicTitle?: string;
   musicArtist?: string;
+  musicStyle?: 'pill' | 'card' | 'lyrics' | 'minimal';
+  musicCover?: string;
+  musicLyrics?: string;
+  textScale?: number;
   // Professional Dashboard
   showDashboard?: boolean;
   dashboardTitle?: string;
@@ -342,6 +407,10 @@ export interface InstagramProfileData {
   showMusicBadge: boolean;
   musicTitle?: string;
   musicArtist?: string;
+  musicStyle?: 'pill' | 'card' | 'lyrics' | 'minimal';
+  musicCover?: string;
+  musicLyrics?: string;
+  textScale?: number;
   showMutualFriends: boolean;
   mutualFriendsText?: string;
   mutualFriendsAvatars?: string[];
@@ -352,6 +421,8 @@ export interface InstagramProfileData {
   showHighlights?: boolean;
   gridPosts: InstagramGridPost[];
   showReelsTab: boolean;
+  showVideoTab?: boolean;
+  isPrivate?: boolean;
   theme: InstagramTheme;
 }
 
@@ -361,6 +432,8 @@ export interface AUFolder {
   data: any;
   order?: number;
   updatedAt?: string;
+  parentId?: string;
+  isSubFolder?: boolean;
   handle?: string;
   avatar?: string;
   verified?: VerifiedType;
@@ -372,6 +445,8 @@ export interface CharacterPreset {
   name: string;
   order?: number;
   updatedAt?: string;
+  parentId?: string;
+  isSubFolder?: boolean;
   handle?: string;
   avatar?: string;
   verified?: VerifiedType;
@@ -396,6 +471,7 @@ export interface InstagramLiveData {
   isAutoEmojiEnabled?: boolean;
   comments: InstagramLiveComment[];
   theme: InstagramTheme;
+  textScale?: number;
 }
 
 export interface InstagramNoteItem {
@@ -417,6 +493,7 @@ export interface InstagramNotesData {
   avatar?: string;
   profileName?: string;
   profileUsername?: string;
+  textScale?: number;
 }
 
 export interface InstagramStoryReplyData {
@@ -437,12 +514,40 @@ export interface InstagramStoryReplyData {
   storySegmentsCount?: number;
   activeSegmentIndex?: number;
   activeSegmentProgress?: number;
+  textScale?: number;
+}
+
+export interface WhatsAppPollOption {
+  id: string;
+  text: string;
+  votes: number;
+  isVoted?: boolean;
 }
 
 export interface WhatsAppChatMessage {
   id: string;
   sender: 'incoming' | 'outgoing' | 'me' | 'other' | 'system';
-  type?: 'text' | 'image' | 'sticker' | 'voice_note' | 'contact' | 'missed_voice_call' | 'missed_video_call' | 'date_divider' | 'divider' | 'unread_divider' | 'system' | 'recalled';
+  type?:
+    | 'text'
+    | 'image'
+    | 'gif'
+    | 'sticker'
+    | 'voice_call'
+    | 'video_call'
+    | 'missed_voice_call'
+    | 'missed_video_call'
+    | 'date_divider'
+    | 'divider'
+    | 'unread_divider'
+    | 'system'
+    | 'recalled'
+    | 'voice_note'
+    | 'contact'
+    | 'view_once'
+    | 'location'
+    | 'typing'
+    | 'document'
+    | 'poll';
   sharedContactName?: string;
   sharedContactPhone?: string;
   sharedContactAvatar?: string;
@@ -456,10 +561,13 @@ export interface WhatsAppChatMessage {
   isVoicePlaying?: boolean;
   voiceSpeed?: '1x' | '1.5x' | '2x';
   text?: string;
+  reaction?: string;
+  reactionEmoji?: string;
   caption?: string;
   imageUrl?: string;
   imageUrls?: string[];
   photoWidth?: number;
+  imageSize?: number;
   extraPhotosText?: string;
   stickerUrl?: string;
   time: string;
@@ -469,9 +577,28 @@ export interface WhatsAppChatMessage {
   isForwarded?: boolean;
   isForwardedManyTimes?: boolean;
   deletedForMe?: boolean;
+  isStarred?: boolean;
+  isPinned?: boolean;
+  locationName?: string;
+  locationAddress?: string;
+  locationType?: 'pinned' | 'live';
+  locationUntil?: string;
+  locationAvatar?: string;
+  videoDuration?: string;
+  viewOnceOpened?: boolean;
+  viewOnceMediaType?: 'photo' | 'video';
+  fileName?: string;
+  fileSize?: string;
+  filePageCount?: string;
+  fileExtension?: string;
+  pollQuestion?: string;
+  pollAllowMultiple?: boolean;
+  pollOptions?: WhatsAppPollOption[];
   senderName?: string;
+  senderAvatar?: string;
   showSenderName?: boolean;
   senderColor?: string;
+  senderNameMode?: 'inherit' | 'on' | 'off';
   showReplyQuote?: boolean;
   replyToMessageId?: string;
   replyToText?: string;
@@ -499,7 +626,9 @@ export interface WhatsAppChatData {
   contactAvatar: string;
   isGroupChat?: boolean;
   groupParticipants?: string;
+  groupSenderNameMode?: 'auto' | 'on' | 'off';
   isOnline?: boolean;
+  showContactStatus?: boolean;
   statusText?: string;
   dateDivider?: string;
   showUnreadDivider?: boolean;
@@ -513,6 +642,9 @@ export interface WhatsAppChatData {
   showHeader?: boolean;
   showInputBar?: boolean;
   inputText?: string;
+  draftSide?: 'incoming' | 'outgoing';
+  draftTime?: string;
+  draftSenderName?: string;
   aspectRatio?: '1:1' | '4:5' | '9:16';
   deviceMode?: 'ios' | 'android';
   theme: 'light' | 'dark';
@@ -523,7 +655,10 @@ export interface WhatsAppChatData {
   bubbleRoundness?: number;
   showBubbleTail?: boolean;
   bubbleWidthPercent?: number;
+  bubbleMaxWidth?: number;
   messageFontSize?: number;
+  messageTextSize?: number;
+  imageSize?: number;
   useCustomColors?: boolean;
   activeThemePreset?: string;
   barBgColor?: string;
@@ -541,6 +676,8 @@ export interface WhatsAppChatData {
   iconColor?: string;
   missedCallCircleBg?: string;
   showDoodlePattern?: boolean;
+  autoTimeMode?: 'smart' | 'step_1' | 'same';
+  autoTimeStep?: number;
   messages: WhatsAppChatMessage[];
 }
 
@@ -624,6 +761,58 @@ export interface WhatsAppCallData {
   isSpeakerActive?: boolean;
   isMuted?: boolean;
   isVideoActive?: boolean;
+}
+
+export interface WhatsAppChatListItem {
+  id: string;
+  name: string;
+  avatar: string;
+  isGroup?: boolean;
+  lastSenderName?: string;
+  lastMessage: string;
+  messageStatus?: 'none' | 'sent' | 'delivered' | 'read';
+  isIncoming?: boolean;
+  timestamp?: string;
+  time?: string;
+  unreadCount?: number;
+  isPinned?: boolean;
+  isFavorite?: boolean;
+  isMuted?: boolean;
+  isRead?: boolean;
+  isTyping?: boolean;
+  hasStatus?: boolean;
+  statusCount?: number;
+  statusImage?: string;
+  statusCaption?: string;
+}
+
+export interface WhatsAppChatListData {
+  pageTitle?: string;
+  headerTitle?: string;
+  searchPlaceholder?: string;
+  activeFilter?: 'all' | 'unread' | 'favorites' | 'groups';
+  unreadFilterOverride?: string;
+  groupsFilterOverride?: string;
+  userAvatar?: string;
+  callsBadgeCount?: string;
+  chatsBadgeCount?: string;
+  activeBottomTab?: 'updates' | 'calls' | 'communities' | 'chats' | 'you';
+  chats: WhatsAppChatListItem[];
+  selectedChatId?: string;
+  theme?: 'light' | 'dark';
+  useCustomColors?: boolean;
+  activeThemePreset?: string;
+  chatBgColor?: string;
+  headerBgColor?: string;
+  headerTextColor?: string;
+  inputBgColor?: string;
+  cameraBgColor?: string;
+  cameraIconColor?: string;
+  iconColor?: string;
+  mainTextColor?: string;
+  secondaryTextColor?: string;
+  timestampColor?: string;
+  cardWidth?: number;
 }
 
 export interface TikTokGridVideo {
@@ -718,6 +907,7 @@ export interface InstagramStoryViewersData {
   viewerCount: string;
   viewers: InstagramStoryViewerItem[];
   theme?: 'dark' | 'light';
+  textScale?: number;
 }
 
 export type LockscreenAppType = 'whatsapp' | 'instagram' | 'twitter';
@@ -776,6 +966,7 @@ export interface InstagramActivityData {
   followRequestsUnread?: boolean;
   userAvatar?: string;
   notifications: InstagramActivityNotification[];
+  textScale?: number;
 }
 
 export type OutgoingColorPreset = 'blue-purple' | 'pink-orange' | 'solid-blue' | 'solid-gray' | 'custom';
@@ -783,14 +974,44 @@ export type OutgoingColorPreset = 'blue-purple' | 'pink-orange' | 'solid-blue' |
 export interface InstagramDMMessage {
   id: string;
   sender: 'incoming' | 'outgoing' | 'system';
+  type?:
+    | 'text'
+    | 'image'
+    | 'gif'
+    | 'sticker'
+    | 'voice_note'
+    | 'call'
+    | 'video_call'
+    | 'missed_call'
+    | 'missed_video_call'
+    | 'deleted'
+    | 'view_once'
+    | 'document'
+    | 'location'
+    | 'typing'
+    | 'system';
   senderName?: string;
+  senderAvatar?: string;
   senderColor?: string;
+  senderNameMode?: 'inherit' | 'on' | 'off';
   text?: string;
   imageUrl?: string;
+  stickerUrl?: string;
+  voiceDuration?: string;
+  viewOnceOpened?: boolean;
+  fileName?: string;
+  fileSize?: string;
+  fileExtension?: string;
+  locationName?: string;
+  locationAddress?: string;
+  locationType?: 'pinned' | 'live';
+  locationUntil?: string;
+  locationAvatar?: string;
   photoStack?: string[];
   photoCount?: number;
   time?: string;
   isLiked?: boolean;
+  reaction?: string;
   reactionEmoji?: string;
   showSeen?: boolean;
   seenText?: string;
@@ -802,6 +1023,8 @@ export interface InstagramDMMessage {
   replySenderColor?: string;
   isStoryReply?: boolean;
   storyReplyImageUrl?: string;
+  isStoryLike?: boolean;
+  storyLikeImageUrl?: string;
   isNoteReply?: boolean;
   noteText?: string;
   noteSongTitle?: string;
@@ -818,6 +1041,9 @@ export interface InstagramDMData {
   username: string;
   name?: string;
   avatar: string;
+  groupAvatars?: string[];
+  groupAvatarLayout?: 'double' | 'single';
+  groupSenderNameMode?: 'auto' | 'on' | 'off';
   verified?: VerifiedType;
   isActiveNow?: boolean;
   activeStatusText?: string;
@@ -834,6 +1060,8 @@ export interface InstagramDMData {
   sameSenderGap?: number;
   differentSenderGap?: number;
   bubbleRoundness?: number;
+  photoSize?: number;
+  textScale?: number;
   useCustomTheme?: boolean;
   customHeaderBg?: string;
   customHeaderTextColor?: string;
@@ -858,14 +1086,33 @@ export interface InstagramDMData {
   isProfileSaved?: boolean;
   saveProfileBtnText?: string;
   bottomInputText?: string;
+  draftSide?: 'incoming' | 'outgoing';
+  draftTime?: string;
+  draftSenderName?: string;
   messages: InstagramDMMessage[];
 }
 
-export type LineMessageType = 'text' | 'image' | 'sticker' | 'voice_call' | 'video_call' | 'missed_voice_call' | 'missed_video_call' | 'recalled';
+export type LineMessageType =
+  | 'text'
+  | 'image'
+  | 'gif'
+  | 'sticker'
+  | 'voice_note'
+  | 'voice_call'
+  | 'video_call'
+  | 'missed_voice_call'
+  | 'missed_video_call'
+  | 'recalled'
+  | 'view_once'
+  | 'location'
+  | 'typing'
+  | 'system'
+  | 'date_divider'
+  | 'document';
 
 export interface LineChatMessage {
   id: string;
-  sender: 'incoming' | 'outgoing';
+  sender: 'incoming' | 'outgoing' | 'system';
   type?: LineMessageType;
   text?: string;
   imageUrl?: string;
@@ -875,9 +1122,26 @@ export interface LineChatMessage {
   readText?: string;
   senderName?: string;
   senderAvatar?: string;
+  senderColor?: string;
+  senderNameMode?: 'inherit' | 'on' | 'off';
   bubbleColorOverride?: string;
   textColorOverride?: string;
   isRecalled?: boolean;
+  reactionEmoji?: string;
+  showReplyQuote?: boolean;
+  replyToText?: string;
+  replyToSender?: string;
+  voiceDuration?: string;
+  locationName?: string;
+  locationAddress?: string;
+  locationType?: 'pinned' | 'live';
+  locationUntil?: string;
+  locationAvatar?: string;
+  viewOnceOpened?: boolean;
+  fileName?: string;
+  fileSize?: string;
+  fileExtension?: string;
+  imageSize?: number;
 }
 
 export type LineThemePreset =
@@ -903,6 +1167,7 @@ export interface LineChatData {
   headerBgStyle?: 'light-gray' | 'glass' | 'wallpaper' | 'custom';
   headerCustomBgColor?: string;
   headerTextColor?: string;
+  theme?: 'light' | 'dark';
   themePreset?: LineThemePreset | string;
   showPhoneIcon?: boolean;
   chatWallpaperType?: 'default-sky' | 'solid-color' | 'custom-image';
@@ -930,9 +1195,20 @@ export interface LineChatData {
   sameSenderGap?: number;
   differentSenderGap?: number;
   bubbleRoundness?: number;
+  imageSize?: number;
+  messageTextSize?: number;
+  bubbleMaxWidth?: number;
   showAvatarOnEveryMessage?: boolean;
   isGroupChat?: boolean;
   groupParticipants?: string;
+  groupAvatarLayout?: 'single' | 'double';
+  groupAvatars?: string[];
+  groupMemberCount?: string;
+  groupSenderNameMode?: 'auto' | 'on' | 'off';
+  showGroupParticipantsSubtitle?: boolean;
+  autoTimeMode?: 'smart' | 'step_1' | 'same';
+  autoTimeStep?: number;
+  isMirrored?: boolean;
   messages: LineChatMessage[];
 }
 
@@ -1004,13 +1280,14 @@ export interface NotesData {
   imageSpacing?: number;
 }
 
-export type NotificationAppPlatform = 'whatsapp' | 'instagram' | 'tiktok' | 'x' | 'line' | 'messages' | 'telegram';
+export type NotificationAppPlatform = 'whatsapp' | 'instagram' | 'tiktok' | 'x' | 'line' | 'messages' | 'telegram' | 'music';
 
 export type NotificationThemePreset = 'glass-light' | 'glass-dark' | 'solid-white' | 'solid-dark' | 'custom';
 
 export interface NotificationItem {
   id: string;
   appName?: string;
+  showAppName?: boolean;
   platform: NotificationAppPlatform;
   avatarMode?: 'photo' | 'app-icon';
   iconPlatform?: NotificationAppPlatform;
@@ -1021,6 +1298,20 @@ export interface NotificationItem {
 }
 
 export interface PushNotificationData {
+  notificationMode?: 'banner' | 'music';
+  showMusicPlayer?: boolean;
+  musicTitle?: string;
+  musicArtist?: string;
+  musicAlbumCoverUrl?: string;
+  musicCover?: string;
+  musicCurrentTime?: string;
+  musicRemainingTime?: string;
+  musicProgressPercent?: number;
+  musicIsPlaying?: boolean;
+  musicShowWaveform?: boolean;
+  musicWaveformColor?: string;
+  musicCardTheme?: 'dark' | 'light';
+  musicShowBannerBelow?: boolean;
   senderName: string;
   messageText: string;
   timestamp: string; // e.g. "now", "10:03", "2m ago"
@@ -1088,6 +1379,7 @@ export interface InstagramDMInboxData {
   activeBottomTab?: 'home' | 'search' | 'direct' | 'reels' | 'profile';
   userAvatar?: string;
   aspectRatio?: '1:1' | '4:5' | '9:16';
+  textScale?: number;
 }
 
 // ==========================================
@@ -1130,6 +1422,235 @@ export interface SpotifyData {
   lyricsSnippet?: string;
   showWatermark?: boolean;
   watermarkText?: string;
+}
+
+export interface SpotifyPlaylistTrack {
+  id: string;
+  title: string;
+  artist: string;
+  album?: string;
+  coverUrl: string;
+  cover?: string;
+  duration: string;
+  hasLyrics?: boolean;
+  isExplicit?: boolean;
+  isLiked?: boolean;
+  isVideo?: boolean;
+}
+
+export interface SpotifyPlaylistData {
+  title: string;
+  description: string;
+  coverUrl: string;
+  coverImage?: string;
+  creatorName: string;
+  creatorAvatar: string;
+  statsText?: string;
+  accentColor?: string;
+  isPublic: boolean;
+  totalDurationOverride?: string;
+  headerGradientColor?: string;
+  isSaved: boolean;
+  collaboratorsCount?: number;
+  collaboratorNames?: string[];
+  isShuffle: boolean;
+  isPlaying: boolean;
+  showMiniPlayer?: boolean;
+  headerMiniPlayerMode?: 'both' | 'header-only' | 'mini-only' | 'compact';
+  showAddSongsButton?: boolean;
+  songs: SpotifyPlaylistTrack[];
+  tracks?: SpotifyPlaylistTrack[];
+  activeTrackId: string;
+  nowPlayingMediaType?: 'song' | 'video';
+  deviceName: string;
+  miniPlayerProgress: number;
+  miniPlayerBgColor?: string;
+  activeNavTab: 'home' | 'search' | 'library';
+  layoutMode?: 'mobile' | 'desktop';
+  aspectRatio?: '9:16' | '4:5' | '1:1' | 'auto';
+  cardWidth?: number;
+  theme?: 'dark';
+  showStatusBar?: boolean;
+  statusBarTime?: string;
+}
+
+export type TikTokDMMessageType =
+  | 'text'
+  | 'video'
+  | 'video_message'
+  | 'voice'
+  | 'profile'
+  | 'image'
+  | 'sticker'
+  | 'gif'
+  | 'system'
+  | 'timestamp'
+  | 'call'
+  | 'video_call'
+  | 'missed_call'
+  | 'missed_video_call'
+  | 'deleted'
+  | 'view_once'
+  | 'location'
+  | 'typing'
+  | 'document';
+
+export type TikTokDMMessageStatus = 'none' | 'sent' | 'delivered' | 'seen';
+
+export interface TikTokDMMessage {
+  id: string;
+  sender: 'them' | 'me';
+  type: TikTokDMMessageType;
+  senderName?: string;
+  senderAvatar?: string;
+  senderColor?: string;
+  senderNameMode?: 'inherit' | 'on' | 'off';
+  text?: string;
+  time?: string;
+  timestamp?: string;
+  messageStatus?: TikTokDMMessageStatus;
+  showSeen?: boolean;
+  seenText?: string;
+  isRecalled?: boolean;
+  reactionEmoji?: string;
+  locationName?: string;
+  locationAddress?: string;
+  locationType?: 'pinned' | 'live';
+  locationUntil?: string;
+  locationAvatar?: string;
+  viewOnceOpened?: boolean;
+  fileName?: string;
+  fileSize?: string;
+  fileExtension?: string;
+  isReply?: boolean;
+  replyToMessageId?: string;
+  replySender?: string;
+  replyText?: string;
+  replyBarColor?: string;
+  replySenderColor?: string;
+  mediaUrl?: string;
+  mediaWidth?: number;
+  caption?: string;
+  videoUrl?: string;
+  videoDuration?: string;
+  voiceDuration?: string;
+  voiceBars?: number[];
+  videoThumbnail?: string;
+  videoCreatorUsername?: string;
+  videoCreatorAvatar?: string;
+  videoCaption?: string;
+  shareLabel?: string;
+  showShareLabel?: boolean;
+  profileName?: string;
+  profileHandle?: string;
+  profileAvatar?: string;
+  profileIsFollowed?: boolean;
+  profileGridImages?: string[];
+}
+
+export interface TikTokDMConversation {
+  id: string;
+  partnerName: string;
+  partnerUsername: string;
+  partnerAvatar: string;
+  partnerStatus?: string;
+  isOnline?: boolean;
+  verified?: VerifiedType;
+  isGroupChat?: boolean;
+  groupAvatarLayout?: 'single' | 'double';
+  groupAvatars?: string[];
+  groupMembers?: string;
+  groupSenderNameMode?: 'auto' | 'on' | 'off';
+  unread?: boolean;
+  unreadCount?: number;
+  lastMessageOverride?: string;
+  lastMessageTime?: string;
+  messages: TikTokDMMessage[];
+}
+
+export interface TikTokDMData {
+  chatPartnerName: string;
+  chatPartnerUsername?: string;
+  chatPartnerAvatar?: string;
+  chatPartnerStatus?: string;
+  showPartnerStatus?: boolean;
+  isOnline?: boolean;
+  verified?: VerifiedType;
+  phoneCallActive?: boolean;
+  showVoiceCallButton?: boolean;
+  showVideoCallButton?: boolean;
+  isGroupChat?: boolean;
+  groupAvatarLayout?: 'single' | 'double';
+  groupAvatars?: string[];
+  groupMembers?: string;
+  groupSenderNameMode?: 'auto' | 'on' | 'off';
+  showProfileCard?: boolean;
+  followersCount?: string;
+  followingCount?: string;
+  likesCount?: string;
+  profileSubtitle?: string;
+  showSeenStatus?: boolean;
+  seenText?: string;
+  textScale?: number;
+  viewMode?: 'inbox' | 'chat' | 'split';
+  displayMode?: 'mobile' | 'desktop';
+  inboxTitle?: string;
+  inboxSearchQuery?: string;
+  conversations?: TikTokDMConversation[];
+  activeConversationId?: string;
+  composerSender?: 'me' | 'them';
+  myAvatar?: string;
+  isMirrored?: boolean;
+  messages: TikTokDMMessage[];
+  useCustomColors?: boolean;
+  themeMode?: 'light' | 'dark';
+  activeThemePreset?: string;
+  activeThemeName?: string;
+  themePreset?:
+    | 'light'
+    | 'dark'
+    | 'tiktok_blue'
+    | 'tiktok_pink'
+    | 'white'
+    | 'pink_floral'
+    | 'pastel_pink'
+    | 'pastel_blue'
+    | 'pastel_green'
+    | 'pastel_purple'
+    | 'custom_color'
+    | 'custom_image'
+    | string;
+  backgroundColor?: string;
+  backgroundImage?: string;
+  chatBubbleThemColor?: string;
+  chatBubbleThemTextColor?: string;
+  chatBubbleMeColor?: string;
+  chatBubbleMeTextColor?: string;
+  customHeaderBg?: string;
+  customHeaderTextColor?: string;
+  customIconColor?: string;
+  customPillBg?: string;
+  customSecondaryTextColor?: string;
+  showPhoneFrame?: boolean;
+  showStatusBar?: boolean;
+  statusBarTime?: string;
+  batteryLevel?: string;
+  showQuickReactions?: boolean;
+  showBottomNav?: boolean;
+  cardWidth?: number;
+  watermarkText?: string;
+  showWatermark?: boolean;
+  aspectRatio?: '1:1' | '4:5' | '9:16';
+  sameSenderGap?: number;
+  differentSenderGap?: number;
+  bubbleRoundness?: number;
+  imageSize?: number;
+  messageTextSize?: number;
+  bubbleMaxWidth?: number;
+  draftMessageText?: string;
+  exportRangeMode?: 'viewport' | 'full' | 'limit';
+  exportMessageLimit?: number;
+  exportMessageStart?: number;
 }
 
 export interface ViewportTransform {
@@ -1191,4 +1712,357 @@ export interface TikTokLiveData {
   showProductCard: boolean;
   activeProductId: string;
   products: TikTokLiveProduct[];
+}
+
+export interface BeRealRealMoji {
+  id: string;
+  emoji: string;
+  userAvatar?: string;
+  username?: string;
+}
+
+export interface BeRealComment {
+  id: string;
+  username: string;
+  avatar: string;
+  content: string;
+  timestamp: string;
+}
+
+export type BeRealPipPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+export type BeRealAudience = 'my-friends' | 'friends-of-friends' | 'everyone';
+export type BeRealMusicIconType = 'notes' | 'disc' | 'spotify' | 'apple';
+
+export interface BeRealSavedPost {
+  id: string;
+  createdAt: string;
+  primaryImage: string;
+  secondaryImage: string;
+  timerText: string;
+  audience: BeRealAudience;
+  audienceLabel: string;
+  flashEnabled: boolean;
+  musicSong?: string;
+  musicArtist?: string;
+}
+
+export interface BeRealData {
+  username?: string;
+  avatar?: string;
+  location?: string;
+  showLocation?: boolean;
+  timeAgo?: string;
+  isLate?: boolean;
+  retakesCount?: number;
+  showRetakes?: boolean;
+  caption?: string;
+  showCaption?: boolean;
+  timestamp?: string;
+  showRealMojis?: boolean;
+  realMojis?: BeRealRealMoji[];
+  myRealMojiAvatar?: string;
+  showComments?: boolean;
+  comments?: BeRealComment[];
+  theme?: 'dark' | 'light';
+  showPhoneFrame?: boolean;
+  showStatusBar?: boolean;
+  statusBarTime?: string;
+  showTopNav?: boolean;
+  topNavTab?: 'friends' | 'discovery';
+  showBottomNav?: boolean;
+  showWatermark?: boolean;
+  watermarkText?: string;
+  showBackButton?: boolean;
+  showLogo?: boolean;
+  logoText?: string;
+  showTimer?: boolean;
+  timerHours?: number;
+  timerMinutes?: number;
+  timerSeconds?: number;
+  timerRunning?: boolean;
+  primaryImage: string;
+  savedPrimaryImage?: string;
+  aspectRatio?: '1:1' | '4:5' | '3:4' | '9:16';
+  photoRadius?: number;
+  mainImageScale?: number;
+  mainImageX?: number;
+  mainImageY?: number;
+  showClearPhotoButton?: boolean;
+  showSelfie?: boolean;
+  secondaryImage: string;
+  isSwapped?: boolean;
+  pipPosition?: BeRealPipPosition;
+  pipUseCustomPos?: boolean;
+  pipCustomX?: number;
+  pipCustomY?: number;
+  pipSizePercent?: number;
+  pipRadius?: number;
+  pipBorderWidth?: number;
+  secondaryImageScale?: number;
+  secondaryImageX?: number;
+  secondaryImageY?: number;
+  showActionBar?: boolean;
+  showAddFriend?: boolean;
+  addFriendEnabled?: boolean;
+  addFriendLabel?: string;
+  addedFriends?: string[];
+  showAudience?: boolean;
+  audience?: BeRealAudience;
+  audienceLabel?: string;
+  showFlash?: boolean;
+  flashEnabled?: boolean;
+  flashLabelOff?: string;
+  flashLabelOn?: string;
+  showMusic?: boolean;
+  musicSong?: string;
+  musicArtist?: string;
+  musicService?: 'spotify' | 'apple';
+  musicIconType?: BeRealMusicIconType;
+  showMusicLabel?: boolean;
+  showSendButton?: boolean;
+  sendButtonText?: string;
+  submittedPost?: BeRealSavedPost | null;
+  cardWidth?: number;
+}
+
+export interface YouTubeVideo {
+  id: string;
+  title: string;
+  thumbnail?: string;
+  duration: string;
+  views: string;
+  publishedTime: string;
+  likes?: string;
+  comments?: string;
+  visibility?: 'public' | 'private' | 'unlisted';
+}
+
+export type YouTubeChannelTab = 'home' | 'videos' | 'shorts' | 'playlists' | 'community';
+export type YouTubeVideoFilter = 'latest' | 'popular' | 'oldest' | 'public' | 'private';
+
+export interface YouTubeChannelData {
+  channelName: string;
+  handle: string;
+  avatarUrl: string;
+  bannerUrl?: string;
+  bannerTitle?: string;
+  subscriberCount: string;
+  videoCount?: string;
+  description: string;
+  isVerified?: boolean;
+  viewMode?: 'owner' | 'viewer';
+  isSubscribed?: boolean;
+  activeTab?: YouTubeChannelTab;
+  activeFilter?: YouTubeVideoFilter;
+  videos: YouTubeVideo[];
+  aspectRatio?: '9:16' | '1:1' | '4:5' | '16:9';
+  theme?: 'dark' | 'light';
+  cardWidth?: number;
+  showWatermark?: boolean;
+  watermarkText?: string;
+}
+
+
+export interface YouTubeWatchRecommendation {
+  id: string;
+  title: string;
+  channelName: string;
+  channelAvatar?: string;
+  views: string;
+  uploadTime: string;
+  duration: string;
+  thumbnailUrl?: string;
+}
+
+export interface YouTubeWatchData {
+  viewMode?: 'mobile' | 'desktop';
+  aspectRatio?: '9:16' | '4:5' | '1:1';
+  showWatermark?: boolean;
+  watermarkText?: string;
+  thumbnailUrl?: string;
+  isPlaying?: boolean;
+  autoplayEnabled?: boolean;
+  currentTime?: string;
+  duration?: string;
+  progressPercent?: number;
+  showPlayerControls?: boolean;
+  isCaptionsOn?: boolean;
+  videoTitle: string;
+  channelHandle: string;
+  channelAvatar?: string;
+  subscriberCount: string;
+  viewsCount: string;
+  uploadTime: string;
+  description?: string;
+  showDescriptionExpanded?: boolean;
+  moreButtonText?: string;
+  isSubscribed?: boolean;
+  likesCount: string;
+  isLiked?: boolean;
+  isDisliked?: boolean;
+  shareLabel?: string;
+  remixLabel?: string;
+  commentsHeading?: string;
+  commentCount: string;
+  commenterAvatar?: string;
+  commenterName?: string;
+  commentText: string;
+  commentCarouselIndex?: number;
+  recommendations?: YouTubeWatchRecommendation[];
+  theme?: 'light' | 'dark';
+}
+
+export interface YouTubeShortsData {
+  aspectRatio?: '9:16' | '4:5' | '1:1';
+  showWatermark?: boolean;
+  watermarkText?: string;
+  videoUrl: string;
+  channelHandle: string;
+  channelAvatar: string;
+  isSubscribed?: boolean;
+  caption: string;
+  likesCount: string;
+  isLiked?: boolean;
+  commentsCount: string;
+  isSaved?: boolean;
+  saveLabel?: string;
+  shareLabel?: string;
+  soundCoverUrl?: string;
+  theme?: 'light' | 'dark';
+}
+
+export type IMessageTapback = 'love' | 'like' | 'dislike' | 'haha' | 'exclamation' | 'question' | 'none';
+
+export type IMessageType =
+  | 'text'
+  | 'image'
+  | 'gif'
+  | 'grid'
+  | 'date'
+  | 'sticker'
+  | 'voice_note'
+  | 'call'
+  | 'video_call'
+  | 'missed_call'
+  | 'missed_video_call'
+  | 'deleted'
+  | 'view_once'
+  | 'location'
+  | 'typing'
+  | 'system'
+  | 'document';
+
+export type IMessagePhotoLayout = 'grid' | 'stacked' | 'overlapping';
+
+export interface IMessageItem {
+  id: string;
+  sender: 'me' | 'them';
+  type: IMessageType;
+  text?: string;
+  images?: string[];
+  photoLayout?: IMessagePhotoLayout;
+  imageSize?: number;
+  time?: string;
+  dateText?: string;
+  showDateHeader?: boolean;
+  hasImages?: boolean;
+  tapback?: IMessageTapback;
+  reactionEmoji?: string;
+  stickerUrl?: string;
+  voiceDuration?: string;
+  locationName?: string;
+  locationAddress?: string;
+  locationType?: 'pinned' | 'live';
+  locationUntil?: string;
+  locationAvatar?: string;
+  viewOnceOpened?: boolean;
+  fileName?: string;
+  fileSize?: string;
+  fileExtension?: string;
+  showReplay?: boolean;
+  stickerPeek?: string;
+  senderName?: string;
+  senderAvatar?: string;
+  senderNameMode?: 'inherit' | 'on' | 'off';
+  hasTail?: boolean;
+  repliesText?: string;
+  replyToText?: string;
+  replyToSender?: string;
+  showReplyQuote?: boolean;
+}
+
+export interface IMessageChatData {
+  chatType?: 'direct' | 'group';
+  groupAvatars?: string[];
+  groupSenderNameMode?: 'auto' | 'on' | 'off';
+  contactName: string;
+  contactAvatar?: string;
+  backBadgeCount?: string;
+  showBackBadge?: boolean;
+  showVideoIcon?: boolean;
+  showContactChevron?: boolean;
+  showHeader?: boolean;
+  showStatusBar?: boolean;
+  statusBarCarrier?: string;
+  statusBarTime?: string;
+  batteryLevel?: string;
+  showBatteryPercent?: boolean;
+  showBatteryCharging?: boolean;
+  showFocusIcon?: boolean;
+  focusIconType?: 'personal' | 'moon' | 'work' | 'lock';
+  showAirplaneMode?: boolean;
+  showWifi?: boolean;
+  theme?: 'dark' | 'light';
+  uiStyle?: 'ios26-glass' | 'classic';
+  aspectRatio?: '9:16' | '4:5' | '1:1' | '3:4';
+  chatBackground?: string;
+  themePreset?: string;
+  accentColor?: string;
+  useCustomColors?: boolean;
+  senderBubbleColor?: string;
+  receiverBubbleColor?: string;
+  senderTextColor?: string;
+  receiverTextColor?: string;
+  isGlassBubble?: boolean;
+  chatWallpaperType?: 'solid' | 'image' | 'preset';
+  chatWallpaperUrl?: string;
+  wallpaperBlur?: number;
+  wallpaperDim?: number;
+  previewScrollPosition?: 'top' | 'center' | 'bottom';
+  fontSize?: number;
+  textSize?: number;
+  imageSize?: number;
+  bubbleMaxWidth?: number;
+  bubbleSpacing?: number;
+  sameSenderGap?: number;
+  differentSenderGap?: number;
+  bubbleRoundness?: number;
+  cornerRadius?: number;
+  isMirrored?: boolean;
+  groupAvatar?: string;
+  showInputBar?: boolean;
+  subjectText?: string;
+  subjectPlaceholder?: string;
+  showSubject?: boolean;
+  messageText?: string;
+  messagePlaceholder?: string;
+  composerImage?: string;
+  composerImages?: string[];
+  composerImageSize?: number;
+  composerPhotoLayout?: IMessagePhotoLayout;
+  composerImageFit?: 'cover' | 'contain';
+  composerSendAs?: 'me' | 'them';
+  composerRightIcon?: 'auto' | 'mic' | 'music' | 'send';
+  showComposerCursor?: boolean;
+  showCameraIcon?: boolean;
+  showSendButton?: boolean;
+  showMic?: boolean;
+  showPlusButton?: boolean;
+  showHomeIndicator?: boolean;
+  autoTimeMode?: 'smart' | 'step_1' | 'same';
+  autoTimeStep?: number;
+  seenStatus?: 'none' | 'read' | 'delivered';
+  seenTime?: string;
+  showSeenStatusPreview?: boolean;
+  messages: IMessageItem[];
 }

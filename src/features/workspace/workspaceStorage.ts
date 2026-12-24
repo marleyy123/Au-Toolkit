@@ -26,6 +26,12 @@ import {
   INITIAL_NOTES_DATA,
   INITIAL_PUSH_NOTIFICATION_DATA,
   INITIAL_SPOTIFY_DATA,
+  INITIAL_BEREAL_DATA,
+  INITIAL_YOUTUBE_DATA,
+  INITIAL_YOUTUBE_WATCH_DATA,
+  INITIAL_YOUTUBE_SHORTS_DATA,
+  INITIAL_IMESSAGE_CHAT_DATA,
+  INITIAL_TIKTOK_DM_DATA,
 } from '../../data/defaultTemplates';
 import { getStoredAuthUser } from '../../firebase';
 
@@ -85,6 +91,34 @@ export const getPlatformAndSubFeature = (tab: PlatformTab): { platform: string; 
       return { platform: 'notifications', subFeature: 'banner' };
     case 'spotify-card':
       return { platform: 'spotify', subFeature: 'card' };
+    case 'spotify-playlist':
+      return { platform: 'spotify', subFeature: 'playlist' };
+    case 'twitter-profile':
+      return { platform: 'x', subFeature: 'profile' };
+    case 'instagram-home':
+      return { platform: 'instagram', subFeature: 'home' };
+    case 'instagram-search':
+      return { platform: 'instagram', subFeature: 'search' };
+    case 'instagram-reels':
+      return { platform: 'instagram', subFeature: 'reels' };
+    case 'whatsapp-chat-list':
+      return { platform: 'whatsapp', subFeature: 'chat-list' };
+    case 'whatsapp-video-call':
+      return { platform: 'whatsapp', subFeature: 'video-call' };
+    case 'tiktok-comments':
+      return { platform: 'tiktok', subFeature: 'comments' };
+    case 'tiktok-dm':
+      return { platform: 'tiktok', subFeature: 'dm' };
+    case 'imessage':
+      return { platform: 'imessage', subFeature: 'chat' };
+    case 'youtube-channel':
+      return { platform: 'youtube', subFeature: 'channel' };
+    case 'youtube-watch':
+      return { platform: 'youtube', subFeature: 'watch' };
+    case 'youtube-shorts':
+      return { platform: 'youtube', subFeature: 'shorts' };
+    case 'bereal':
+      return { platform: 'bereal', subFeature: 'post' };
     default:
       return { platform: 'custom', subFeature: tab };
   }
@@ -206,6 +240,119 @@ export const getInitialTabData = (tab: PlatformTab): any => {
     case 'notes': base = INITIAL_NOTES_DATA; break;
     case 'push-notification': base = INITIAL_PUSH_NOTIFICATION_DATA; break;
     case 'spotify-card': base = INITIAL_SPOTIFY_DATA; break;
+    case 'twitter-profile': base = { name: '', handle: '', avatar: '', banner: '', verified: 'none', bio: '', location: '', website: '', joinedDate: '', followingCount: '', followersCount: '', postsCount: '', isFollowing: false, activeTab: 'posts', theme: 'light' }; break;
+    case 'instagram-home': base = { username: '', avatar: '', location: '', postImage: '', caption: '', likesCount: '', commentsCount: '', timestamp: '', stories: [], theme: 'light', previewTextSize: 'md', showBottomNav: true }; break;
+    case 'instagram-search': base = { query: '', activeFilter: 'top', recentSearches: [], exploreImages: [], theme: 'light' }; break;
+    case 'instagram-reels': base = { username: '', avatar: '', videoImage: '', caption: '', audioTitle: '', likesCount: '', commentsCount: '', sharesCount: '' }; break;
+    case 'whatsapp-chat-list':
+      base = {
+        pageTitle: '',
+        searchPlaceholder: '',
+        activeFilter: 'all',
+        unreadFilterOverride: '',
+        groupsFilterOverride: '',
+        userAvatar: '',
+        callsBadgeCount: '',
+        chatsBadgeCount: '',
+        activeBottomTab: 'chats',
+        theme: 'light',
+        useCustomColors: false,
+        activeThemePreset: '',
+        cardWidth: 380,
+        selectedChatId: 'wacl-1',
+        chats: [
+          {
+            id: 'wacl-1',
+            name: '',
+            avatar: '',
+            isGroup: false,
+            lastSenderName: '',
+            lastMessage: '',
+            messageStatus: 'none',
+            isIncoming: true,
+            timestamp: '',
+            unreadCount: undefined,
+            isPinned: true,
+            isFavorite: true,
+            isMuted: false,
+            isTyping: false,
+          },
+          {
+            id: 'wacl-2',
+            name: '',
+            avatar: '',
+            isGroup: true,
+            lastSenderName: '',
+            lastMessage: '',
+            messageStatus: 'none',
+            isIncoming: true,
+            timestamp: '',
+            unreadCount: undefined,
+            isPinned: true,
+            isFavorite: false,
+            isMuted: true,
+            isTyping: false,
+          },
+          {
+            id: 'wacl-3',
+            name: '',
+            avatar: '',
+            isGroup: false,
+            lastSenderName: '',
+            lastMessage: '',
+            messageStatus: 'read',
+            isIncoming: false,
+            timestamp: '',
+            unreadCount: undefined,
+            isPinned: false,
+            isFavorite: true,
+            isMuted: false,
+            isTyping: false,
+          },
+          {
+            id: 'wacl-4',
+            name: '',
+            avatar: '',
+            isGroup: false,
+            lastSenderName: '',
+            lastMessage: '',
+            messageStatus: 'none',
+            isIncoming: true,
+            timestamp: '',
+            unreadCount: undefined,
+            isPinned: false,
+            isFavorite: false,
+            isMuted: false,
+            isTyping: false,
+          },
+          {
+            id: 'wacl-5',
+            name: '',
+            avatar: '',
+            isGroup: false,
+            lastSenderName: '',
+            lastMessage: '',
+            messageStatus: 'delivered',
+            isIncoming: false,
+            timestamp: '',
+            unreadCount: undefined,
+            isPinned: false,
+            isFavorite: false,
+            isMuted: false,
+            isTyping: false,
+          },
+        ],
+      };
+      break;
+    case 'whatsapp-video-call': base = { callerName: '', durationOrStatus: '', remoteVideoImage: '', selfVideoImage: '' }; break;
+    case 'tiktok-comments': base = { totalComments: '', comments: [], theme: 'light' }; break;
+    case 'tiktok-dm': base = { ...INITIAL_TIKTOK_DM_DATA }; break;
+    case 'imessage': base = { ...INITIAL_IMESSAGE_CHAT_DATA }; break;
+    case 'youtube-channel': base = { ...INITIAL_YOUTUBE_DATA }; break;
+    case 'youtube-watch': base = { ...INITIAL_YOUTUBE_WATCH_DATA }; break;
+    case 'youtube-shorts': base = { ...INITIAL_YOUTUBE_SHORTS_DATA }; break;
+    case 'spotify-playlist': base = { title: '', description: '', creatorName: '', creatorAvatar: '', coverUrl: '', coverImage: '', statsText: '', theme: 'dark', layoutMode: 'mobile', aspectRatio: '9:16', showMiniPlayer: true, headerMode: 'expanded', isPlaying: true, deviceName: '', activeTrackId: '', songs: [], tracks: [] }; break;
+    case 'bereal': base = { ...INITIAL_BEREAL_DATA }; break;
     default: base = INITIAL_TWITTER_DATA;
   }
   return JSON.parse(JSON.stringify(base));
@@ -213,6 +360,10 @@ export const getInitialTabData = (tab: PlatformTab): any => {
 
 export const ALL_PLATFORM_TABS: PlatformTab[] = [
   'twitter',
+  'twitter-profile',
+  'instagram-home',
+  'instagram-search',
+  'instagram-reels',
   'instagram-feed',
   'instagram-feed-comments',
   'instagram-story',
@@ -226,18 +377,28 @@ export const ALL_PLATFORM_TABS: PlatformTab[] = [
   'instagram-dm-inbox',
   'instagram-dm',
   'whatsapp-chat',
+  'whatsapp-chat-list',
   'whatsapp-status',
   'whatsapp-viewers',
   'whatsapp-call',
+  'whatsapp-video-call',
   'tiktok-profile',
   'tiktok-feed-live',
   'tiktok-live',
   'tiktok-fyp',
+  'tiktok-comments',
+  'tiktok-dm',
   'ios-lockscreen',
   'line-chat',
   'notes',
   'push-notification',
   'spotify-card',
+  'spotify-playlist',
+  'imessage',
+  'youtube-channel',
+  'youtube-watch',
+  'youtube-shorts',
+  'bereal',
 ];
 
 export const loadStoredFormState = <T,>(userKey: string, tab: PlatformTab, defaultVal: T): T => {

@@ -103,12 +103,15 @@ export function useWorkspaceFolders({
     );
 
     let maxIdx = 0;
-    updatedExistingList.forEach((f, idx) => {
-      const match = f.name?.match(/Folder\s*(\d+)/i) || f.id?.match(/folder-(\d+)/i);
-      const num = match ? parseInt(match[1], 10) : (typeof f.order === 'number' ? f.order : idx + 1);
-      if (num > maxIdx) maxIdx = num;
-    });
-    const nextIdx = Math.max(updatedExistingList.length + 1, maxIdx + 1);
+    updatedExistingList
+      .filter((f) => !f.parentId && !f.isSubFolder)
+      .forEach((f, idx) => {
+        const match = f.name?.match(/Folder\s*(\d+)/i) || f.id?.match(/folder-(\d+)/i);
+        const num = match ? parseInt(match[1], 10) : (typeof f.order === 'number' ? f.order : idx + 1);
+        if (num > maxIdx) maxIdx = num;
+      });
+    const topLevelCount = updatedExistingList.filter((f) => !f.parentId && !f.isSubFolder).length;
+    const nextIdx = Math.max(topLevelCount + 1, maxIdx + 1);
     const newFolderId = `folder-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const newFolderName = `Folder ${nextIdx}`;
     const initialData = getInitialTabData(currentTab);
@@ -143,6 +146,80 @@ export function useWorkspaceFolders({
 
     if (authUserUid) {
       await syncFolderToFirestore(newFolderId, newFolder, authUserUid, currentTab).catch(() => {});
+    }
+
+    await forceCloudWorkspaceSyncNow();
+  };
+
+  const handleAddSubFolder = async (parentId: string, mode: 'copy' | 'blank' = 'blank') => {
+    hasLocalUserEditsInSessionRef.current = true;
+    const currentTab = activeTab;
+    const currentActiveId =
+      activeFolderIdsRef.current[currentTab] ||
+      activeFolderIds[currentTab] ||
+      moduleFoldersRef.current[currentTab]?.[0]?.id ||
+      'folder-1';
+
+    const currentFormData = getCurrentTabFormData(currentTab);
+    const clonedCurrentData = currentFormData ? JSON.parse(JSON.stringify(currentFormData)) : getInitialTabData(currentTab);
+    const existingList = (moduleFoldersRef.current && moduleFoldersRef.current[currentTab] && moduleFoldersRef.current[currentTab].length > 0)
+      ? moduleFoldersRef.current[currentTab]
+      : (moduleFolders[currentTab] || [
+          { id: 'folder-1', name: 'Folder 1', data: clonedCurrentData, order: 1 },
+        ]);
+
+    const updatedExistingList = existingList.map((f, idx) =>
+      f.id === currentActiveId ? { ...f, data: clonedCurrentData, order: typeof f.order === 'number' ? f.order : idx + 1 } : f
+    );
+
+    const parentFolder = updatedExistingList.find((f) => f.id === parentId) || updatedExistingList[0];
+    const resolvedParentId = parentFolder?.id || parentId;
+    const siblingSubFolders = updatedExistingList.filter((f) => f.parentId === resolvedParentId);
+
+    let maxSubIdx = 0;
+    siblingSubFolders.forEach((f, idx) => {
+      const match = f.name?.match(/Sub\s*Folder\s*(\d+)/i);
+      const num = match ? parseInt(match[1], 10) : idx + 1;
+      if (num > maxSubIdx) maxSubIdx = num;
+    });
+    const nextSubIdx = Math.max(siblingSubFolders.length + 1, maxSubIdx + 1);
+
+    const sourceData =
+      mode === 'copy'
+        ? JSON.parse(JSON.stringify(parentFolder?.data || clonedCurrentData || getInitialTabData(currentTab)))
+        : JSON.parse(JSON.stringify(getInitialTabData(currentTab)));
+
+    const newSubFolderId = `subfolder-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const newSubFolder: AUFolder = {
+      id: newSubFolderId,
+      name: `Sub Folder ${nextSubIdx}`,
+      data: sourceData,
+      parentId: resolvedParentId,
+      isSubFolder: true,
+      order: updatedExistingList.length + 1,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const nextList = [...updatedExistingList, newSubFolder];
+    activeFolderIdsRef.current[currentTab] = newSubFolderId;
+    moduleFoldersRef.current[currentTab] = nextList;
+
+    try {
+      localStorage.setItem(getModuleFoldersKey(userAccountKey, currentTab), JSON.stringify(nextList));
+      localStorage.setItem(getModuleFolderItemKey(userAccountKey, currentTab, newSubFolderId), JSON.stringify(newSubFolder));
+      localStorage.setItem(getModuleActiveFolderKey(userAccountKey, currentTab), newSubFolderId);
+      localStorage.setItem(getFormStorageKey(userAccountKey, currentTab), JSON.stringify(sourceData));
+    } catch {}
+
+    setModuleFolders((prev) => ({ ...prev, [currentTab]: nextList }));
+    setActiveFolderIds((prev) => ({ ...prev, [currentTab]: newSubFolderId }));
+    loadTabFormData(currentTab, sourceData);
+    try {
+      markLocalWorkspaceUpdated(userAccountKey);
+    } catch {}
+
+    if (authUserUid) {
+      await syncFolderToFirestore(newSubFolderId, newSubFolder, authUserUid, currentTab).catch(() => {});
     }
 
     await forceCloudWorkspaceSyncNow();
@@ -210,7 +287,14 @@ export function useWorkspaceFolders({
     const targetIdx = currentList.findIndex((f) => f.id === charId);
     if (targetIdx <= 0) return;
 
-    const filtered = currentList.filter((f) => f.id !== charId);
+    const deletedIds = new Set<string>([charId]);
+    currentList.forEach((f) => {
+      if (f.parentId === charId) {
+        deletedIds.add(f.id);
+      }
+    });
+
+    const filtered = currentList.filter((f) => !deletedIds.has(f.id));
     const remainingFolders: AUFolder[] = filtered.map((f, idx) => ({
       ...f,
       order: idx + 1,
@@ -219,7 +303,7 @@ export function useWorkspaceFolders({
 
     const currentActiveId = activeFolderIdsRef.current[currentTab] || activeFolderIds[currentTab];
     let nextActiveId: string;
-    if (currentActiveId === charId) {
+    if (deletedIds.has(currentActiveId)) {
       const fallbackIdx = Math.max(0, targetIdx - 1);
       nextActiveId = remainingFolders[fallbackIdx]?.id || remainingFolders[0].id;
     } else {
@@ -240,7 +324,9 @@ export function useWorkspaceFolders({
       localStorage.setItem(getModuleFoldersKey(userAccountKey, currentTab), JSON.stringify(remainingFolders));
       localStorage.setItem(getModuleActiveFolderKey(userAccountKey, currentTab), nextActiveId);
       localStorage.setItem(getFormStorageKey(userAccountKey, currentTab), JSON.stringify(clonedActiveData));
-      localStorage.removeItem(getModuleFolderItemKey(userAccountKey, currentTab, charId));
+      deletedIds.forEach((idToDelete) => {
+        localStorage.removeItem(getModuleFolderItemKey(userAccountKey, currentTab, idToDelete));
+      });
       remainingFolders.forEach((f) => {
         localStorage.setItem(getModuleFolderItemKey(userAccountKey, currentTab, f.id), JSON.stringify(f));
       });
@@ -250,7 +336,11 @@ export function useWorkspaceFolders({
     loadTabFormData(currentTab, clonedActiveData);
 
     if (authUserUid) {
-      await deleteFolderFromFirestore(charId, authUserUid, currentTab).catch(() => {});
+      await Promise.all(
+        Array.from(deletedIds).map((idToDelete) =>
+          deleteFolderFromFirestore(idToDelete, authUserUid, currentTab).catch(() => {})
+        )
+      );
     }
 
     await forceCloudWorkspaceSyncNow();
@@ -293,6 +383,7 @@ export function useWorkspaceFolders({
   return {
     updateActiveFolderData,
     handleAddCharacterSlot,
+    handleAddSubFolder,
     handleSelectCharacter,
     handleSaveActiveProfile,
     handleDeleteCharacter,

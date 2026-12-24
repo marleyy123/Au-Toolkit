@@ -160,6 +160,8 @@ interface Props {
   onSelectFont: (fontKey: string) => void;
   customFontName?: string;
   onCustomFontUploaded?: (fileName: string) => void;
+  textScale?: number;
+  onTextScaleChange?: (scale: number) => void;
 }
 
 export const GlobalFontManager: React.FC<Props> = ({
@@ -167,6 +169,8 @@ export const GlobalFontManager: React.FC<Props> = ({
   onSelectFont,
   customFontName,
   onCustomFontUploaded,
+  textScale,
+  onTextScaleChange,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [customFonts, setCustomFonts] = useState<CustomFontItem[]>([]);
@@ -448,6 +452,66 @@ export const GlobalFontManager: React.FC<Props> = ({
           </button>
         )}
       </div>
+
+      {/* Overall Font Size Scaling for X (Twitter) & Instagram */}
+      {onTextScaleChange && (
+        <div className={`${isDark ? 'bg-slate-800/80 border-slate-700/80' : 'bg-slate-50 border-slate-200/80'} border rounded-lg p-2.5 space-y-2`}>
+          <div className="flex items-center justify-between">
+            <span className={`text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+              Ukuran Font Menyeluruh (Semua Teks)
+            </span>
+            <div className="flex items-center gap-2">
+              <span className={`text-xs font-mono font-bold ${isDark ? 'text-purple-400' : 'text-purple-600'} tabular-nums`}>
+                {textScale ?? 100}%
+              </span>
+              {(textScale ?? 100) !== 100 && (
+                <button
+                  type="button"
+                  onClick={() => onTextScaleChange(100)}
+                  className={`text-[10px] font-bold ${isDark ? 'text-slate-400 hover:text-purple-400' : 'text-slate-500 hover:text-purple-600'} cursor-pointer`}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {[
+              { label: 'Small (90%)', value: 90 },
+              { label: 'Normal (100%)', value: 100 },
+              { label: 'Large (115%)', value: 115 },
+              { label: 'XL (130%)', value: 130 },
+            ].map((preset) => {
+              const active = (textScale ?? 100) === preset.value;
+              return (
+                <button
+                  key={preset.value}
+                  type="button"
+                  onClick={() => onTextScaleChange(preset.value)}
+                  className={`py-1 px-1.5 rounded-md border text-[11px] font-bold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-purple-600 border-purple-600 text-white'
+                      : isDark
+                      ? 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-700'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+          <input
+            type="range"
+            min={85}
+            max={140}
+            step={5}
+            value={textScale ?? 100}
+            onChange={(e) => onTextScaleChange(Number(e.target.value))}
+            className="w-full accent-purple-600 cursor-pointer"
+          />
+        </div>
+      )}
     </div>
   );
 };

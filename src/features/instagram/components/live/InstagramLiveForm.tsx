@@ -1,6 +1,7 @@
-import React from 'react';
-import { InstagramLiveData, VerifiedType, CharacterPreset, InstagramLiveComment } from '../../../../types';
+import React, { useState } from 'react';
+import { InstagramLiveData, CharacterPreset, InstagramLiveComment } from '../../../../types';
 import { CharacterSelector, ImageUploader, VerifiedSelector, SaveProfileButton } from '../../../../components/FormControls';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
 import { Plus, Trash2, Radio, MessageSquare, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../../../context/LanguageContext';
 
@@ -27,8 +28,9 @@ export const InstagramLiveForm: React.FC<Props> = ({
   onDeleteCharacter,
   onRenameCharacter,
 }) => {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const isId = language === 'id';
+  const [activeTab, setActiveTab] = useState<'host' | 'comments'>('host');
 
   const handleChange = (field: keyof InstagramLiveData, value: any) => {
     onChange({ ...data, [field]: value });
@@ -75,6 +77,22 @@ export const InstagramLiveForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'host', label: isId ? 'Host & Media' : 'Host & Media', icon: <Radio className="w-3.5 h-3.5" /> },
+          {
+            id: 'comments',
+            label: isId ? 'Komentar & Penonton' : 'Comments & Activity',
+            icon: <MessageSquare className="w-3.5 h-3.5" />,
+            count: data.comments?.length || undefined,
+          },
+        ]}
+      />
+
+      {activeTab === 'host' && (
+      <>
       {/* Host Details */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
         <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-800 pb-2">
@@ -159,8 +177,11 @@ export const InstagramLiveForm: React.FC<Props> = ({
           onChange={(val) => handleChange('mediaImage', val)}
         />
       </div>
+      </>
+      )}
 
       {/* Live Comments & Join Activity */}
+      {activeTab === 'comments' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
         <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-800 pb-2">
           {isId ? 'Komentar & Aktivitas Penonton Siaran' : 'Live Comments & Viewer Activity'}
@@ -257,6 +278,7 @@ export const InstagramLiveForm: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      )}
 
       <SaveProfileButton onSave={onSaveProfile} />
     </div>

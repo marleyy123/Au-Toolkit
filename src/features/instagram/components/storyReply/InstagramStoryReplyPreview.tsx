@@ -14,7 +14,7 @@ export const InstagramStoryReplyPreview = forwardRef<HTMLDivElement, Props>(({ d
   const [is123, setIs123] = useState(false);
 
   const {
-    username = "ramadhniap_",
+    username = "",
     avatarUrl = data?.avatar || "",
     messageText = data?.replyMessageText ?? (isId ? "Kirim pesan..." : "Send message..."),
     theme = "dark",
@@ -25,6 +25,7 @@ export const InstagramStoryReplyPreview = forwardRef<HTMLDivElement, Props>(({ d
     activeSegmentIndex = 1,
     activeSegmentProgress = 70,
   } = data || {};
+  const displayUsername = (username && String(username).trim()) || 'username';
 
   const currentText = data?.messageText ?? data?.replyMessageText ?? messageText ?? '';
 
@@ -159,12 +160,15 @@ export const InstagramStoryReplyPreview = forwardRef<HTMLDivElement, Props>(({ d
               {/* Profile Avatar: image if present, blank circle if empty */}
               <div className="w-8 h-8 rounded-full bg-neutral-700/60 border border-white/20 overflow-hidden flex items-center justify-center shrink-0">
                 {avatarUrl && avatarUrl.trim() !== '' ? (
-                  <img src={avatarUrl} alt={username || 'username'} className="w-full h-full object-cover" />
+                  <img src={avatarUrl} alt={displayUsername} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full bg-neutral-700/60" />
                 )}
               </div>
-              <span className="text-xs font-semibold text-white truncate min-w-0">{renderEmojiText(username)}</span>
+              <span className="text-xs font-semibold text-white truncate min-w-0">{renderEmojiText(displayUsername)}</span>
+              {data?.timeAgo && String(data.timeAgo).trim() !== '' && (
+                <span className="text-xs font-normal text-white/70 shrink-0">{data.timeAgo}</span>
+              )}
             </div>
 
             {/* Close Button (X) */}
@@ -204,7 +208,10 @@ export const InstagramStoryReplyPreview = forwardRef<HTMLDivElement, Props>(({ d
 
       {/* 2. iOS KEYBOARD MOCKUP INTERACTIVE */}
       {showKeyboard && (
-        <div className={`w-full ${keyboardBg} pt-2 pb-4 px-1 flex flex-col gap-2 z-30 select-none border-none outline-none ring-0 shadow-none shrink-0 -mb-[1px]`}>
+        <div
+          data-no-text-scale="true"
+          className={`w-full ${keyboardBg} pt-2 pb-4 px-1 flex flex-col gap-2 z-30 select-none border-none outline-none ring-0 shadow-none shrink-0 -mb-[1px]`}
+        >
           {/* Row 1 */}
           <div className="flex justify-center gap-1.5 w-full px-0.5">
             {row1Keys.map(k => (

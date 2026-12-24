@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import { WhatsAppStatusData, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, SaveProfileButton } from '../../../../components/FormControls';
-import { Layout, Palette, Image as ImageIcon, Type, Sliders, MessageSquare } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { Layout, Palette, Image as ImageIcon, Type, Sliders, User } from 'lucide-react';
 import { toHexForPicker } from '../../../../utils/colorUtils';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { FontSelectorDropdown, getFontFamilyCss } from '../../../../components/FontSelectorDropdown';
@@ -43,6 +44,8 @@ export const WhatsAppStatusForm: React.FC<Props> = ({
   onRenameCharacter,
 }) => {
   const { language } = useLanguage();
+  const isId = language === 'id';
+  const [activeTab, setActiveTab] = useState<'content' | 'header' | 'display'>('content');
 
   const updateField = <K extends keyof WhatsAppStatusData>(key: K, value: WhatsAppStatusData[K]) => {
     onChange({ ...data, [key]: value });
@@ -61,7 +64,18 @@ export const WhatsAppStatusForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'content', label: isId ? 'Konten Status' : 'Content', icon: <Type className="w-3.5 h-3.5" /> },
+          { id: 'header', label: isId ? 'Kontak & Segmen' : 'Header & Bar', icon: <User className="w-3.5 h-3.5" /> },
+          { id: 'display', label: isId ? 'Tampilan & View' : 'Display & Views', icon: <Sliders className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
       {/* 1. Header & Contact Details */}
+      {activeTab === 'header' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
           {language === 'id' ? 'Info Kontak & Header Status' : 'Contact Info & Status Header'}
@@ -149,8 +163,10 @@ export const WhatsAppStatusForm: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* 2. Content Type Selector (Text vs Image) */}
+      {activeTab === 'content' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
           {language === 'id' ? 'Tipe Konten Status' : 'Status Content Type'}
@@ -326,8 +342,10 @@ export const WhatsAppStatusForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* 3. Layout & Viewers Settings */}
+      {activeTab === 'display' && (
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
           {language === 'id' ? 'Pengaturan Tampilan & Penonton' : 'Display & Viewers Controls'}
@@ -421,7 +439,7 @@ export const WhatsAppStatusForm: React.FC<Props> = ({
             </label>
             <input
               type="text"
-              value={data.viewCount !== undefined ? data.viewCount : '12'}
+              value={data.viewCount ?? ''}
               onChange={(e) => updateField('viewCount', e.target.value)}
               placeholder="12"
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
@@ -429,6 +447,7 @@ export const WhatsAppStatusForm: React.FC<Props> = ({
           </div>
         )}
       </div>
+      )}
 
       <SaveProfileButton onSave={onSaveProfile} />
     </div>

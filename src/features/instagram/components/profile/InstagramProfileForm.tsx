@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { InstagramProfileData, InstagramHighlight, InstagramGridPost, CharacterPreset } from '../../../../types';
 import { CharacterSelector, ImageUploader, MultiImageUploader, VerifiedSelector, SaveProfileButton } from '../../../../components/FormControls';
-import { Plus, Trash2, Upload, Pin, Layers, Sparkles, Image as ImageIcon, Moon, Sun } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { Plus, Trash2, Upload, Pin, Image as ImageIcon, Moon, Sun, User, Grid, Palette } from 'lucide-react';
 import {
   createSafeObjectURL,
   revokeSafeObjectURL,
@@ -45,7 +46,8 @@ export const InstagramProfileForm: React.FC<Props> = ({
   onDeleteCharacter,
   onRenameCharacter,
 }) => {
-  const { t, isId } = useLanguage();
+  const { isId } = useLanguage();
+  const [activeCategory, setActiveCategory] = useState<'profile' | 'grid' | 'theme'>('profile');
   const fileInputMultipleRef = useRef<HTMLInputElement>(null);
   const latest = useRef({ data, onChange });
   latest.current = { data, onChange };
@@ -174,40 +176,89 @@ export const InstagramProfileForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
-      {/* Theme Mode Selector (Light / Dark) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs flex items-center justify-between">
-        <div>
-          <span className="text-xs font-bold text-slate-800 block">{isId ? 'Mode Tema' : 'Theme Mode'}</span>
-          <span className="text-[10px] text-slate-500">{isId ? 'Pilih tampilan profil Instagram' : 'Select Instagram profile appearance'}</span>
+      <FormCategoryTabs
+        activeTab={activeCategory}
+        onChange={setActiveCategory}
+        tabs={[
+          { id: 'profile', label: isId ? 'Profil & Bio' : 'Profile & Bio', icon: <User className="w-3.5 h-3.5" /> },
+          {
+            id: 'grid',
+            label: isId ? 'Sorotan & Kisi' : 'Highlights & Grid',
+            icon: <Grid className="w-3.5 h-3.5" />,
+            count: (data.gridPosts?.length || 0) + (data.highlights?.length || 0) || undefined,
+          },
+          { id: 'theme', label: isId ? 'Tema & Privasi' : 'Theme & Privacy', icon: <Palette className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
+      {/* Theme Mode Selector (Light / Dark only) */}
+      {activeCategory === 'theme' && (
+      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <span className="text-xs font-bold text-slate-800 block">{isId ? 'Mode Tema' : 'Theme Mode'}</span>
+            <span className="text-[10px] text-slate-500">{isId ? 'Pilih tampilan profil Instagram (Light / Dark)' : 'Select Instagram profile appearance (Light / Dark)'}</span>
+          </div>
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+            <button
+              type="button"
+              onClick={() => updateField('theme', 'light')}
+              className={`px-3 py-1.5 text-xs font-bold rounded-md flex items-center gap-1.5 transition-all cursor-pointer ${
+                data.theme !== 'dark'
+                  ? 'bg-purple-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+              <span>Light</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => updateField('theme', 'dark')}
+              className={`px-3 py-1.5 text-xs font-bold rounded-md flex items-center gap-1.5 transition-all cursor-pointer ${
+                data.theme === 'dark'
+                  ? 'bg-purple-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" />
+              <span>Dark</span>
+            </button>
+          </div>
         </div>
-        <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg">
-          <button
-            type="button"
-            onClick={() => updateField('theme', 'light')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 ${
-              data.theme === 'light'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Sun className="w-3.5 h-3.5" />
-            <span>{isId ? 'Terang' : 'Light'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => updateField('theme', 'dark')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 ${
-              (data.theme || 'dark') === 'dark'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Moon className="w-3.5 h-3.5" />
-            <span>{isId ? 'Gelap' : 'Dark'}</span>
-          </button>
+
+        {/* Account Privacy / Private Account */}
+        <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div>
+            <span className="text-xs font-bold text-slate-800 block">Account Privacy</span>
+            <span className="text-[10px] text-slate-500">{isId ? 'Tampilkan ikon gembok Private Account' : 'Show Private Account lock icon'}</span>
+          </div>
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+            <button
+              type="button"
+              onClick={() => updateField('isPrivate', false)}
+              className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer ${
+                !data.isPrivate ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              Public
+            </button>
+            <button
+              type="button"
+              onClick={() => updateField('isPrivate', true)}
+              className={`px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer ${
+                data.isPrivate ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              Private
+            </button>
+          </div>
         </div>
       </div>
+      )}
 
+      {activeCategory === 'profile' && (
+      <>
       {/* 1. Profile Header & Info */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">{isId ? 'Detail Profil Utama' : 'Main Profile Details'}</h3>
@@ -444,7 +495,7 @@ export const InstagramProfileForm: React.FC<Props> = ({
                     type="text"
                     value={data.mutualFriendsText || ''}
                     onChange={(e) => updateField('mutualFriendsText', e.target.value)}
-                    placeholder="e.g. jennie, taehyung, and 12 others"
+                    placeholder="username1, username2, and 12 others"
                     className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </div>
@@ -473,7 +524,11 @@ export const InstagramProfileForm: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      </>
+      )}
 
+      {activeCategory === 'grid' && (
+      <>
       {/* 3. Highlights (Sorotan) Form */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
@@ -663,6 +718,8 @@ export const InstagramProfileForm: React.FC<Props> = ({
           )}
         </div>
       </div>
+      </>
+      )}
 
       <SaveProfileButton onSave={onSaveProfile} />
     </div>

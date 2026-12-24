@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { InstagramNotesData, InstagramNoteItem, CharacterPreset } from '../../../../types';
 import { ImageUploader, CharacterSelector, SaveProfileButton } from '../../../../components/FormControls';
-import { Plus, Trash2, MessageSquare, Music } from 'lucide-react';
+import { FormCategoryTabs } from '../../../../components/FormSectionUI';
+import { Plus, Trash2, MessageSquare, Music, Palette } from 'lucide-react';
 import { useLanguage } from '../../../../context/LanguageContext';
 
 interface Props {
@@ -29,6 +30,7 @@ export const InstagramNotesForm: React.FC<Props> = ({
 }) => {
   const { language, t } = useLanguage();
   const isId = language === 'id';
+  const [activeTab, setActiveTab] = useState<'notes' | 'theme'>('notes');
   const notes = data.notes || [];
 
   const handleAddNote = () => {
@@ -82,7 +84,22 @@ export const InstagramNotesForm: React.FC<Props> = ({
         addLabel="+ Add Folder"
       />
 
+      <FormCategoryTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          {
+            id: 'notes',
+            label: isId ? 'Catatan' : 'Notes',
+            icon: <MessageSquare className="w-3.5 h-3.5" />,
+            count: notes.length || undefined,
+          },
+          { id: 'theme', label: isId ? 'Tema' : 'Theme', icon: <Palette className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
       {/* Theme Options */}
+      {activeTab === 'theme' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex items-center justify-between">
         <div>
           <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{t('theme.mode', 'Theme Mode')}</span>
@@ -115,8 +132,10 @@ export const InstagramNotesForm: React.FC<Props> = ({
           </button>
         </div>
       </div>
+      )}
 
       {/* Notes List Editor */}
+      {activeTab === 'notes' && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
           <div className="flex items-center gap-2">
@@ -281,6 +300,7 @@ export const InstagramNotesForm: React.FC<Props> = ({
           ))}
         </div>
       </div>
+      )}
 
       <SaveProfileButton onSave={onSaveProfile} />
     </div>

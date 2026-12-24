@@ -1,5 +1,5 @@
-import React from 'react';
-import { TwitterPostData } from '../../../../types';
+import React, { useState } from 'react';
+import { TwitterPostData, ReplyItem } from '../../../../types';
 import { renderFormattedTextWithAppleEmojis } from '../../../../utils/emojiUtils';
 import {
   VerifiedBadgeBlue,
@@ -13,9 +13,10 @@ import {
   TwitterBookmarkIcon,
 } from '../shared/TwitterIcons';
 import { DEFAULT_AVATAR } from '../../../../data/defaultTemplates';
-import { ArrowLeft, ChevronDown, Lock, Play } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Lock, Play, Send, X } from 'lucide-react';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { useTwitterInteractions } from '../../hooks/useTwitterInteractions';
+import { InlineEditableText } from '../../../../components/InlinePreviewControls';
 
 interface Props {
   data: TwitterPostData;
@@ -55,7 +56,43 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
     isSavedByMe,
     theme,
     replies,
+    previewTextSize = 'md',
   } = data || {};
+
+  const [showInlineReplyBox, setShowInlineReplyBox] = useState(false);
+  const [inlineReplyName, setInlineReplyName] = useState('');
+  const [inlineReplyHandle, setInlineReplyHandle] = useState('');
+  const [inlineReplyText, setInlineReplyText] = useState('');
+
+  const updateField = <K extends keyof TwitterPostData>(key: K, value: TwitterPostData[K]) => {
+    if (onChange) {
+      onChange({ ...data, [key]: value });
+    }
+  };
+
+  const handleQuickAddReply = () => {
+    if (!onChange || !inlineReplyText.trim()) return;
+    const newReply: ReplyItem = {
+      id: 'rep-' + Date.now(),
+      name: inlineReplyName.trim() || 'User',
+      handle: inlineReplyHandle.trim().replace(/^@/, '') || 'username',
+      avatar: DEFAULT_AVATAR,
+      verified: 'none',
+      content: inlineReplyText.trim(),
+      timestamp: '1m',
+      likes: '',
+      isLiked: false,
+      replyingTo: (handle || 'username').replace(/^@/, ''),
+    };
+    onChange({
+      ...data,
+      replies: [...(replies || []), newReply],
+    });
+    setInlineReplyText('');
+    setShowInlineReplyBox(false);
+  };
+
+  const bodyTextSizeClass = 'text-[16px] sm:text-[17px]';
 
   const isBookmarked = !!(isBookmarkedByMe || isSavedByMe);
 
@@ -173,7 +210,12 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
             />
             <div className="flex flex-col min-w-0 justify-center">
               <div className="flex items-center gap-1 font-bold text-[15px] sm:text-[16px] truncate leading-tight">
-                <span className="truncate">{renderFormattedTextWithAppleEmojis(name || 'Name')}</span>
+                <InlineEditableText
+                  value={name || ''}
+                  placeholder="Name"
+                  onChange={onChange ? (val) => updateField('name', val) : undefined}
+                  className="truncate"
+                />
 
                 {/* Lock Icon next to Display Name */}
                 {isLocked && (
@@ -189,7 +231,11 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
                 {renderBadge(verified)}
               </div>
               <span className={`text-[14px] sm:text-[15px] truncate ${subtextClass} mt-0.5`}>
-                @{renderFormattedTextWithAppleEmojis(handle || 'username')}
+                @<InlineEditableText
+                  value={handle || ''}
+                  placeholder="username"
+                  onChange={onChange ? (val) => updateField('handle', val.replace(/^@/, '')) : undefined}
+                />
               </span>
             </div>
           </div>
@@ -208,8 +254,19 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
         )}
 
         {/* Tweet Content Text */}
-        <div className="text-[16px] sm:text-[17px] whitespace-pre-wrap break-words leading-relaxed mb-3.5 text-inherit">
-          {renderFormattedText(content || 'Your text goes here...')}
+        <div className={`${bodyTextSizeClass} whitespace-pre-wrap break-words leading-relaxed mb-3.5 text-inherit`}>
+          {onChange ? (
+            <InlineEditableText
+              value={content || ''}
+              placeholder="Your text goes here..."
+              multiline
+              onChange={(val) => updateField('content', val)}
+              renderDisplay={(val) => renderFormattedText(val)}
+              className="block w-full"
+            />
+          ) : (
+            renderFormattedText(content || 'Your text goes here...')
+          )}
         </div>
 
         {/* Media Attachments Grid */}
@@ -320,15 +377,21 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
           )}
         </div>
 
-        {/* Stats Line */}
-        <div className={`py-3.5 border-t ${borderClass} text-[14px] sm:text-[15px] flex flex-wrap gap-x-6 gap-y-1`}>
-          <div>
-            <span className="font-bold text-inherit">{retweets || '6K'}</span> <span className={subtextClass}>{language === 'id' ? 'Posting Ulang' : 'Retweets'}</span>
+        {/* Stats Line (only shown when user enters interaction counts) */}
+        {((retweets && retweets.trim() !== '') || (likes && likes.trim() !== '')) && (
+          <div className={`py-3.5 border-t ${borderClass} text-[14px] sm:text-[15px] flex flex-wrap gap-x-6 gap-y-1`}>
+            {retweets && retweets.trim() !== '' && (
+              <div>
+                <span className="font-bold text-inherit">{retweets}</span> <span className={subtextClass}>{language === 'id' ? 'Posting Ulang' : 'Retweets'}</span>
+              </div>
+            )}
+            {likes && likes.trim() !== '' && (
+              <div>
+                <span className="font-bold text-inherit">{likes}</span> <span className={subtextClass}>{language === 'id' ? 'Suka' : 'Likes'}</span>
+              </div>
+            )}
           </div>
-          <div>
-            <span className="font-bold text-inherit">{likes || '40K'}</span> <span className={subtextClass}>{language === 'id' ? 'Suka' : 'Likes'}</span>
-          </div>
-        </div>
+        )}
 
         {/* Action Bar: 5 evenly distributed columns across the full width */}
         <div className={`grid grid-cols-5 items-center w-full py-2.5 px-0 border-t ${borderClass} text-[#6E7A89] bg-transparent`}>
@@ -336,10 +399,13 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
           <div className="flex justify-center items-center">
             <button
               type="button"
-              className="p-2 cursor-pointer bg-transparent text-[#6E7A89] hover:text-[#1d9bf0] hover:bg-[#1d9bf0]/10 rounded-full transition-colors border-0 outline-none flex items-center justify-center"
-              title="Reply"
+              onClick={() => onChange && setShowInlineReplyBox((prev) => !prev)}
+              className={`p-2 cursor-pointer bg-transparent rounded-full transition-colors border-0 outline-none flex items-center justify-center ${
+                showInlineReplyBox ? 'text-[#1d9bf0] bg-[#1d9bf0]/15' : 'text-[#6E7A89] hover:text-[#1d9bf0] hover:bg-[#1d9bf0]/10'
+              }`}
+              title="Reply directly in live preview"
             >
-              <TwitterReplyIcon className="w-5 h-5 shrink-0 aspect-square" />
+              <TwitterReplyIcon className="w-[25px] h-[25px] shrink-0 aspect-square" />
             </button>
           </div>
 
@@ -353,7 +419,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               }`}
               title="Repost"
             >
-              <TwitterRetweetIcon className="w-5 h-5 shrink-0 aspect-square" />
+              <TwitterRetweetIcon className="w-[25px] h-[25px] shrink-0 aspect-square" />
             </button>
           </div>
 
@@ -367,7 +433,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               }`}
               title="Like"
             >
-              <TwitterHeartIcon filled={isLikedByMe} className="w-5 h-5 shrink-0 aspect-square" />
+              <TwitterHeartIcon filled={isLikedByMe} className="w-6 h-6 shrink-0 aspect-square" />
             </button>
           </div>
 
@@ -381,7 +447,7 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               }`}
               title="Bookmark"
             >
-              <TwitterBookmarkIcon filled={isBookmarked} className="w-5 h-5 shrink-0 aspect-square" />
+              <TwitterBookmarkIcon filled={isBookmarked} className="w-6 h-6 shrink-0 aspect-square" />
             </button>
           </div>
 
@@ -392,10 +458,71 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
               className="p-2 cursor-pointer bg-transparent text-[#6E7A89] hover:text-[#1d9bf0] hover:bg-[#1d9bf0]/10 rounded-full transition-colors border-0 outline-none flex items-center justify-center"
               title="Share"
             >
-              <TwitterShareIcon className="w-5 h-5 shrink-0 aspect-square" />
+              <TwitterShareIcon className="w-[25px] h-[25px] shrink-0 aspect-square" />
             </button>
           </div>
         </div>
+
+        {/* Inline Quick Reply Box (Point #3: click comment icon -> reply to add username -> appears in live preview immediately) */}
+        {showInlineReplyBox && onChange && (
+          <div
+            data-html2canvas-ignore="true"
+            className={`mt-2 mb-3 p-3 rounded-xl border ${borderClass} bg-[#1d9bf0]/5 space-y-2`}
+          >
+            <div className="flex items-center justify-between text-xs">
+              <span className={subtextClass}>
+                Replying to <span className="text-[#1d9bf0] font-semibold">@{(handle || 'username').replace(/^@/, '')}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowInlineReplyBox(false)}
+                className="p-1 rounded-full hover:bg-neutral-500/15 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={inlineReplyName}
+                onChange={(e) => setInlineReplyName(e.target.value)}
+                placeholder="Display Name"
+                className="px-2.5 py-1.5 rounded-lg text-xs bg-transparent border border-neutral-500/30 outline-none focus:border-[#1d9bf0]"
+              />
+              <input
+                type="text"
+                value={inlineReplyHandle}
+                onChange={(e) => setInlineReplyHandle(e.target.value)}
+                placeholder="@username"
+                className="px-2.5 py-1.5 rounded-lg text-xs bg-transparent border border-neutral-500/30 outline-none focus:border-[#1d9bf0]"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={inlineReplyText}
+                onChange={(e) => setInlineReplyText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleQuickAddReply();
+                  }
+                }}
+                placeholder="Write a reply directly..."
+                className="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-transparent border border-neutral-500/30 outline-none focus:border-[#1d9bf0]"
+              />
+              <button
+                type="button"
+                onClick={handleQuickAddReply}
+                disabled={!inlineReplyText.trim()}
+                className="px-3 py-1.5 rounded-full bg-[#1d9bf0] hover:bg-[#1a8cd8] disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+              >
+                <Send className="w-3 h-3" />
+                <span>Reply</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Replies Section for AU Threading */}
@@ -474,9 +601,11 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
                     title="Repost"
                   >
                     <TwitterRetweetIcon className="w-4 h-4 shrink-0" />
-                    <span className="text-[12px] font-medium">
-                      {reply.retweets !== undefined && reply.retweets !== '' ? reply.retweets : '6K'}
-                    </span>
+                    {reply.retweets !== undefined && reply.retweets.trim() !== '' && (
+                      <span className="text-[12px] font-medium">
+                        {reply.retweets}
+                      </span>
+                    )}
                   </button>
 
                   {/* Like */}
@@ -489,9 +618,11 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
                     title="Like"
                   >
                     <TwitterHeartIcon filled={!!reply.isLiked} className="w-4 h-4 shrink-0" />
-                    <span className="text-[12px] font-medium">
-                      {reply.likes !== undefined && reply.likes !== '' ? reply.likes : '40K'}
-                    </span>
+                    {reply.likes !== undefined && reply.likes.trim() !== '' && (
+                      <span className="text-[12px] font-medium">
+                        {reply.likes}
+                      </span>
+                    )}
                   </button>
 
                   {/* Bookmark */}
@@ -504,9 +635,11 @@ export const TwitterPreview: React.FC<Props> = ({ data, previewRef, onChange }) 
                     title="Bookmark"
                   >
                     <TwitterBookmarkIcon filled={!!reply.isBookmarked} className="w-4 h-4 shrink-0" />
-                    <span className="text-[12px] font-medium">
-                      {reply.bookmarks !== undefined && reply.bookmarks !== '' ? reply.bookmarks : '1K'}
-                    </span>
+                    {reply.bookmarks !== undefined && reply.bookmarks.trim() !== '' && (
+                      <span className="text-[12px] font-medium">
+                        {reply.bookmarks}
+                      </span>
+                    )}
                   </button>
 
                   {/* Share */}

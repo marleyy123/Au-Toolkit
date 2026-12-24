@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { AuBrand } from '../../../../components/AuBrand';
 import type { AppLanguage } from '../../../../context/LanguageContext';
@@ -49,8 +49,29 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   setMobileFloatingPreviewOpen,
   setIsPasswordModalOpen,
   setIsResetConfirmOpen,
-}) => (
-  <header className={`au-editor-header shrink-0 sticky top-0 z-40 lg:backdrop-blur-md border-b py-2.5 sm:py-3 transition-colors ${uiTheme === 'dark'
+}) => {
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof document === 'undefined') return;
+    const syncHeight = () => {
+      document.documentElement.style.setProperty('--au-header-height', `${el.offsetHeight}px`);
+    };
+    syncHeight();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(syncHeight);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', syncHeight);
+    return () => window.removeEventListener('resize', syncHeight);
+  }, []);
+
+  return (
+  <header
+    ref={headerRef}
+    className={`au-editor-header shrink-0 sticky top-0 z-40 lg:backdrop-blur-md border-b py-2.5 sm:py-3 transition-colors ${uiTheme === 'dark'
       ? 'bg-slate-900 lg:bg-slate-900/90 border-slate-800'
       : 'bg-white lg:bg-white/90 border-slate-200 shadow-xs'
     }`}>
@@ -132,5 +153,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       setMobileFloatingPreviewOpen={setMobileFloatingPreviewOpen}
     />
   </header>
-);
+  );
+};
 

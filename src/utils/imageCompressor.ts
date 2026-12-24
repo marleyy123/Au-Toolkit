@@ -13,7 +13,7 @@ export const COMPRESSION_OPTIONS = {
  * - useWebWorker: true
  */
 export async function compressImageFile(file: File, customOptions?: Partial<typeof COMPRESSION_OPTIONS>): Promise<File> {
-  if (!file || !file.type.startsWith('image/')) {
+  if (!file || (file.type && !file.type.startsWith('image/'))) {
     return file;
   }
 

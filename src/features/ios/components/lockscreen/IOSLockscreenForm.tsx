@@ -262,7 +262,7 @@ export const IOSLockscreenForm: React.FC<Props> = ({
                     type="text"
                     value={item.senderName || ''}
                     onChange={(e) => handleUpdateNotificationItem(index, 'senderName', e.target.value)}
-                    placeholder="Alex"
+                    placeholder="username"
                     className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </div>

@@ -302,5 +302,14 @@ export const AppleHeartEmoji: React.FC<{ className?: string; style?: React.CSSPr
 
 // Backward-compatible names used by existing previews.
 export const renderFormattedTextWithAppleEmojis = renderEmojiText;
+export const renderChatFormattedTextWithAppleEmojis = renderEmojiText;
 export const renderGlobalAppleEmojis = renderEmojiText;
 export const renderIosEmojis = renderEmojiText;
+
+export function getAppleEmojiImageUrl(emoji: string): string {
+  const hex = emojiToHex(emoji);
+  if (!hex) return '';
+  const localResolved = appleEmojiAssetSource.resolve(emoji, hex);
+  if (localResolved) return localResolved;
+  return `/emoji/apple/64/${hex.toLowerCase()}.png`;
+}
