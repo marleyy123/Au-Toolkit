@@ -9,7 +9,10 @@ export interface FeatureFlagDefinition {
   category: PlatformGroup | 'system';
   status: FeatureStatus; // Default status in code
   type: 'category' | 'tab';
+  isNew?: boolean; // Show "NEW" indicator badge in navigation
 }
+
+export const WHATS_NEW_RELEASE_ID = '2026-12-au-toolkit-2';
 
 const STORAGE_KEY = 'app_feature_flags_v1';
 
@@ -110,6 +113,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, FeatureFlagDefinition> = {
     category: 'imessage',
     status: 'LIVE',
     type: 'category',
+    isNew: true,
   },
   'category_youtube': {
     key: 'category_youtube',
@@ -118,6 +122,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, FeatureFlagDefinition> = {
     category: 'youtube',
     status: 'LIVE',
     type: 'category',
+    isNew: true,
   },
   'category_bereal': {
     key: 'category_bereal',
@@ -126,22 +131,23 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, FeatureFlagDefinition> = {
     category: 'bereal',
     status: 'LIVE',
     type: 'category',
+    isNew: true,
   },
   'tab_twitter': { key: 'tab_twitter', name: 'X Tweet / Post', description: 'X / Twitter post and thread editor', category: 'x', status: 'LIVE', type: 'tab' },
-  'tab_twitter-profile': { key: 'tab_twitter-profile', name: 'X Profile', description: 'X / Twitter Profile editor', category: 'x', status: 'LIVE', type: 'tab' },
-  'tab_instagram-home': { key: 'tab_instagram-home', name: 'Instagram Home', description: 'Instagram Home feed & stories', category: 'instagram', status: 'LIVE', type: 'tab' },
-  'tab_instagram-search': { key: 'tab_instagram-search', name: 'Instagram Search', description: 'Instagram Search results', category: 'instagram', status: 'LIVE', type: 'tab' },
-  'tab_instagram-reels': { key: 'tab_instagram-reels', name: 'Instagram Reels', description: 'Instagram Reels viewer', category: 'instagram', status: 'LIVE', type: 'tab' },
-  'tab_whatsapp-chat-list': { key: 'tab_whatsapp-chat-list', name: 'WhatsApp Chat List', description: 'WhatsApp conversation list', category: 'whatsapp', status: 'LIVE', type: 'tab' },
-  'tab_whatsapp-video-call': { key: 'tab_whatsapp-video-call', name: 'WhatsApp Video Call', description: 'WhatsApp video call screen', category: 'whatsapp', status: 'LIVE', type: 'tab' },
-  'tab_tiktok-comments': { key: 'tab_tiktok-comments', name: 'TikTok Comments', description: 'TikTok video comments', category: 'tiktok', status: 'LIVE', type: 'tab' },
-  'tab_tiktok-dm': { key: 'tab_tiktok-dm', name: 'TikTok Direct Message', description: 'TikTok direct message chat & group chat', category: 'tiktok', status: 'LIVE', type: 'tab' },
-  'tab_spotify-playlist': { key: 'tab_spotify-playlist', name: 'Spotify Playlist', description: 'Spotify playlist view', category: 'spotify', status: 'LIVE', type: 'tab' },
-  'tab_imessage': { key: 'tab_imessage', name: 'iMessage', description: 'iMessage / SMS chat', category: 'imessage', status: 'LIVE', type: 'tab' },
-  'tab_youtube-channel': { key: 'tab_youtube-channel', name: 'YouTube Channel', description: 'YouTube Channel page', category: 'youtube', status: 'LIVE', type: 'tab' },
-  'tab_youtube-watch': { key: 'tab_youtube-watch', name: 'YouTube Watch', description: 'YouTube Video Watch page', category: 'youtube', status: 'LIVE', type: 'tab' },
-  'tab_youtube-shorts': { key: 'tab_youtube-shorts', name: 'YouTube Shorts', description: 'YouTube Shorts player', category: 'youtube', status: 'LIVE', type: 'tab' },
-  'tab_bereal': { key: 'tab_bereal', name: 'BeReal', description: 'BeReal dual-camera post', category: 'bereal', status: 'LIVE', type: 'tab' },
+  'tab_twitter-profile': { key: 'tab_twitter-profile', name: 'X Profile', description: 'X / Twitter Profile editor', category: 'x', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_instagram-home': { key: 'tab_instagram-home', name: 'Instagram Home', description: 'Instagram Home feed & stories', category: 'instagram', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_instagram-search': { key: 'tab_instagram-search', name: 'Instagram Search', description: 'Instagram Search results', category: 'instagram', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_instagram-reels': { key: 'tab_instagram-reels', name: 'Instagram Reels', description: 'Instagram Reels viewer', category: 'instagram', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_whatsapp-chat-list': { key: 'tab_whatsapp-chat-list', name: 'WhatsApp Chat List', description: 'WhatsApp conversation list', category: 'whatsapp', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_whatsapp-video-call': { key: 'tab_whatsapp-video-call', name: 'WhatsApp Video Call', description: 'WhatsApp video call screen', category: 'whatsapp', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_tiktok-comments': { key: 'tab_tiktok-comments', name: 'TikTok Comments', description: 'TikTok video comments', category: 'tiktok', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_tiktok-dm': { key: 'tab_tiktok-dm', name: 'TikTok Direct Message', description: 'TikTok direct message chat & group chat', category: 'tiktok', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_spotify-playlist': { key: 'tab_spotify-playlist', name: 'Spotify Playlist', description: 'Spotify playlist view', category: 'spotify', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_imessage': { key: 'tab_imessage', name: 'iMessage', description: 'iMessage / SMS chat', category: 'imessage', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_youtube-channel': { key: 'tab_youtube-channel', name: 'YouTube Channel', description: 'YouTube Channel page', category: 'youtube', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_youtube-watch': { key: 'tab_youtube-watch', name: 'YouTube Watch', description: 'YouTube Video Watch page', category: 'youtube', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_youtube-shorts': { key: 'tab_youtube-shorts', name: 'YouTube Shorts', description: 'YouTube Shorts player', category: 'youtube', status: 'LIVE', type: 'tab', isNew: true },
+  'tab_bereal': { key: 'tab_bereal', name: 'BeReal', description: 'BeReal dual-camera post', category: 'bereal', status: 'LIVE', type: 'tab', isNew: true },
 
   // --- Spotify Tab ---
   'tab_spotify-card': {
@@ -504,6 +510,48 @@ export function getLiveTabsForCategory(category: PlatformGroup): PlatformTab[] {
 export function getFirstLiveTabForCategory(category: PlatformGroup): PlatformTab | null {
   const liveTabs = getLiveTabsForCategory(category);
   return liveTabs.length > 0 ? liveTabs[0] : null;
+}
+
+/**
+ * Check if a feature flag key is marked as NEW
+ */
+export function isFeatureNew(flagKey: string): boolean {
+  return Boolean(DEFAULT_FEATURE_FLAGS[flagKey]?.isNew);
+}
+
+/**
+ * Check if a top-level category module itself is marked as NEW
+ */
+export function isCategoryNew(category: PlatformGroup): boolean {
+  return isCategoryLive(category) && isFeatureNew(`category_${category}`);
+}
+
+/**
+ * Check if a sub-feature tab is marked as NEW
+ */
+export function isTabNew(tab: PlatformTab, category?: PlatformGroup): boolean {
+  return isTabLive(tab, category) && isFeatureNew(`tab_${tab}`);
+}
+
+/**
+ * Get all LIVE sub-feature tabs marked as NEW inside a category
+ */
+export function getNewLiveTabsForCategory(category: PlatformGroup): PlatformTab[] {
+  return getLiveTabsForCategory(category).filter((tab) => isFeatureNew(`tab_${tab}`));
+}
+
+/**
+ * Check if a category contains any LIVE sub-feature tabs marked as NEW
+ */
+export function categoryHasNewTabs(category: PlatformGroup): boolean {
+  return getNewLiveTabsForCategory(category).length > 0;
+}
+
+/**
+ * Get all LIVE tabs marked as NEW across all LIVE categories
+ */
+export function getAllNewLiveTabs(): PlatformTab[] {
+  return getLiveCategories().flatMap((category) => getNewLiveTabsForCategory(category));
 }
 
 /**

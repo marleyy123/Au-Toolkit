@@ -9,14 +9,23 @@ import {
   StickyNote,
   Youtube,
 } from 'lucide-react';
+import type { AppLanguage } from '../../../../context/LanguageContext';
 import type { UiTheme } from '../../../../context/ThemeContext';
-import { getFirstLiveTabForCategory, isCategoryLive, isTabLive } from '../../../../config/featureFlags';
+import {
+  getFirstLiveTabForCategory,
+  getNewLiveTabsForCategory,
+  isCategoryLive,
+  isCategoryNew,
+  isTabLive,
+} from '../../../../config/featureFlags';
+import { NewFeatureBadge, NewFeatureDot } from '../../../../components/NewFeatureBadge';
 import type { PlatformGroup, PlatformTab } from '../../../../types';
 
 type MobileView = 'editor' | 'preview';
 
 interface PlatformCategoryNavProps {
   uiTheme: UiTheme;
+  language: AppLanguage;
   activeCategory: PlatformGroup;
   activeTab: PlatformTab;
   setActiveCategory: React.Dispatch<React.SetStateAction<PlatformGroup>>;
@@ -102,6 +111,7 @@ const CATEGORY_ITEMS: CategoryItem[] = [
 
 export const PlatformCategoryNav: React.FC<PlatformCategoryNavProps> = ({
   uiTheme,
+  language,
   activeCategory,
   activeTab,
   setActiveCategory,
@@ -121,23 +131,40 @@ export const PlatformCategoryNav: React.FC<PlatformCategoryNavProps> = ({
       <div className={`flex items-center p-1 rounded-xl border text-xs font-bold shrink-0 flex-nowrap gap-1 ${
         uiTheme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'
       }`}>
-        {CATEGORY_ITEMS.filter((item) => isCategoryLive(item.category)).map((item) => (
-          <button
-            key={item.category}
-            type="button"
-            onClick={() => handleCategoryClick(item)}
-            className={`px-3 py-1.5 rounded-lg font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
-              activeCategory === item.category
-                ? 'bg-purple-600 text-white shadow-md'
-                : uiTheme === 'dark'
-                  ? 'text-slate-400 hover:text-white hover:bg-slate-900/70'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
-            }`}
-          >
-            {item.icon}
-            <span>{item.label}</span>
-          </button>
-        ))}
+        {CATEGORY_ITEMS.filter((item) => isCategoryLive(item.category)).map((item) => {
+          const isActive = activeCategory === item.category;
+          const isNewCategory = isCategoryNew(item.category);
+          const newSubTabsCount = isNewCategory ? 0 : getNewLiveTabsForCategory(item.category).length;
+          const newSubTabsHint =
+            newSubTabsCount > 0
+              ? language === 'id'
+                ? `${newSubTabsCount} fitur baru tersedia`
+                : `${newSubTabsCount} new ${newSubTabsCount === 1 ? 'feature' : 'features'} available`
+              : undefined;
+
+          return (
+            <button
+              key={item.category}
+              type="button"
+              onClick={() => handleCategoryClick(item)}
+              title={newSubTabsHint}
+              className={`px-3 py-1.5 rounded-lg font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+                isActive
+                  ? 'bg-purple-600 text-white shadow-md'
+                  : uiTheme === 'dark'
+                    ? 'text-slate-400 hover:text-white hover:bg-slate-900/70'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+              }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+              {isNewCategory && <NewFeatureBadge active={isActive} compact />}
+              {!isNewCategory && newSubTabsCount > 0 && (
+                <NewFeatureDot active={isActive} title={newSubTabsHint} />
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

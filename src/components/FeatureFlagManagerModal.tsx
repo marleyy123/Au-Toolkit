@@ -1,4 +1,5 @@
 import { Select } from './ui/Select';
+import { NewFeatureBadge } from './NewFeatureBadge';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -226,6 +227,12 @@ export const FeatureFlagManagerModal: React.FC<FeatureFlagManagerModalProps> = (
               <option value="tiktok">TikTok</option>
               <option value="ios">iOS Lockscreen</option>
               <option value="line">LINE</option>
+              <option value="notes">Notes</option>
+              <option value="notifications">Notification</option>
+              <option value="spotify">Spotify</option>
+              <option value="imessage">iMessage</option>
+              <option value="youtube">YouTube</option>
+              <option value="bereal">BeReal</option>
             </Select>
 
             {/* Status Filter */}
@@ -272,6 +279,7 @@ export const FeatureFlagManagerModal: React.FC<FeatureFlagManagerModalProps> = (
                   <div className="space-y-0.5 grow min-w-0">
                     <div className="flex items-center space-x-2">
                       <span className="font-bold text-sm truncate">{def.name}</span>
+                      {def.isNew && <NewFeatureBadge compact />}
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tracking-wider uppercase shrink-0 ${
                           def.type === 'category'
