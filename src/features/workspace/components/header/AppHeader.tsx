@@ -1,6 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import { RotateCcw } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 import { AuBrand } from '../../../../components/AuBrand';
+import { NewFeatureDot } from '../../../../components/NewFeatureBadge';
+import { WhatsNewModal } from '../../../../components/WhatsNewModal';
+import { getAllNewLiveTabs, WHATS_NEW_RELEASE_ID } from '../../../../config/featureFlags';
 import type { AppLanguage } from '../../../../context/LanguageContext';
 import type { UiTheme } from '../../../../context/ThemeContext';
 import type { PlatformGroup, PlatformTab } from '../../../../types';
@@ -8,6 +11,8 @@ import { AccountToolbar } from './AccountToolbar';
 import { MobileViewSwitcher } from '../navigation/MobileViewSwitcher';
 import { PlatformCategoryNav } from '../navigation/PlatformCategoryNav';
 import { SubFeatureNavigation } from '../navigation/SubFeatureNavigation';
+
+const WHATS_NEW_SEEN_KEY = 'au_whats_new_seen_release';
 
 type MobileView = 'editor' | 'preview';
 
@@ -51,6 +56,30 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   setIsResetConfirmOpen,
 }) => {
   const headerRef = useRef<HTMLElement | null>(null);
+  const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
+  const [hasUnseenWhatsNew, setHasUnseenWhatsNew] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(WHATS_NEW_SEEN_KEY) !== WHATS_NEW_RELEASE_ID;
+    } catch {
+      return true;
+    }
+  });
+
+  const newFeaturesCount = getAllNewLiveTabs().length;
+
+  const handleOpenWhatsNew = () => {
+    setIsWhatsNewOpen(true);
+    setHasUnseenWhatsNew(false);
+    try {
+      localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_RELEASE_ID);
+    } catch {}
+  };
+
+  const handleNavigateToNewFeature = (category: PlatformGroup, tab: PlatformTab) => {
+    setActiveCategory(category);
+    setActiveTab(tab);
+    setMobileView('editor');
+  };
 
   useEffect(() => {
     const el = headerRef.current;
@@ -80,11 +109,27 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <div className="flex min-w-0 items-center space-x-3 pt-0.5">
           <AuBrand className="au-editor-brand-mark shrink-0" />
           <div className="min-w-0">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <h1 className={`font-extrabold text-base lg:text-lg tracking-tight leading-tight ${uiTheme === 'dark' ? 'bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent' : 'text-slate-900'
                 }`}>
                 AU Toolkit
               </h1>
+              {newFeaturesCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleOpenWhatsNew}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-all cursor-pointer shrink-0 ${
+                    uiTheme === 'dark'
+                      ? 'bg-fuchsia-950/60 text-fuchsia-200 border-fuchsia-700/70 hover:bg-fuchsia-900/70 hover:text-white'
+                      : 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 hover:bg-fuchsia-100'
+                  }`}
+                  title={language === 'id' ? 'Lihat daftar fitur terbaru' : 'See what is new'}
+                >
+                  <Sparkles className="w-3 h-3 text-fuchsia-500 shrink-0" />
+                  <span>{language === 'id' ? 'Fitur Baru' : "What's New"}</span>
+                  {hasUnseenWhatsNew && <NewFeatureDot />}
+                </button>
+              )}
             </div>
             <p className={`text-[11px] hidden sm:block leading-tight ${uiTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'
               }`}>
@@ -97,6 +142,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <div className="flex w-full min-w-0 flex-col items-start gap-1.5 lg:flex-1">
             <PlatformCategoryNav
               uiTheme={uiTheme}
+              language={language}
               activeCategory={activeCategory}
               activeTab={activeTab}
               setActiveCategory={setActiveCategory}
@@ -151,6 +197,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       setMobileView={setMobileView}
       isMobileFloatingPreviewOpen={isMobileFloatingPreviewOpen}
       setMobileFloatingPreviewOpen={setMobileFloatingPreviewOpen}
+    />
+
+    <WhatsNewModal
+      isOpen={isWhatsNewOpen}
+      onClose={() => setIsWhatsNewOpen(false)}
+      uiTheme={uiTheme}
+      language={language}
+      onNavigateToFeature={handleNavigateToNewFeature}
     />
   </header>
   );

@@ -27,7 +27,8 @@ import {
 } from 'lucide-react';
 import type { AppLanguage } from '../../../../context/LanguageContext';
 import type { UiTheme } from '../../../../context/ThemeContext';
-import { getCategoryForTab, isTabLive, isValidPlatformCategory } from '../../../../config/featureFlags';
+import { getCategoryForTab, isTabLive, isTabNew, isValidPlatformCategory } from '../../../../config/featureFlags';
+import { NewFeatureBadge } from '../../../../components/NewFeatureBadge';
 import type { PlatformGroup, PlatformTab } from '../../../../types';
 
 type MobileView = 'editor' | 'preview';
@@ -171,6 +172,7 @@ export const SubFeatureNavigation: React.FC<SubFeatureNavigationProps> = ({
         .filter((item) => isTabLive(item.tab, item.category))
         .map((item) => {
           const isActive = item.isActive?.(activeTab) ?? activeTab === item.tab;
+          const isNew = isTabNew(item.tab, item.category);
 
           return (
             <button
@@ -180,7 +182,7 @@ export const SubFeatureNavigation: React.FC<SubFeatureNavigationProps> = ({
                 setActiveTab(item.tab);
                 setMobileView('editor');
               }}
-              className={`px-3 py-1 text-xs font-bold rounded-lg transition-all flex items-center space-x-1.5 cursor-pointer shrink-0 ${
+              className={`px-3 py-1 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                 isActive
                   ? 'bg-purple-600 text-white shadow-xs'
                   : uiTheme === 'dark' ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
@@ -188,6 +190,7 @@ export const SubFeatureNavigation: React.FC<SubFeatureNavigationProps> = ({
             >
               {item.icon}
               <span>{item.label(language)}</span>
+              {isNew && <NewFeatureBadge active={isActive} compact />}
             </button>
           );
         })}
