@@ -112,7 +112,17 @@ function GoogleIcon() {
   );
 }
 
-export function MidtransCheckout({ quote, plan }: { quote: Quote; plan: PlanQuote }) {
+export function MidtransCheckout({
+  quote,
+  plan,
+  buttonClassName = 'landing-button landing-button-primary',
+  buttonLabel,
+}: {
+  quote: Quote;
+  plan: PlanQuote;
+  buttonClassName?: string;
+  buttonLabel?: string;
+}) {
   const { copy } = useLandingLanguage();
   const titleId = useId();
   const storage = plan.id === 'monthly' ? STORAGE : `${STORAGE}-${plan.id}`;
@@ -317,8 +327,8 @@ export function MidtransCheckout({ quote, plan }: { quote: Quote; plan: PlanQuot
 
   return (
     <>
-      <button className="landing-button landing-button-primary" type="button" onClick={() => dialog.current?.showModal()}>
-        {copy('Bayar melalui Midtrans', 'Pay with Midtrans')}
+      <button className={buttonClassName} type="button" onClick={() => dialog.current?.showModal()}>
+        {buttonLabel || copy('Bayar melalui Midtrans', 'Pay with Midtrans')}
       </button>
 
       <dialog
